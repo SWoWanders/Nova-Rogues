@@ -618,7 +618,7 @@ const mugEye=()=>S.guise.on==='clerk'?.45:S.guise.on==='trader'?1.2:1;
 
 /* ---------------- sprites ---------------- */
 const IMGO={};
-function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>o[n]=i;i.src=src}return o}
+function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>fitSheet(i,8,SPR_META.W,SPR_META.H).then(()=>o[n]=i);i.src=src}return o}
 const novaSprite=n=>{const k=S&&S.guise.on;return k&&outfitSprites(k)[n]||IMG[n]};
 
 /* ---------------- troopers ---------------- */
@@ -758,7 +758,7 @@ const folkName=(city,img)=>img==='npc_docker'?'colony_dockworker':FOLK_OF[city]?
 let folkT=0;
 function loadFolk(){const near={};for(const n of NPC){const d=Math.hypot(P.x-n.x,P.y-n.y);near[n.who]=Math.min(near[n.who]??1e9,d)}
   for(const k in FOLK_IMG)if(!(near[k]<2000))delete FOLK_IMG[k];
-  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>o[a]=i;i.src=FOLK_META[k][a]}}}
+  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H).then(()=>o[a]=i);i.src=FOLK_META[k][a]}}}
 function keepersOf(city){return Object.entries(KEEPERS[city]||{}).flatMap(([id,[k,say]],i)=>{const b=BLD.find(b=>b.id===id);if(!b)return [];const role=KEEP_WHO[k],who=role?(city==='hollow'?role:role+'_'+city):k;
   return[{who,x:b.door.x+(i%2?1:-1)*(104+i%3*16),y:b.door.y+22+i%3*8,say:role?[say,KEEP_SAY[k]]:say,far:KEEP_FAR,keeps:id}]})}
 function makeFolk(C,city){return [...C.npc.map(([img,x,y,h,say])=>({img,who:folkName(city,img),x,y,h,say,far:FOLK_FAR})),...keepersOf(city)].map(({img,who,x,y,h,say,far,keeps},i)=>{const M=FOLK_META[who];
@@ -775,7 +775,7 @@ function folkGoal(n){for(let i=0;i<8;i++){const near=BLD.filter(b=>!b.pad&&Math.
     if(x<20||y<20||x>W.w-20||y>W.h-20||BLOCK[(y/CELL|0)*GW+(x/CELL|0)]||folkHid(x,y)||NPC.some(o=>o!==n&&Math.hypot(o.x-x,o.y-y)<46))continue;
     const p=findPath(n.x,n.y,x,y,5000);if(!p||!p.length)continue;let L=0,q=n;for(const g of p){L+=Math.hypot(g.x-q.x,g.y-q.y);q=g}if(L<n.far*2.4)return p}
   return null}
-function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk()}
+function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk();fitAhead()}
   for(const n of NPC){n.t+=dt;if(n.who==='big_jon'&&stepJon(n,dt))continue;if(n.who==='zev'&&stepZev(n,dt))continue;if(n.lib&&stepLib(n,dt))continue;if(n.who==='lady_maren'&&n.forS!==S)marenSettle(n);if(n.who==='brother_benny'&&n.forS!==S)bennySettle(n);if(n.who==='will'&&n.forS!==S)willSettle(n);const d=Math.hypot(P.x-n.x,P.y-n.y);
     if(d<FOLK_TALK){n.moving=false;n.idleT+=dt;folkFace(n,P.x,P.y);n.held=1.6;continue}
     if(n.held>0){n.held-=dt;n.idleT+=dt;continue}
@@ -1739,7 +1739,7 @@ function runView(){const b=BOAT,Z=clamp(Math.min(VW/620,VH/720),.6,1.35),x=b.x*.
 const NIGHT={};const nightImg=k=>{if(NIGHT[k])return NIGHT[k];const i=ART[k];if(!i)return null;const c=document.createElement('canvas'),q=Math.min(1,320/i.width);c.width=i.width*q;c.height=i.height*q;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(22,14,62,.5)';x.fillRect(0,0,c.width,c.height);return NIGHT[k]=c};
 const RIV_IMG={};function rivImg(k){let i=RIV_IMG[k];if(!i){i=RIV_IMG[k]=new Image();i.src=RIV_ART[k]}return i.complete&&i.naturalWidth?i:null}
 let RUN_WATER=null,RUN_GROUND=null;
-function renderBoat(){const b=BOAT;if(!b)return;const V=runView(),{Z,sx,sy}=V,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0c1636';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+function renderBoat(){const b=BOAT;if(!b)return;const V=runView(),{Z,sx,sy}=V,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0c1636';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const wi=rivImg('b_water');if(wi){RUN_WATER=RUN_WATER||cx.createPattern(wi,'repeat');for(const [a,k,f] of [[1,.95,30],[.3,.7,58]]){cx.save();cx.globalAlpha=a;cx.translate(sx(0),sy(t*f));cx.scale(Z*k,Z*k);cx.fillStyle=RUN_WATER;cx.fillRect((-sx(0))/Z/k,(-sy(t*f))/Z/k,VW/Z/k,VH/Z/k);cx.restore()}}
   const spr=(k,x,s,h,o={})=>{const i=o.im||rivImg(k);if(!i)return;const H=h*Z,W=H*i.width/i.height;cx.save();cx.translate(sx(x),sy(s));if(o.rot)cx.rotate(o.rot);if(o.flip)cx.scale(-1,1);if(o.a!==undefined)cx.globalAlpha=o.a;cx.drawImage(i,-W/2,-H*(o.py??.5),W,H);cx.restore()};
   const see=b.T.filter(o=>o.s>V.s0-160&&o.s<V.s1+60).sort((p,q)=>q.s-p.s);
@@ -1975,10 +1975,10 @@ const TH_IMG={};function thImg(k){let i=TH_IMG[k];if(!i){i=TH_IMG[k]=new Image()
 function skiView(){const b=SKI,Z=clamp(Math.min(VW/760,VH/720),.74,1.3),lx=b.cx??=b.x,ly=b.cy??=b.y;return{Z,x:lx,y:ly,sx:q=>VW/2+(q-lx)*Z,sy:q=>VH*.54+(q-ly)*Z}}
 let SKI_SNOW=null,SKI_ICE=null;
 function renderSki(){const b=SKI;if(!b)return;b.cx=b.cx===undefined?b.x:b.cx+(b.x+b.vx*.42-b.cx)*.07;b.cy=b.cy===undefined?b.y:b.cy+(b.y+b.vy*.5-b.cy)*.07;
-  const V=skiView(),{Z,sx,sy}=V,t=b.t,hw=VW/2/Z,hh=VH/Z,home=b.heart;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#dfe7fb';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
-  const sn=thImg('k_snow');if(sn){SKI_SNOW=SKI_SNOW||cx.createPattern(sn,'repeat');cx.save();cx.translate(sx(0),sy(0));cx.scale(Z*.8,Z*.8);cx.fillStyle=SKI_SNOW;cx.fillRect(-sx(0)/Z/.8,-sy(0)/Z/.8,VW/Z/.8,VH/Z/.8);cx.restore()}
+  const V=skiView(),{Z,sx,sy}=V,t=b.t,hw=VW/2/Z,hh=VH/Z,home=b.heart;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#dfe7fb';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
+  const sn=thImg('k_snow');if(sn){SKI_SNOW=SKI_SNOW||rawPattern(sn,'repeat');cx.save();cx.translate(sx(0),sy(0));cx.scale(Z*.8,Z*.8);cx.fillStyle=SKI_SNOW;cx.fillRect(-sx(0)/Z/.8,-sy(0)/Z/.8,VW/Z/.8,VH/Z/.8);cx.restore()}
   const near=b.T.filter(o=>Math.abs(o.y-V.y)<hh*.62+330&&Math.abs(o.x-V.x)<hw+430);
-  if(ART.water)SKI_ICE=SKI_ICE||cx.createPattern(ART.water,'repeat');
+  if(ART.water)SKI_ICE=SKI_ICE||rawPattern(ART.water,'repeat');
   const blobPath=(o,g)=>{cx.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,w=1+.07*Math.sin(a*3+o.seed)+.05*Math.sin(a*7+o.seed*2);cx.lineTo(sx(o.x+Math.cos(a)*o.rx*w*g),sy(o.y+Math.sin(a)*o.ry*w*g))}cx.closePath()};
   for(const o of near)if(o.k==='ice'){blobPath(o,1.05);cx.fillStyle='rgba(255,255,255,.9)';cx.fill();blobPath(o,1);cx.save();cx.clip();cx.translate(sx(0),sy(0));cx.scale(Z,Z);cx.fillStyle=SKI_ICE||'#a8d8f0';cx.fillRect(o.x-o.rx*1.2,o.y-o.ry*1.2,o.rx*2.4,o.ry*2.4);cx.fillStyle='rgba(60,130,190,.18)';cx.fillRect(o.x-o.rx*1.2,o.y-o.ry*1.2,o.rx*2.4,o.ry*2.4);
       cx.strokeStyle=o.crack>.1?'rgba(24,50,100,.75)':'rgba(255,255,255,.75)';cx.lineWidth=2.4;const rr=mulberry(o.seed*1e4|0),n=5+Math.round(o.crack*11);for(let i=0;i<n;i++){let x=o.x+(rr()-.5)*o.rx*1.3,y=o.y+(rr()-.5)*o.ry*1.3,a=rr()*7;cx.beginPath();cx.moveTo(x,y);for(let k=0;k<4;k++){a+=(rr()-.5)*1.5;x+=Math.cos(a)*34;y+=Math.sin(a)*17;cx.lineTo(x,y)}cx.stroke()}
@@ -2121,7 +2121,7 @@ function fgTown(){keys.clear();scene='city';showHUD(true);P.idleT=0;$('act').sty
 const FG_IMG={};function fgImg(k){let i=FG_IMG[k];if(!i){i=FG_IMG[k]=new Image();i.src=FG_ART[k]}return i.complete&&i.naturalWidth?i:null}
 function digView(){const L=DIG.L,T=Math.min((VW-12)/L.w,(VH-176)/L.h,96);return{T,x:(VW-T*L.w)/2,y:Math.max(52,(VH-112-T*L.h)/2+30)}}
 function renderDig(){const b=DIG;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=digView(),t=b.t,m=b.mv,u=m?m.t/m.dur:0,at=i=>[X0+(i%L.w)*T,Y0+(i/L.w|0)*T],lerp=(a,c,k)=>[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k];
-  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120d1a';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120d1a';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const fl=fgImg('d_floor'),wl=fgImg('d_wall'),pl=fgImg('d_plate'),gt=fgImg('d_gate'),ct=fgImg('d_cart'),st=fgImg('d_stones'),sr=fgImg('d_stairs'),lp=fgImg('d_lamp'),put=(im,x,y,w,h)=>im&&cx.drawImage(im,x,y,w,h),solid=i=>i>=L.w*L.h||L.wall[i]!==false;
   for(let i=0;i<L.w*L.h;i++){const [x,y]=at(i);if(!L.wall[i]&&i!==L.exit){put(fl,x-.5,y-.5,T+1,T+1);if(L.goal.includes(i))put(pl,x-.5,y-.5,T+1,T+1)}
     if(L.plate.includes(i)){const dn=b.carts.includes(i);cx.fillStyle='#18181B';cx.fillRect(x+T*.14,y+T*.14,T*.72,T*.72);cx.fillStyle=dn?'#49d6c8':'#2b7f86';cx.fillRect(x+T*.18,y+T*.18,T*.64,T*(dn?.64:.58));cx.strokeStyle='#d9b45a';cx.lineWidth=T*.05;cx.strokeRect(x+T*.27,y+T*.27,T*.46,T*.44)}}
@@ -2219,7 +2219,7 @@ function dayOffPage(){const [f,t]=DAY_SAY[dayN++%DAY_SAY.length];libPage('The Ci
 /* ---- drawing the Games ---- */
 function forgeView(){const H=clamp(Math.min(VH*.4,VW*.62),190,380),K=H/300,G=VH-(VH<560?118:158),X=VW*(VW<620?.36:.42);return{H,K,G,X,ax:X+148*K,ay:G-136*K,cxn:X-60*K}}   // H Nova's height, G the floor, X where he stands, a the anvil's face, cxn the bellows chain
 let FG_NOVA=null;function fgSheet(){if(!FG_NOVA){FG_NOVA=new Image();FG_NOVA.src='sprites/nova_forge.webp'}return FG_NOVA.complete&&FG_NOVA.naturalWidth?FG_NOVA:null}
-function renderForge(){const b=FORGE;if(!b)return;const V=forgeView(),{K,G,X,ax,ay,cxn}=V,t=b.t,R=FG_ROUND[b.k];cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d1226';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+function renderForge(){const b=FORGE;if(!b)return;const V=forgeView(),{K,G,X,ax,ay,cxn}=V,t=b.t,R=FG_ROUND[b.k];cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d1226';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const jolt=b.shake*3*K,hall=fgImg('f_hall'),at=(k,x,base,h,fl)=>{const i=fgImg(k);if(!i)return null;const w=h*i.width/i.height;cx.save();cx.translate(x,base);if(fl)cx.scale(-1,1);cx.drawImage(i,-w/2,-h,w,h);cx.restore();return{x:x-w/2,y:base-h,w,h}},shade=(x,y,r)=>{cx.fillStyle='rgba(16,8,24,.42)';cx.beginPath();cx.ellipse(x,y,r,r*.2,0,0,7);cx.fill()},glow=(x,y,r,c)=>{const g=cx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,`rgba(${c})`);g.addColorStop(1,'rgba(255,110,20,0)');cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)};
   cx.save();cx.translate(Math.sin(t*90)*jolt*.4,jolt*.6);
   if(hall){const s=Math.max(VW/hall.width,(G+40)/hall.height/.86)*1.03,w=hall.width*s,h=hall.height*s;cx.drawImage(hall,VW/2-w/2,G-h*.79,w,h);cx.fillStyle='#2a1c30';if(G+h*.21<VH)cx.fillRect(-9,G+h*.21-1,VW+18,VH)}
@@ -2371,7 +2371,7 @@ function dkTown(){keys.clear();scene='city';showHUD(true);P.idleT=0;$('act').sty
 const DK_IMG={};function dkImg(k){let i=DK_IMG[k];if(!i){i=DK_IMG[k]=new Image();i.src=DK_ART[k]}return i.complete&&i.naturalWidth?i:null}
 function skyView(){const L=SKY.L,T=Math.min((VW-12)/L.w,(VH-176)/L.h,96);return{T,x:(VW-T*L.w)/2,y:Math.max(56,(VH-112-T*L.h)/2+30)}}
 function renderSky(){const b=SKY;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=skyView(),t=b.t,m=b.mv,u=m?Math.min(1,m.t/m.dur):0,at=i=>[X0+(i%L.w)*T,Y0+(i/L.w|0)*T],lerp=(a,c,k)=>[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k],s=b.s,off=m?m.to.off:s.off;
-  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120b22';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120b22';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   // the advert, leaking in round the building
   cx.save();cx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=VW*(.1+.2*i)+Math.sin(t*.3+i)*40,y=i%2?VH*.12:VH*.86,r=Math.max(VW,VH)*.34,g=cx.createRadialGradient(x,y,10,x,y,r),c=['255,70,190','60,190,230','250,200,70'][i%3];g.addColorStop(0,`rgba(${c},.13)`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)}cx.restore();
   const fl=dkImg('o_floor'),wl=dkImg('o_wall'),put=(k,x,y,w,h)=>{const im=dkImg(k);if(im)cx.drawImage(im,x,y,w,h)},solid=i=>i>=L.w*L.h||L.wall[i]!==false;
@@ -2485,7 +2485,7 @@ function moHaze(b){const {W,H}=b.z,k=.25,c=document.createElement('canvas');c.wi
 function moHole(b,x,y,r){if(!b.hz)return;const {c,k}=b.hz,d=c.getContext('2d'),X=x*k+20,Y=y*k+20,R=r*k,g=d.createRadialGradient(X,Y,R*.1,X,Y,R);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(1,'rgba(0,0,0,0)');d.globalCompositeOperation='destination-out';d.fillStyle=g;d.fillRect(X-R,Y-R,R*2,R*2);d.globalCompositeOperation='source-over'}
 function moLines(P,c,w=2.4){const a=cx.globalAlpha,o=cx.globalCompositeOperation;cx.strokeStyle=c;cx.globalAlpha=a*.15;cx.lineWidth=w*6;cx.stroke(P);cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.34;cx.lineWidth=w*2.7;cx.stroke(P);cx.globalAlpha=a;cx.lineWidth=w*1.25;cx.stroke(P);cx.globalAlpha=a*.55;cx.strokeStyle='#fff';cx.lineWidth=w*.4;cx.stroke(P);cx.globalAlpha=1;cx.globalCompositeOperation=o}   // light with a coloured edge, so prices and letters stay apart
 function moText(P,s,x,y,u){[...s].forEach((ch,i)=>(MO_FONT[ch]||[]).forEach(l=>l.split(' ').forEach((q,j)=>{const [a,b]=q.split(',').map(Number),X=x+(i*5.4+a)*u,Y=y+b*u;j?P.lineTo(X,Y):P.moveTo(X,Y)})))}
-function renderMoth(){const b=MOTH;if(!b)return;const z=b.z,{k,W,H}=z,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0b0820';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+function renderMoth(){const b=MOTH;if(!b)return;const z=b.z,{k,W,H}=z,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0b0820';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const im=ART.sky_neon||dkImg('sky');if(im){const s=Math.max(VW/im.width,VH/im.height),w=im.width*s,h=im.height*s;cx.drawImage(im,(VW-w)*(VW<620?.78:.5),VH-h,w,h)}
   if(!b.hz)moHaze(b);const fade=b.end&&!b.lost?1-b.shut*.4:1;cx.save();cx.globalAlpha=fade;const Y1=z.top+H*k;cx.beginPath();cx.rect(0,0,VW,VH);cx.clip();cx.drawImage(b.hz.c,0,0,b.hz.c.width,b.hz.c.height,-20/b.hz.k*k,z.top-20/b.hz.k*k,b.hz.c.width/b.hz.k*k,b.hz.c.height/b.hz.k*k);cx.fillStyle=`rgba(74,22,88,${b.w.haze*.9})`;const e0=z.top-20/b.hz.k*k;if(e0>0)cx.fillRect(0,0,VW,e0);const e1=z.top+(b.hz.c.height-20)/b.hz.k*k;const g=cx.createLinearGradient(0,e1,0,VH);g.addColorStop(0,`rgba(74,22,88,${b.w.haze*.9})`);g.addColorStop(1,'rgba(74,22,88,.1)');cx.fillStyle=g;cx.fillRect(0,e1,VW,VH);cx.restore();
   cx.save();cx.translate(Math.sin(t*80)*b.shake*4,z.top+Math.cos(t*67)*b.shake*3);cx.scale(k,k);cx.globalCompositeOperation='lighter';cx.lineCap='round';cx.lineJoin='round';
@@ -2645,7 +2645,7 @@ function roomPeople(R,pl){const k=R.k,add=(who,x,y,say,o={})=>{const M=FOLK_META
   const r=mulberry(S.day*31+R.key.length*97+R.key.charCodeAt(R.key.length-2)),n=r()<.3?0:1,who=town.filter(w=>!R.npc.some(o=>o.who===w));
   for(let i=0;i<n&&i<who.length;i++){const g=pl.guest[(r()*pl.guest.length)|0];add(who[i],...g,GUEST[R.type],{stroll:pl.guest,wait:2+r()*5})}}
 function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=>n.who===w)&&Object.keys(FOLK_IMG).length>24)delete FOLK_IMG[w];
-  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>o[a]=i;i.src=FOLK_META[w][a]}}}
+  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[w].W,FOLK_META[w].H).then(()=>o[a]=i);i.src=FOLK_META[w][a]}}}
 // give the city back exactly as it was
 function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
@@ -2727,7 +2727,7 @@ function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard
 function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)/ZOOM;
   cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw-6,W.w-hw+6);cam.y=W.h<=hh*2-top?W.h/2-top/2:clamp(P.y-20,hh-top,W.h-hh+(R.ship?10:0));
   cx.fillStyle=R.ship?'#120c1c':'#241a20';cx.fillRect(0,0,VW,VH);
-  cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));cx.imageSmoothingEnabled=true;
   const im=R.img||roomImg(R.key);if(!im||!im.complete||!im.naturalWidth){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.font='bold 20px Impact,"Arial Black",sans-serif';if(R.t>.35)cx.fillText('Wiping his boots…',VW/2,VH/2);cx.textAlign='left';return}
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
@@ -3213,7 +3213,7 @@ function paintBG(){
     blob(d.cx,d.base-2,d.sw*.54,Math.max(6,d.sw*.045),.55)}
   x.globalCompositeOperation='source-over';
   // 8. shop signs, lettered once onto each building
-  for(const b of BLD){if(b.pad||!ART[b.img])continue;const q=1.5,t=mkCanvas(b.sw*q,b.sh*q),y=t.getContext('2d');y.scale(q,q);y.imageSmoothingQuality='high';y.drawImage(ART[b.img],0,0,b.sw,b.sh);
+  for(const b of BLD){if(b.pad||!ART[b.img])continue;const q=clamp(DPR*ZOOM*FIT_OVER,1,1.6),t=mkCanvas(b.sw*q,b.sh*q),y=t.getContext('2d');y.scale(q,q);y.imageSmoothingQuality='high';y.drawImage(ART[b.img],0,0,b.sw,b.sh);
     y.font='bold 18px Impact,"Arial Black",sans-serif';y.textAlign='center';const s=b.name.toUpperCase(),tw=Math.min(b.sw*.8,y.measureText(s).width+20),sy=b.sh*b.sign;
     y.save();y.translate(b.sw/2,sy);y.fillStyle='rgba(30,8,30,.55)';y.fillRect(-tw/2+3,-13,tw,30);y.fillStyle='#FAF3E0';y.fillRect(-tw/2,-16,tw,30);y.strokeStyle='#18181B';y.lineWidth=2.4;y.strokeRect(-tw/2,-16,tw,30);y.fillStyle='#18181B';y.fillText(s,0,6,tw-12);y.restore();b.baked=t}
   BG=c;
@@ -3257,7 +3257,7 @@ function drawLark(x,cx,cy){
 const IMG={};let imgFail=false;
 const IMGM={};
 function loadImages(){const one=(src,ok)=>new Promise(res=>{const i=new Image();i.onload=()=>{ok(i);res()};i.onerror=()=>{imgFail=true;res()};i.src=src});
-  const jobs=Object.entries(SPR_SRC).map(([k,src])=>one(src,i=>IMG[k]=i));
+  const jobs=Object.entries(SPR_SRC).map(([k,src])=>one(src,i=>IMG[k]=i).then(()=>IMG[k]&&fitSheet(IMG[k],8,SPR_META.W,SPR_META.H)));
   for(const [n,o] of Object.entries(MUG_SRC)){IMGM[n]={};for(const [k,src] of Object.entries(o))jobs.push(one(src,i=>IMGM[n][k]=i))}
   for(const [k,src] of Object.entries(ART_SRC.common))jobs.push(one(src,i=>ART[k]=i));
   return Promise.all(jobs)}
@@ -3273,6 +3273,51 @@ const P={x:390,y:718,sector:2,moving:false,walkT:0,idleT:0,path:null,goal:null,l
 const keys=new Set();
 let sparkle=null;
 const cv=$('world'),cx=cv.getContext('2d');
+/* ================= pictures at the size they are shown =================
+   The painted sheets hold more pixels than a phone shows. Shrinking one again for every drawing, and unpacking it again whenever the browser
+   lets it go, is what made the game slow. So the first time a picture is drawn small, a copy near that size is made in the background,
+   and from then on the copy is drawn. Nothing on screen loses detail: no copy is ever smaller than it is shown.
+   This sits on the game canvas itself (cx.drawImage and cx.createPattern), so every scene gets it without asking. */
+const FITS=new Map(),FIT_QUEUE=[],FIT_MAX=(navigator.deviceMemory||8)<=4?110e6:200e6;   // picture -> its copies, newest last; bytes the copies may hold
+const FIT_OVER=1.25;   // copies are a little larger than shown: people stand between screen pixels, and that keeps their lines crisp
+const fitOver=im=>im.nova??=/nova_/.test(im.src.slice(0,300))?FIT_MAX>150e6?1.7:1.45:FIT_OVER;   // Nova keeps nearly his whole sheet, for his face
+let fitBusy=0,fitBytes=0,fitFetch=location.protocol!=='file:';
+const rawDraw=cx.drawImage.bind(cx),rawPattern=cx.createPattern.bind(cx);
+// a copy for `f` screen pixels per picture pixel. `sw` is the width of one cell: a cell always comes out a whole number of pixels wide
+function fitWant(im,f,sw){
+  f=Math.min(1,Math.ceil(sw*f*fitOver(im)-.01)/sw);let l=FITS.get(im);if(!l)FITS.set(im,l=[]);
+  let c=l.find(c=>c.f>=f*.85&&c.f<=f*1.25);if(c)return c;
+  c={im,f,bmp:null,used:performance.now()};c.done=new Promise(r=>c.ok=r);l.push(c);FIT_QUEUE.push(c);fitNext();return c}
+function fitNext(){while(fitBusy<2&&FIT_QUEUE.length){const c=FIT_QUEUE.shift();fitBusy++;fitMake(c).catch(()=>{}).then(()=>{fitBusy--;c.ok();fitTidy();fitNext()})}}
+async function fitMake(c){
+  const im=c.im,o={resizeWidth:Math.max(1,Math.round(im.naturalWidth*c.f)),resizeHeight:Math.max(1,Math.round(im.naturalHeight*c.f)),resizeQuality:'high'};
+  let b=null;if(fitFetch)try{b=await createImageBitmap(await(await fetch(im.src)).blob(),o)}catch(e){fitFetch=false}   // from the file itself the browser does all the work beside the game
+  if(!b){await im.decode();b=await createImageBitmap(im,o)}                 // opened from disk, or fetch not allowed. If this fails too, the picture itself goes on being drawn
+  c.bmp=b;c.used=performance.now();fitBytes+=b.width*b.height*4}
+// over the limit: let go of the copies nobody has drawn for longest
+function fitTidy(){if(fitBytes<=FIT_MAX)return;const now=performance.now(),all=[...FITS.values()].flat().filter(c=>c.bmp&&now-c.used>4000).sort((a,b)=>a.used-b.used);
+  for(const c of all){if(fitBytes<=FIT_MAX)break;fitBytes-=c.bmp.width*c.bmp.height*4;c.bmp.close();const l=FITS.get(c.im);l.splice(l.indexOf(c),1);if(!l.length)FITS.delete(c.im)}}
+cx.drawImage=function(im,...a){
+  if(!(im instanceof HTMLImageElement)){cx.imageSmoothingQuality='low';return rawDraw(im,...a)}   // our own canvases are already the right size
+  const n=a.length,iw=im.naturalWidth,ih=im.naturalHeight;if(!iw)return;
+  const [sx,sy,sw,sh]=n===8?a:[0,0,iw,ih],[x,y,w,h]=n===8?a.slice(4):n===4?a:[a[0],a[1],iw,ih],t=cx.getTransform();
+  if(!t.b&&!t.c){const l=t.a*x+t.e,u=t.d*y+t.f,r=l+t.a*w,d=u+t.d*h;if(Math.max(l,r)<0||Math.min(l,r)>cv.width||Math.max(u,d)<0||Math.min(u,d)>cv.height)return}   // off the screen
+  const f=Math.max(Math.hypot(t.a,t.b)*Math.abs(w)/sw,Math.hypot(t.c,t.d)*Math.abs(h)/sh);
+  if(f>.95){cx.imageSmoothingQuality='low';return rawDraw(im,sx,sy,sw,sh,x,y,w,h)}
+  let c=fitWant(im,f,sw);if(!c.bmp)c=FITS.get(im).filter(o=>o.bmp).sort((p,q)=>q.f-p.f)[0];   // not ready: the best other copy, or the picture itself
+  if(!c){cx.imageSmoothingQuality='high';return rawDraw(im,sx,sy,sw,sh,x,y,w,h)}
+  const kx=c.bmp.width/iw,ky=c.bmp.height/ih;c.used=performance.now();cx.imageSmoothingQuality='low';rawDraw(c.bmp,sx*kx,sy*ky,sw*kx,sh*ky,x,y,w,h)};
+// a pattern made straight from a picture file makes Chrome copy the whole painted city out of the graphics chip on every frame; one made from a canvas does not.
+// (The ski run draws no painted city, so it uses rawPattern, which is a little cheaper there.)
+cx.createPattern=(im,r)=>{if(!(im instanceof HTMLImageElement))return rawPattern(im,r);const c=mkCanvas(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);return rawPattern(c,r)};
+// a character sheet, ready at street size (or room size) before it is first drawn. rows and W, H as in blitCell
+const fitSheet=(im,rows,W,H)=>{const sh=im.naturalHeight/rows,f=DPR*ZOOM*NOVA_SCALE*H/sh;if(f>.95)return im.decode().catch(()=>{});const c=fitWant(im,f,sh*W/H);c.used=performance.now();return c.done};
+// twice a second in a city: whoever is on the screen or about to walk onto it has their sheets ready, so nobody is unpacked in the middle of a step
+function fitAhead(){const hw=VW/2/ZOOM+260,hh=VH/2/ZOOM+260,near=o=>Math.abs(o.x-cam.x)<hw&&Math.abs(o.y-cam.y)<hh,ready=(i,r,M)=>{if(i)fitSheet(i.fresh||i,r,M.W,M.H)};
+  for(const n of NPC){const o=near(n)&&FOLK_IMG[n.who],M=FOLK_META[n.who];if(o&&M){ready(o.walk,8,M);ready(o.idle,5,M)}}
+  for(const m of MUG){const o=m.st!=='gone'&&near(m)&&IMGM[m.ty];if(o){ready(o.walk,8,MUG_META[m.ty]);ready(o.idle,8,MUG_META[m.ty])}}
+  for(const n of ['walk','idle'])ready(novaSprite(n),8,SPR_META)}
+
 let VW=0,VH=0,DPR=1,ZOOM=1,cam={x:0,y:0};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);ZOOM=ROOM?roomZoom():clamp(Math.min(VW/820,VH/620),.62,1.5)}
 addEventListener('resize',resize);resize();
@@ -3400,7 +3445,7 @@ function render(){
   const vis=MUG.filter(m=>m.st!=='gone');
   // painter's order: everything stands on its ground line
   const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);fgDraw(act);dkDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
-  let ai=0;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  let ai=0;cx.imageSmoothingEnabled=true;
   for(const d of SCENERY){while(ai<act.length&&act[ai].base<=d.base)act[ai++].go();
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
     const im=d.baked||ART[d.img];if(im)cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh)}
@@ -3429,7 +3474,7 @@ function blitCell(img,f,row,rows,W,H,x,y,w,h){
   img=img.fresh||img;const [kw,kh]=sheetSize(img),seen=img.width*H*rows/(img.height*W);let n=Math.max(1,Math.round(kw*H*rows/(kh*W)));
   if(kw!==img.width||kh!==img.height)n=[n,Math.round(n/2)+1,2*n-2].filter(q=>q>0).sort((a,b)=>Math.abs(Math.log(seen/a))-Math.abs(Math.log(seen/b)))[0];   // a newer idle sheet may hold half the frames, or all of them
   const sh=img.height/rows,sw=img.width/n;if(f>=n)f=Math.max(0,2*(n-1)-f);
-  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,f*sw,row*sh,sw,sh,x,y,w,h)}
+  cx.imageSmoothingEnabled=true;cx.drawImage(img,f*sw,row*sh,sw,sh,x,y,w,h)}
 function drawNova(){
   const m=SPR_META,row=rowForSector(P.sector);
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(P.x,P.y,15,6,0,0,7);cx.fill();

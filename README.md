@@ -295,3 +295,14 @@ An artifact version holds at most 512 files. `build_game.py` puts every picture 
 **Old page, new pictures.** `build_game.py` writes the size of every sheet into the page (`__SHEETS__`), and `blitCell` cuts by that size. If a browser holds an older picture or page, the game asks for the picture once more with its size in the address; if it still differs, it cuts by the frame count it can work out and shows "This game has just been updated. Save, then refresh the page". Always rebuild the page after changing any sheet.
 
 **Walks.** The far leg is shaded slightly cooler, using a render of the 3D model with each leg in its own flat colour, because two legs in the same grey seemed to swap when they crossed. Nova's feet are also held level when he walks toward us. Robes and long coats are left as painted. Scripts: `characters/repaint/walkfix/`.
+
+## Speed on phones (2026-12-26)
+Two things made the game slow, in every city:
+- **The painted city floor was copied out of the graphics chip on every frame** whenever the river or the ground beyond the city's edge was in view. Chrome does this when a repeating pattern made straight from a picture file is drawn in the same frame as a large canvas. A pattern made from a canvas does not cause it.
+- **Every picture was shrunk again, with the slow 'high' smoothing, each time it was drawn**, and the big sheets were unpacked again in the middle of play when the browser let them go.
+
+`src/fit.js` cures both, on the game canvas itself. `cx.drawImage` draws from a ready copy near the size shown, made in the background the first time (never smaller than shown; Nova keeps nearly his whole sheet, for his face), and skips what is off the screen. `cx.createPattern` goes through a canvas. The copies share a limit of about 200 MB (110 MB on phones that report 4 GB or less), and the ones unused for longest go first. `fitAhead` gets people near the screen ready before they walk in.
+
+For new scenes: call `cx.drawImage` as usual, do not set `cx.imageSmoothingQuality='high'`, and make patterns with `cx.createPattern`. `rawPattern` is only for scenes that draw no big canvas (the ski run).
+
+Measured in Chrome with a phone-sized screen and no real graphics chip: the game's own work per city frame went from 43 to 71 ms down to about 1 to 4 ms, and frames per second on a walk through Hollow Rock went from 14 to 30, where the test machine's software graphics become the limit. No animation frames were dropped. Not measured on a real phone.

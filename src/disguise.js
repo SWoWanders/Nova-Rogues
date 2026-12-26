@@ -31,7 +31,7 @@ const mugEye=()=>S.guise.on==='clerk'?.45:S.guise.on==='trader'?1.2:1;
 
 /* ---------------- sprites ---------------- */
 const IMGO={};
-function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>o[n]=i;i.src=src}return o}
+function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>fitSheet(i,8,SPR_META.W,SPR_META.H).then(()=>o[n]=i);i.src=src}return o}
 const novaSprite=n=>{const k=S&&S.guise.on;return k&&outfitSprites(k)[n]||IMG[n]};
 
 /* ---------------- troopers ---------------- */

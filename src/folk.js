@@ -23,7 +23,7 @@ const folkName=(city,img)=>img==='npc_docker'?'colony_dockworker':FOLK_OF[city]?
 let folkT=0;
 function loadFolk(){const near={};for(const n of NPC){const d=Math.hypot(P.x-n.x,P.y-n.y);near[n.who]=Math.min(near[n.who]??1e9,d)}
   for(const k in FOLK_IMG)if(!(near[k]<2000))delete FOLK_IMG[k];
-  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>o[a]=i;i.src=FOLK_META[k][a]}}}
+  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H).then(()=>o[a]=i);i.src=FOLK_META[k][a]}}}
 function keepersOf(city){return Object.entries(KEEPERS[city]||{}).flatMap(([id,[k,say]],i)=>{const b=BLD.find(b=>b.id===id);if(!b)return [];const role=KEEP_WHO[k],who=role?(city==='hollow'?role:role+'_'+city):k;
   return[{who,x:b.door.x+(i%2?1:-1)*(104+i%3*16),y:b.door.y+22+i%3*8,say:role?[say,KEEP_SAY[k]]:say,far:KEEP_FAR,keeps:id}]})}
 function makeFolk(C,city){return [...C.npc.map(([img,x,y,h,say])=>({img,who:folkName(city,img),x,y,h,say,far:FOLK_FAR})),...keepersOf(city)].map(({img,who,x,y,h,say,far,keeps},i)=>{const M=FOLK_META[who];
@@ -40,7 +40,7 @@ function folkGoal(n){for(let i=0;i<8;i++){const near=BLD.filter(b=>!b.pad&&Math.
     if(x<20||y<20||x>W.w-20||y>W.h-20||BLOCK[(y/CELL|0)*GW+(x/CELL|0)]||folkHid(x,y)||NPC.some(o=>o!==n&&Math.hypot(o.x-x,o.y-y)<46))continue;
     const p=findPath(n.x,n.y,x,y,5000);if(!p||!p.length)continue;let L=0,q=n;for(const g of p){L+=Math.hypot(g.x-q.x,g.y-q.y);q=g}if(L<n.far*2.4)return p}
   return null}
-function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk()}
+function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk();fitAhead()}
   for(const n of NPC){n.t+=dt;if(n.who==='big_jon'&&stepJon(n,dt))continue;if(n.who==='zev'&&stepZev(n,dt))continue;if(n.lib&&stepLib(n,dt))continue;if(n.who==='lady_maren'&&n.forS!==S)marenSettle(n);if(n.who==='brother_benny'&&n.forS!==S)bennySettle(n);if(n.who==='will'&&n.forS!==S)willSettle(n);const d=Math.hypot(P.x-n.x,P.y-n.y);
     if(d<FOLK_TALK){n.moving=false;n.idleT+=dt;folkFace(n,P.x,P.y);n.held=1.6;continue}
     if(n.held>0){n.held-=dt;n.idleT+=dt;continue}

@@ -156,10 +156,10 @@ const TH_IMG={};function thImg(k){let i=TH_IMG[k];if(!i){i=TH_IMG[k]=new Image()
 function skiView(){const b=SKI,Z=clamp(Math.min(VW/760,VH/720),.74,1.3),lx=b.cx??=b.x,ly=b.cy??=b.y;return{Z,x:lx,y:ly,sx:q=>VW/2+(q-lx)*Z,sy:q=>VH*.54+(q-ly)*Z}}
 let SKI_SNOW=null,SKI_ICE=null;
 function renderSki(){const b=SKI;if(!b)return;b.cx=b.cx===undefined?b.x:b.cx+(b.x+b.vx*.42-b.cx)*.07;b.cy=b.cy===undefined?b.y:b.cy+(b.y+b.vy*.5-b.cy)*.07;
-  const V=skiView(),{Z,sx,sy}=V,t=b.t,hw=VW/2/Z,hh=VH/Z,home=b.heart;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#dfe7fb';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
-  const sn=thImg('k_snow');if(sn){SKI_SNOW=SKI_SNOW||cx.createPattern(sn,'repeat');cx.save();cx.translate(sx(0),sy(0));cx.scale(Z*.8,Z*.8);cx.fillStyle=SKI_SNOW;cx.fillRect(-sx(0)/Z/.8,-sy(0)/Z/.8,VW/Z/.8,VH/Z/.8);cx.restore()}
+  const V=skiView(),{Z,sx,sy}=V,t=b.t,hw=VW/2/Z,hh=VH/Z,home=b.heart;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#dfe7fb';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
+  const sn=thImg('k_snow');if(sn){SKI_SNOW=SKI_SNOW||rawPattern(sn,'repeat');cx.save();cx.translate(sx(0),sy(0));cx.scale(Z*.8,Z*.8);cx.fillStyle=SKI_SNOW;cx.fillRect(-sx(0)/Z/.8,-sy(0)/Z/.8,VW/Z/.8,VH/Z/.8);cx.restore()}
   const near=b.T.filter(o=>Math.abs(o.y-V.y)<hh*.62+330&&Math.abs(o.x-V.x)<hw+430);
-  if(ART.water)SKI_ICE=SKI_ICE||cx.createPattern(ART.water,'repeat');
+  if(ART.water)SKI_ICE=SKI_ICE||rawPattern(ART.water,'repeat');
   const blobPath=(o,g)=>{cx.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,w=1+.07*Math.sin(a*3+o.seed)+.05*Math.sin(a*7+o.seed*2);cx.lineTo(sx(o.x+Math.cos(a)*o.rx*w*g),sy(o.y+Math.sin(a)*o.ry*w*g))}cx.closePath()};
   for(const o of near)if(o.k==='ice'){blobPath(o,1.05);cx.fillStyle='rgba(255,255,255,.9)';cx.fill();blobPath(o,1);cx.save();cx.clip();cx.translate(sx(0),sy(0));cx.scale(Z,Z);cx.fillStyle=SKI_ICE||'#a8d8f0';cx.fillRect(o.x-o.rx*1.2,o.y-o.ry*1.2,o.rx*2.4,o.ry*2.4);cx.fillStyle='rgba(60,130,190,.18)';cx.fillRect(o.x-o.rx*1.2,o.y-o.ry*1.2,o.rx*2.4,o.ry*2.4);
       cx.strokeStyle=o.crack>.1?'rgba(24,50,100,.75)':'rgba(255,255,255,.75)';cx.lineWidth=2.4;const rr=mulberry(o.seed*1e4|0),n=5+Math.round(o.crack*11);for(let i=0;i<n;i++){let x=o.x+(rr()-.5)*o.rx*1.3,y=o.y+(rr()-.5)*o.ry*1.3,a=rr()*7;cx.beginPath();cx.moveTo(x,y);for(let k=0;k<4;k++){a+=(rr()-.5)*1.5;x+=Math.cos(a)*34;y+=Math.sin(a)*17;cx.lineTo(x,y)}cx.stroke()}

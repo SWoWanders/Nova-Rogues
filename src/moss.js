@@ -96,7 +96,7 @@ function runView(){const b=BOAT,Z=clamp(Math.min(VW/620,VH/720),.6,1.35),x=b.x*.
 const NIGHT={};const nightImg=k=>{if(NIGHT[k])return NIGHT[k];const i=ART[k];if(!i)return null;const c=document.createElement('canvas'),q=Math.min(1,320/i.width);c.width=i.width*q;c.height=i.height*q;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(22,14,62,.5)';x.fillRect(0,0,c.width,c.height);return NIGHT[k]=c};
 const RIV_IMG={};function rivImg(k){let i=RIV_IMG[k];if(!i){i=RIV_IMG[k]=new Image();i.src=RIV_ART[k]}return i.complete&&i.naturalWidth?i:null}
 let RUN_WATER=null,RUN_GROUND=null;
-function renderBoat(){const b=BOAT;if(!b)return;const V=runView(),{Z,sx,sy}=V,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0c1636';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+function renderBoat(){const b=BOAT;if(!b)return;const V=runView(),{Z,sx,sy}=V,t=b.t;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0c1636';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const wi=rivImg('b_water');if(wi){RUN_WATER=RUN_WATER||cx.createPattern(wi,'repeat');for(const [a,k,f] of [[1,.95,30],[.3,.7,58]]){cx.save();cx.globalAlpha=a;cx.translate(sx(0),sy(t*f));cx.scale(Z*k,Z*k);cx.fillStyle=RUN_WATER;cx.fillRect((-sx(0))/Z/k,(-sy(t*f))/Z/k,VW/Z/k,VH/Z/k);cx.restore()}}
   const spr=(k,x,s,h,o={})=>{const i=o.im||rivImg(k);if(!i)return;const H=h*Z,W=H*i.width/i.height;cx.save();cx.translate(sx(x),sy(s));if(o.rot)cx.rotate(o.rot);if(o.flip)cx.scale(-1,1);if(o.a!==undefined)cx.globalAlpha=o.a;cx.drawImage(i,-W/2,-H*(o.py??.5),W,H);cx.restore()};
   const see=b.T.filter(o=>o.s>V.s0-160&&o.s<V.s1+60).sort((p,q)=>q.s-p.s);

@@ -4,6 +4,7 @@ The page loads art/<set>/*.webp and sprites/*.webp from beside it. --single puts
 import base64,json,os,sys
 src,root,out=sys.argv[1:4];single='--single' in sys.argv
 s=open(src).read().replace('/*__CITIES__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'cities.js')).read())
+s=s.replace('/*__FIT__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'fit.js')).read())
 s=s.replace('/*__SHIP__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'ship.js')).read())
 s=s.replace('/*__GUISE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'disguise.js')).read())
 s=s.replace('/*__FOLK__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'folk.js')).read())

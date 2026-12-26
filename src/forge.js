@@ -80,7 +80,7 @@ function fgTown(){keys.clear();scene='city';showHUD(true);P.idleT=0;$('act').sty
 const FG_IMG={};function fgImg(k){let i=FG_IMG[k];if(!i){i=FG_IMG[k]=new Image();i.src=FG_ART[k]}return i.complete&&i.naturalWidth?i:null}
 function digView(){const L=DIG.L,T=Math.min((VW-12)/L.w,(VH-176)/L.h,96);return{T,x:(VW-T*L.w)/2,y:Math.max(52,(VH-112-T*L.h)/2+30)}}
 function renderDig(){const b=DIG;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=digView(),t=b.t,m=b.mv,u=m?m.t/m.dur:0,at=i=>[X0+(i%L.w)*T,Y0+(i/L.w|0)*T],lerp=(a,c,k)=>[a[0]+(c[0]-a[0])*k,a[1]+(c[1]-a[1])*k];
-  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120d1a';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#120d1a';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const fl=fgImg('d_floor'),wl=fgImg('d_wall'),pl=fgImg('d_plate'),gt=fgImg('d_gate'),ct=fgImg('d_cart'),st=fgImg('d_stones'),sr=fgImg('d_stairs'),lp=fgImg('d_lamp'),put=(im,x,y,w,h)=>im&&cx.drawImage(im,x,y,w,h),solid=i=>i>=L.w*L.h||L.wall[i]!==false;
   for(let i=0;i<L.w*L.h;i++){const [x,y]=at(i);if(!L.wall[i]&&i!==L.exit){put(fl,x-.5,y-.5,T+1,T+1);if(L.goal.includes(i))put(pl,x-.5,y-.5,T+1,T+1)}
     if(L.plate.includes(i)){const dn=b.carts.includes(i);cx.fillStyle='#18181B';cx.fillRect(x+T*.14,y+T*.14,T*.72,T*.72);cx.fillStyle=dn?'#49d6c8':'#2b7f86';cx.fillRect(x+T*.18,y+T*.18,T*.64,T*(dn?.64:.58));cx.strokeStyle='#d9b45a';cx.lineWidth=T*.05;cx.strokeRect(x+T*.27,y+T*.27,T*.46,T*.44)}}
@@ -178,7 +178,7 @@ function dayOffPage(){const [f,t]=DAY_SAY[dayN++%DAY_SAY.length];libPage('The Ci
 /* ---- drawing the Games ---- */
 function forgeView(){const H=clamp(Math.min(VH*.4,VW*.62),190,380),K=H/300,G=VH-(VH<560?118:158),X=VW*(VW<620?.36:.42);return{H,K,G,X,ax:X+148*K,ay:G-136*K,cxn:X-60*K}}   // H Nova's height, G the floor, X where he stands, a the anvil's face, cxn the bellows chain
 let FG_NOVA=null;function fgSheet(){if(!FG_NOVA){FG_NOVA=new Image();FG_NOVA.src='__FORGE_SPR__'}return FG_NOVA.complete&&FG_NOVA.naturalWidth?FG_NOVA:null}
-function renderForge(){const b=FORGE;if(!b)return;const V=forgeView(),{K,G,X,ax,ay,cxn}=V,t=b.t,R=FG_ROUND[b.k];cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d1226';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+function renderForge(){const b=FORGE;if(!b)return;const V=forgeView(),{K,G,X,ax,ay,cxn}=V,t=b.t,R=FG_ROUND[b.k];cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d1226';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const jolt=b.shake*3*K,hall=fgImg('f_hall'),at=(k,x,base,h,fl)=>{const i=fgImg(k);if(!i)return null;const w=h*i.width/i.height;cx.save();cx.translate(x,base);if(fl)cx.scale(-1,1);cx.drawImage(i,-w/2,-h,w,h);cx.restore();return{x:x-w/2,y:base-h,w,h}},shade=(x,y,r)=>{cx.fillStyle='rgba(16,8,24,.42)';cx.beginPath();cx.ellipse(x,y,r,r*.2,0,0,7);cx.fill()},glow=(x,y,r,c)=>{const g=cx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,`rgba(${c})`);g.addColorStop(1,'rgba(255,110,20,0)');cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)};
   cx.save();cx.translate(Math.sin(t*90)*jolt*.4,jolt*.6);
   if(hall){const s=Math.max(VW/hall.width,(G+40)/hall.height/.86)*1.03,w=hall.width*s,h=hall.height*s;cx.drawImage(hall,VW/2-w/2,G-h*.79,w,h);cx.fillStyle='#2a1c30';if(G+h*.21<VH)cx.fillRect(-9,G+h*.21-1,VW+18,VH)}

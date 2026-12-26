@@ -107,7 +107,7 @@ function roomPeople(R,pl){const k=R.k,add=(who,x,y,say,o={})=>{const M=FOLK_META
   const r=mulberry(S.day*31+R.key.length*97+R.key.charCodeAt(R.key.length-2)),n=r()<.3?0:1,who=town.filter(w=>!R.npc.some(o=>o.who===w));
   for(let i=0;i<n&&i<who.length;i++){const g=pl.guest[(r()*pl.guest.length)|0];add(who[i],...g,GUEST[R.type],{stroll:pl.guest,wait:2+r()*5})}}
 function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=>n.who===w)&&Object.keys(FOLK_IMG).length>24)delete FOLK_IMG[w];
-  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>o[a]=i;i.src=FOLK_META[w][a]}}}
+  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[w].W,FOLK_META[w].H).then(()=>o[a]=i);i.src=FOLK_META[w][a]}}}
 // give the city back exactly as it was
 function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
@@ -189,7 +189,7 @@ function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard
 function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)/ZOOM;
   cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw-6,W.w-hw+6);cam.y=W.h<=hh*2-top?W.h/2-top/2:clamp(P.y-20,hh-top,W.h-hh+(R.ship?10:0));
   cx.fillStyle=R.ship?'#120c1c':'#241a20';cx.fillRect(0,0,VW,VH);
-  cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));cx.imageSmoothingEnabled=true;
   const im=R.img||roomImg(R.key);if(!im||!im.complete||!im.naturalWidth){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.font='bold 20px Impact,"Arial Black",sans-serif';if(R.t>.35)cx.fillText('Wiping his boots…',VW/2,VH/2);cx.textAlign='left';return}
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
