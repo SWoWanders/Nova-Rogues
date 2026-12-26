@@ -1,6 +1,6 @@
 // every walkable city: doors reachable, crossings clear, people on open ground, all buildings open, kitchen + crates, muggers, save and continue, phone.  usage: test_cities.js <html> <shots> [city,city]
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const file='file://'+process.argv[2],shots=process.argv[3],list=(process.argv[4]||'moss,rime,cinder,vesper,halfway').split(',');const fails=[];
+const file=(/^http/.test(process.argv[2])?'':'file://')+process.argv[2],shots=process.argv[3],list=(process.argv[4]||'moss,rime,cinder,vesper,halfway').split(',');const fails=[];
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
 await Promise.all(list.map(async city=>{const ok=(n,v,x='')=>{if(!v){fails.push(city+' '+n);console.log('FAIL',city,n,x)}};
 const ctx=await b.newContext({viewport:{width:1100,height:720}}),p=await ctx.newPage(),errs=[];p.setDefaultTimeout(30000);

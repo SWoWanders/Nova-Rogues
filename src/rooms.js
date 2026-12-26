@@ -145,7 +145,8 @@ function roomTap(wx,wy){const R=ROOM,n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y
   if(!s&&!R.ship&&wy>W.h*.955)s=R.spots.find(s=>s.id==='out');
   if(n&&!s)return roomWalkTo(n.x+(P.x<n.x?-34:34),n.y+6);
   if(!s)return roomWalkTo(wx,wy);
-  if(s.id!=='out'&&spotGap(s)<16)return roomArrive(s.id);
+  roomGo(s)}
+function roomGo(s){if(s.id!=='out'&&spotGap(s)<16)return roomArrive(s.id);
   roomWalkTo(s.sx??(s.n?s.n.x+(P.x<s.n.x?-30:30):clamp(P.x,s.x+12,s.x+s.w-12)),s.sy??(s.n?s.n.y+8:s.y+s.h+13),s.id)}
 function roomKeyDown(k,e){if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);P.path=null;P.goal=null;e.preventDefault()}
   else if((k==='e'||k===' ')&&!e.repeat){const s=roomNear();if(s){e.preventDefault();P.path=null;keys.clear();sfx('open');s.go()}}}

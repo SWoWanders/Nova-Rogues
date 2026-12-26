@@ -14,7 +14,7 @@ console.log('in risky',await p.evaluate(()=>window.__nr.MUG.every(m=>window.__nr
 // wander for 4 s: they move
 const a=await st();await p.waitForTimeout(4000);const bb=await st();console.log('wandered',a.m.map((m,i)=>Math.round(Math.hypot(m.x-bb.m[i].x,m.y-bb.m[i].y))));
 // put Nova near mugger 0 in a risky street and stand still -> notice, chase, grab
-await p.evaluate(()=>{const n=window.__nr,m=n.MUG[0];n.calm(0);for(const [dx,dy] of [[90,0],[-90,0],[0,90],[0,-90],[70,70],[-70,-70],[70,-70],[-70,70]]){const x=m.x+dx,y=m.y+dy;if(!n.blockedPx(x,y)&&n.riskyAt(x,y)){n.P.x=x;n.P.y=y;break}}m.tgt={x:m.x,y:m.y}});
+await p.evaluate(()=>{const n=window.__nr,m=n.MUG[0];n.S.day=5;n.calm(0);for(const [dx,dy] of [[90,0],[-90,0],[0,90],[0,-90],[70,70],[-70,-70],[70,-70],[-70,70]]){const x=m.x+dx,y=m.y+dy;if(!n.blockedPx(x,y)&&n.riskyAt(x,y)){n.P.x=x;n.P.y=y;break}}m.tgt={x:m.x,y:m.y}});
 let grabbed=false,t0=Date.now(),seen=[];
 while(Date.now()-t0<6000){const s=await st();const m0=s.m[0].st;if(!seen.includes(m0))seen.push(m0);if(s.esc){grabbed=true;break}await p.waitForTimeout(60)}
 console.log('states',seen.join('>'),'grabbed',grabbed,'kind',(await st()).m.find(m=>m.st==='grab')?.k);
@@ -27,7 +27,7 @@ await p.keyboard.press('d');await p.waitForTimeout(100);console.log('panel after
 await p.waitForTimeout(2600);console.log('after flee',JSON.stringify((await st()).m.map(m=>m.st)));
 await p.click('#escOk');console.log('panel after Carry on',(await st()).esc);
 // outrun: Nova sprints away north to safe streets while chased
-await p.evaluate(()=>{const n=window.__nr;n.spawnMuggers();n.calm(0);const m=n.MUG[0];n.P.x=m.x;n.P.y=m.y-120;if(n.blockedPx(n.P.x,n.P.y)||!n.riskyAt(n.P.x,n.P.y)){n.P.y=m.y+120}m.tgt={x:m.x,y:m.y}});
+await p.evaluate(()=>{const n=window.__nr;n.spawnMuggers();n.S.day=5;n.calm(0);const m=n.MUG[0];n.P.x=m.x;n.P.y=m.y-120;if(n.blockedPx(n.P.x,n.P.y)||!n.riskyAt(n.P.x,n.P.y)){n.P.y=m.y+120}m.tgt={x:m.x,y:m.y}});
 await p.waitForTimeout(900);const pre=await st();console.log('pre-run m0',pre.m[0].st);
 const path=await p.evaluate(()=>{const n=window.__nr,d=n.BLD.find(b=>b.id==='bank')||n.BLD[0];const pa=n.findPath(n.P.x,n.P.y,d.door.x,d.door.y);n.P.path=pa;return pa&&pa.length});
 let caught=false,chased=false;t0=Date.now();while(Date.now()-t0<9000){const s=await st();if(s.m.some(m=>m.st==='chase'))chased=true;if(s.esc){caught=true;break}if(chased&&!s.m.some(m=>m.st==='chase'||m.st==='notice'))break;await p.waitForTimeout(80)}console.log('was chased',chased,'risky now',await p.evaluate(()=>window.__nr.riskyAt(window.__nr.P.x,window.__nr.P.y)));

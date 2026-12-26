@@ -289,6 +289,20 @@ Halfway Station is the sixth and last town that can be freed. It starts after th
 - Tests: `node src/test_away.js <http address> <shots> <desk|phone> <story|sim>`. `sim` drives the city without drawing, with every helper and four kinds of driver: a careful one won all of 24 stretches, a fair one 7 or 8 of 8, a slow beginner 2 to 7 of 8, and somebody steering at random none.
 - Not built: Stasis Pods on Halfway Station. The carousel does not turn. Not checked: a real phone, sound by ear.
 
+## The opening for new players (2026-12-26)
+- **One job at a time.** The note under the status bar shows a single next step until Hollow Rock's first phase is complete: sell the Medicine, meet Big Jon, buy Parts, fly to Brasshaven, sell them, buy a little Medicine and then Food and Fuel, fly home, deliver. `nextStep()` in `src/guide.js` works it out from the state of the game, so it also has an answer for a player who is broke, in debt, out of fuel or on another world.
+- **Tap the note and Nova walks there** (G on a keyboard). It is the ordinary tap-to-walk with its brief sparkle; no line or leash is drawn. Inside a room it walks him to the counter or the ship's controls.
+- **Other jobs wait behind "+2 more"**, which turns yellow when something in the list has changed. Later in the game the note leads with the story of the town Nova is in.
+- Windows for trading, the docks and the system map repeat the step in a yellow box and light up the button it means. On narrow phones each good now has its four buttons in one row, so all four goods fit on the screen.
+- Tank, Hull, Heat and Folk Hero appear in the status bar when they start to matter.
+- The first flight has no patrol or raider, and offers the autopilot first. The first patrol explains the tithe. Muggers leave Nova alone until the first gift to the colony or day 5; the first mugging is slower and says what to press.
+- Loading: the muggers' sheets (7 MB) now come after the title is up, and the title counts all its pictures. On a simulated 20 Mbit line, loaded side by side with the older page, New Game was ready after 7 seconds instead of 10.
+- The title hides Continue when there is no save. The menu has How to play.
+- No save change (schema stays 18). Source from before this: `src/game.src.pre_opening.html`.
+- Tests: `node src/test_opening.js <http address> <shots> <desk|p360|p390>` plays the opening by doing only what the note says. `node src/test_opening_sim.js <http address>` follows the note by numbers through 300 games: all reach phase 2, on day 5 as a rule and day 12 at worst (day 37 at worst when Nova is robbed on a third of his trips).
+- Tested in Chrome at phone and desktop sizes, not on a real phone or by somebody new to the game.
+- `test_cities.js` reports "halfway cross" and "halfway wet" on the build from before this too.
+
 ### Saves in the automatic tests
 Chrome under Playwright often drops the whole storage of a page opened as a loose file (`file://`) on a reload, including keys the game never touched (4 of 6 long runs), which looks like a lost save. Over http, as the live link is, every save was kept (8 of 8). So the story tests take an http address: run `python3 -m http.server` in this folder and pass `http://127.0.0.1:8000/index.html`. It is not known whether an ordinary Chrome does the same to somebody who opens the downloaded page from disk; Copy text in the save menu is the safe way to keep a save there.
 
