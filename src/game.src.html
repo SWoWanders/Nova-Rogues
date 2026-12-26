@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nova Rogues: Hollow Rock slice</title>
+<meta name="claude:search" content="A playable top-down space-trading game slice. Walk Nova around six hand-painted psychedelic 1960s-style cities (desert, jungle river, ice, industrial, neon and a space station), trade Food, Fuel, Parts and Medicine between seven worlds, search crates, escape muggers and give supplies to poor colonies. Retro cel-style sprites, cut-paper interface, saves in the browser.">
+<style>
+:root{--cream:#FAF3E0;--ink:#18181B;--mustard:#E5A93B;--tomato:#D93829;--teal:#1C8B8E;--paper2:#F1E6C8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1a1420;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.h{font-family:Impact,"Arial Black","Franklin Gothic Heavy",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:8px 14px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--mustard)}
+button.teal{background:var(--teal);color:#fff}
+button.red{background:var(--tomato);color:#fff}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) 8px 0;display:none;pointer-events:none;z-index:5}
+#hudBar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.chip{background:var(--cream);border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);padding:3px 8px;font-size:13px;line-height:1.15;white-space:nowrap}
+.chip b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.chip.neg{background:#ffd9d2}.chip.neg span{color:var(--tomato);font-weight:800}
+#loc{flex:1 1 160px;white-space:normal}
+#obj{margin-top:6px;display:inline-block;max-width:min(640px,100%);background:#fffbe9;border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);padding:5px 9px;font-size:13px}
+#menuBtn{pointer-events:auto;position:fixed;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:none}
+#act{pointer-events:auto;position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:none;min-height:56px;font-size:17px;padding:10px 22px;background:var(--mustard)}
+@media (max-width:560px){#act{bottom:max(68px,calc(env(safe-area-inset-bottom) + 62px));width:max-content;max-width:92vw}}
+#act:active{transform:translate(calc(-50% + 2px),2px)}
+#fc{position:fixed;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px));z-index:6;display:none;padding:0 8px;pointer-events:none}
+#fc .fg{display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap}#fc button{pointer-events:auto;min-width:56px;min-height:52px;padding:6px 10px}
+#fc button[aria-pressed=true]{background:var(--teal);color:#fff}
+#mapBtn{pointer-events:auto;position:fixed;left:72px;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:none}
+#songBtn{pointer-events:auto;position:fixed;left:72px;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}.sc{display:flex;flex-direction:column;gap:6px;border:3px solid var(--ink);border-top:12px solid var(--c);border-radius:8px;background:#fffbe9;padding:8px 10px 10px;font-size:14px;line-height:1.3}.sc b{font-size:16px}.sc i{color:#5a5262}.sc button{margin-top:auto;font-size:14px}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.lanes button{display:flex;flex-direction:column;gap:3px;text-align:left;font-size:13px;line-height:1.25;padding:7px 9px}.lanes span{font-weight:400}.lanes button[aria-pressed=true]{background:var(--teal);color:#fff}
+@media (max-width:560px){.lanes{grid-template-columns:1fr}}
+.chb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:6px auto}.chb div{display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:center}.chb b{grid-column:1/3;font-size:14px}.chb button{padding:0;min-height:46px;font-size:22px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#feel{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(6px,env(safe-area-inset-top)) + 4px);z-index:45;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;width:max-content;max-width:94vw}
+.fl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:3px 8px;font-size:13px;animation:flin .22s ease-out}.fl span{display:flex;align-items:center;gap:2px;font-size:14px}.fl img{border:2px solid var(--ink);border-radius:50%;object-fit:cover;background:#fbeed6}.fl .up,.cw .up{color:#0e6264}.fl .dn,.cw .dn{color:#b3261a}
+@media (max-width:520px){.fl{gap:4px}.fl img{width:22px;height:22px}.fl span{gap:1px}}
+@keyframes flin{from{transform:translateY(-14px);opacity:0}}@media (prefers-reduced-motion:reduce){.fl{animation:none}}
+.cws{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:6px}.cw{border:3px solid var(--ink);border-top:10px solid var(--teal);border-radius:8px;background:#fffbe9;padding:8px 10px;font-size:14px;line-height:1.35}.cw.mid{border-top-color:#E5A93B}.cw.low{border-top-color:var(--tomato)}.cw.gone{border-top-color:#8a8494;background:#ece7dc}.cw>img{float:left;border:2px solid var(--ink);border-radius:8px;object-fit:cover;background:#fbeed6;margin-right:9px}.cw>div:not(.bar){min-height:70px}.cw b{font-size:15px}.cw>div>b{display:block;font-size:17px}.cw p{clear:left;margin:6px 0 0}.cw .bar{height:16px;margin:5px 0 0}.cw.mid .bar i{background:#E5A93B}.cw.low .bar i{background:var(--tomato)}.cw ul{list-style:none;margin:6px 0 0;padding:0}.cw p b{font-size:14px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}.mt .bar{height:18px;margin:3px 0 6px}.mt .bar i{background:#5a9a4a}.mt .bar.op i{background:var(--tomato)}.mt .bar u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink)}
+.chr{background:#fbf0cf;border:3px solid var(--ink);border-radius:4px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.35}.chr>b{display:block;font-size:17px;text-align:center}.chr>i{display:block;text-align:center;margin-bottom:6px}.chr ol{margin:0;padding-left:22px}.chr li{margin:3px 0;font-weight:700}.chr li span{font-weight:400;color:#5b5261}.chr li.on span{color:#2f6b27}.chr li.on span:before{content:'✓ '}.chr li.mid span{color:#1c5f86}
+.np{background:#f3e8cb;border:3px solid var(--ink);padding:10px 14px 12px;margin-top:4px;color:#1d1a1a;font-family:Georgia,'Times New Roman',serif}.nh{border-bottom:4px double #1d1a1a;text-align:center;padding:0 34px 6px}.nh b{display:block;font-size:clamp(21px,5.6vw,34px);line-height:1.05}.nh span{font-size:12px}#mp .np h2{padding:0;font:900 clamp(25px,7vw,44px)/1.02 Impact,'Arial Narrow',sans-serif;text-align:center;margin:10px 0 2px;letter-spacing:.01em}.ns{text-align:center;font-style:italic;margin:0 0 8px}.np img{width:100%;height:auto;display:block;border:2px solid #1d1a1a}.nc{columns:2 210px;column-gap:18px;margin-top:8px;font-size:15px;line-height:1.4}.nc p{margin:0 0 8px;break-inside:avoid}.nc .ad{border:2px solid #1d1a1a;padding:5px 8px;font-size:14px}
+#mapC{display:block;margin:6px auto;border:3px solid var(--ink);border-radius:8px;cursor:pointer;touch-action:manipulation}
+.mapl{display:grid;gap:6px;margin-top:8px}.mapl button{display:flex;gap:9px;align-items:center;text-align:left;font-size:14px;padding:6px 9px;min-height:44px;line-height:1.25}.mapl i{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px}
+.pins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#3b3550;border:3px solid var(--ink);border-radius:12px;padding:12px}.pins button{position:relative;height:150px;padding:0;background:#1c1830;overflow:hidden;box-shadow:none;transform:none}.pins .spr{position:absolute;left:28%;right:28%;top:0;height:62px;background:repeating-linear-gradient(#cfd6e4 0 4px,#1c1830 4px 10px);transition:height .12s}.pins .pn{position:absolute;left:22%;right:22%;top:62px;height:64px;background:linear-gradient(90deg,#b98a2c,#F2C14E 45%,#b98a2c);border:2px solid #18181B;border-radius:4px 4px 14px 14px;transition:top .12s}.pins .up .spr{height:22px}.pins .up .pn{top:22px}.pins b{position:absolute;left:0;right:0;bottom:4px;color:#FAF3E0;font-size:17px}
+#muteBtn{pointer-events:auto;position:fixed;left:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:none}
+.ov{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(20,12,28,.55);padding:10px}
+.ov.on{display:flex}
+.panel{background:var(--cream);border:3px solid var(--ink);border-radius:8px;box-shadow:7px 7px 0 var(--ink);width:min(620px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px;position:relative}
+.panel h2{margin:0 52px 8px 0;font-size:24px;min-height:40px;display:flex;align-items:center}
+.panel p{margin:6px 0;line-height:1.4}
+.x{position:absolute;right:10px;top:10px;padding:0;width:44px;height:44px;font-size:22px;line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.small{font-size:12.5px;opacity:.8}
+table.ex{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+table.ex th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:3px solid var(--ink);padding:4px}
+table.ex td{border-bottom:1px dashed #a99;padding:6px 4px;vertical-align:middle}
+table.ex td.b{display:flex;flex-wrap:wrap;gap:5px}
+table.ex button{padding:4px 9px;font-size:13px}
+.gi{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.crates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.crate{min-height:70px;font-size:12px;line-height:1.2;padding:4px;background:#d9b37a;background-image:repeating-linear-gradient(90deg,transparent 0 18px,rgba(24,24,27,.25) 18px 21px)}
+.crate.done{background:#efe5cc;background-image:none}
+.crate.pod{background:#bfe8e6}
+.bar{height:28px;border:3px solid var(--ink);border-radius:6px;background:#fff;position:relative;overflow:hidden;margin:10px 0}
+.bar i{position:absolute;top:0;bottom:0;left:0;background:var(--teal)}
+.wig{position:relative;height:40px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(90deg,var(--tomato) 0 12%,#fff 12% 88%,var(--teal) 88%);margin:14px 0}
+.wig i{position:absolute;top:-8px;width:20px;height:50px;margin-left:-10px;background:var(--mustard);border:3px solid var(--ink);border-radius:6px}
+.wbtn{flex:0 0 auto;min-height:52px;min-width:60px;font-size:24px;padding:4px 10px}
+#esc{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:34;width:min(400px,94vw);display:none;background:var(--cream);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);padding:8px 10px 10px}
+#esc.on{display:block}
+#esc .eh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#esc .eh b{font-size:18px}@media (max-width:420px){#esc .eh .small{display:none}}
+#esc .es{margin:4px 0 2px;font-size:13.5px;line-height:1.3}
+#esc .row{margin-top:6px}#esc .er{flex-wrap:nowrap;align-items:center}#esc .er .wig{flex:1;margin:0 2px;height:30px}#esc .wig i{top:-7px;height:38px;width:16px;margin-left:-8px}
+#esc .et{height:8px;margin:6px 0 0;border-width:2px}
+#esc .er2{align-items:center}#esc .er2 button{min-height:38px;padding:4px 10px;font-size:14px}
+.bubble{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;position:relative;margin:8px 0 14px}
+.bubble:after{content:"";position:absolute;left:26px;bottom:-14px;border:12px solid transparent;border-top-color:var(--ink);border-bottom:0}
+#title{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 30% 20%,#E07A3F 0,transparent 45%),radial-gradient(circle at 75% 70%,#1C8B8E 0,transparent 50%),radial-gradient(circle at 70% 15%,#8E3B8E 0,transparent 40%),#2a1830}
+#title .panel{text-align:center;width:min(480px,100%)}
+#title h1{font-size:clamp(40px,11vw,64px);margin:4px 0 0;line-height:1;color:var(--tomato);text-shadow:3px 3px 0 var(--ink)}
+#title .row{justify-content:center}
+#toast{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#sysmap canvas{width:100%;height:min(60vh,380px);display:block;border:3px solid var(--ink);border-radius:6px;background:#120c1c;touch-action:none}
+.kbd{display:inline-block;border:2px solid var(--ink);border-radius:4px;padding:0 5px;font-size:12px;background:#fff}
+@media (max-width:520px){table.ex td.b{display:grid;grid-template-columns:1fr 1fr;gap:4px}table.ex button{padding:2px 4px;font-size:12px}.chip{font-size:12px;padding:2px 6px}.chip b{font-size:9px}.panel h2{font-size:20px}table.ex{font-size:13px}}
+#guC{font-family:inherit;color:inherit;text-align:left;cursor:pointer;pointer-events:auto}#guC.gu0,#guC.gun{background:#ffd9d2}#guC.gu1{background:#fbe6b0}#guC.gu2{background:#d9f3ef}
+.wd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.wc{border:3px solid var(--ink);border-radius:8px;padding:6px;display:flex;gap:8px;align-items:flex-start;background:#fff}.wc.on{background:#d9f3ef}.wc.no img{filter:brightness(0) opacity(.35)}.wc p{margin:2px 0 6px}.wc img{flex:none}.wn{font-weight:800}.wc:first-child{grid-column:1/-1;align-items:center;flex-wrap:wrap}@media (max-width:620px){.wd{grid-template-columns:1fr}.wc img{width:55px;height:100px}}
+#foC.fk3{background:#d9f3ef}#foC.fk4{background:var(--mustard)}
+.rvw{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;border:3px solid var(--ink);border-radius:6px;margin:0 0 10px}
+.rvp{display:flex;gap:10px;justify-content:center;margin:8px 0}.rvp>div{flex:1;max-width:120px;text-align:center;font-size:12.5px;line-height:1.3}.rvp b{display:block;font-size:13.5px;margin-top:4px}.tk{position:relative;height:112px;border:3px solid var(--ink);border-top:0;border-radius:0 0 12px 12px;background:#2b2036;overflow:hidden}.tk i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8effdc,#1C8B8E 40%,#14585f);transition:height .45s ease-out}.tk u{position:absolute;left:0;width:55%;height:4px;background:var(--mustard);box-shadow:0 0 0 1.5px var(--ink);transform:translateY(2px)}.tk u.rd{left:0;width:100%;height:3px;background:var(--tomato)}.rvp .ok .tk{box-shadow:0 0 0 4px #8fbf3a}
+.rvh{display:flex;align-items:center;gap:8px;margin:6px 0;padding:4px 6px;border-radius:8px;font-size:13px;line-height:1.25}.rvh svg{flex:none}.rvh span{flex:1}.rvh button{min-height:44px;padding:6px 10px}.rvh.hum{background:#fbe7a8;box-shadow:0 0 0 2px var(--mustard)}.hpg{display:grid;grid-template-columns:minmax(42px,.8fr) repeat(5,minmax(0,1fr)) minmax(42px,.8fr);gap:2px;max-width:470px;margin:4px auto}.hpt{padding:0;min-width:0;min-height:0;aspect-ratio:1;border:2px solid #6b7fa8;border-radius:5px;background:#dbe6fa;box-shadow:none;overflow:hidden}.hpt svg{display:block;width:100%;height:100%}.hpt.hum{background:#fbe7a8;border-color:var(--mustard)}.hpr{transform-origin:30px 30px;transition:transform .16s}.hpr path{fill:none;stroke-width:21;stroke:#18181B}.hpr .c{stroke-width:13;stroke:#7d8fb5}.hpr .h{fill:#5f6f95;stroke:#18181B;stroke-width:3}.hpt.hot .c{stroke:#f08a2c}.hpt.hot .h{fill:#ffd35a}.hpi{display:none;fill:#fff;stroke:#7fa8d8;stroke-width:2;opacity:.93}.hpt.frz .hpi{display:block}.hpt.frz{background:#c3d5f3}.hpf{display:none;fill:#fff;stroke:#8a93ab;stroke-width:1.5}.hpf.on{display:block}.hpo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.05;opacity:.75;overflow:hidden}.hpo img{width:38px;height:27px;object-fit:contain;filter:grayscale(.7)}.hpo.hot{opacity:1}.hpo.hot img{filter:drop-shadow(0 0 6px #ff9a2c)}.hpo.hot b{color:#b84c00}.hpo.b{grid-column:3/6!important;flex-direction:row;gap:5px}.hpo.src{font-size:12px;opacity:1}
+.rvm{min-height:38px;margin:6px 0;font-size:14px}
+.gim{display:flex;gap:8px;align-items:flex-start}.gim>img{flex:none;border:3px solid var(--ink);border-radius:8px;object-fit:cover;background:#fbeed6}.gim .bubble{flex:1;margin:0 0 12px;padding:8px 10px;font-size:14px;line-height:1.35}.gim .bubble:after{display:none}
+.bay{background:#1b1730 center/100% 100%;border:3px solid var(--ink);border-radius:8px;padding:clamp(34px,10%,52px) 12px;display:flex;justify-content:center}
+.grid{position:relative;display:grid;grid-template-columns:repeat(var(--n),clamp(74px,21vw,104px));gap:5px}
+.sock{padding:0;min-width:0;min-height:0;aspect-ratio:1;background:rgba(8,6,20,.72);border:3px dashed rgba(250,243,224,.45);box-shadow:none;border-radius:12px;position:relative}.sock.full{border:3px solid #0c0a16;background:#4b4560}.sock:disabled{opacity:1;cursor:default}
+.pt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .16s}.pt img{width:68%;height:68%}
+.w{position:absolute;font-style:normal;font-size:15px;line-height:18px;width:20px;height:18px;text-align:center;opacity:.62}.w.lit{opacity:1;text-shadow:0 0 7px currentColor,0 0 3px #fff}
+.w0{top:0;left:calc(50% - 10px)}.w1{right:-1px;top:calc(50% - 9px)}.w2{bottom:0;left:calc(50% - 10px)}.w3{left:-1px;top:calc(50% - 9px)}
+.w.f{opacity:1;transform:translate(-50%,-50%);font-size:17px;pointer-events:none}
+.tray{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;min-height:44px}.tray button{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:4px 6px;width:92px;line-height:1.1}.tray button[aria-pressed=true],#bOut[aria-pressed=true]{background:var(--mustard)}
+.bayb{display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin-top:8px;font-weight:400}.bayb img{flex:none}
+.findp{display:flex;gap:14px;align-items:center}.findp img{flex:none}
+.bells,.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bells button{min-height:92px;background:var(--c);color:#fff;opacity:.72;padding:4px}.bells button.on{opacity:1;background:#fff;color:var(--ink);transform:scale(1.05)}
+.doors button{min-height:92px;padding:4px;background:#8a8f98}.doors button.hot{background:#f08a3c}
+@media (prefers-reduced-motion:reduce){.pt{transition:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Hollow Rock Starport city"></canvas>
+
+<div id="hud" aria-live="polite">
+  <div id="hudBar">
+    <div class="chip" id="loc"><b>Location</b><span id="locT"></span></div>
+    <div class="chip" id="crC"><b>Credits</b><span id="crT"></span></div>
+    <div class="chip"><b>Tank</b><span id="fuT"></span></div>
+    <div class="chip" id="huC"><b>Hull</b><span id="huT"></span></div>
+    <div class="chip"><b>Cargo</b><span id="caT"></span></div>
+    <div class="chip"><b>Heat</b><span id="heT"></span></div>
+    <div class="chip"><b>Folk Hero</b><span id="fhT"></span></div>
+    <button class="chip" id="guC" style="display:none" aria-label="Open the wardrobe"><b>Disguise</b><span id="guT"></span></button>
+    <div class="chip" id="foC" style="display:none"><b>Tuning fork</b><span id="foT"></span></div>
+  </div>
+  <div id="obj"></div>
+</div>
+<button id="act"></button>
+<button id="menuBtn" aria-label="Menu">☰ Menu</button>
+<button id="mapBtn" aria-label="Will's map">Map</button>
+<button id="songBtn" aria-label="Zev's songs. Hold to play the last one again">Songs</button>
+<button id="muteBtn" aria-label="Sound on or off">🔊</button>
+<div id="fc" aria-label="Flight controls">
+  <div class="fg"><button data-h="a" aria-label="Turn left">⟲</button><button data-h="w" aria-label="Thrust">▲</button><button data-h="d" aria-label="Turn right">⟳</button><button data-h="s" aria-label="Brake">▼</button></div>
+  <div class="fg"><button id="fBoost">Boost</button><button id="fStun">Stun</button><button id="fCloak">Cloak</button><button id="fAuto" aria-pressed="false">Autopilot</button><button id="fDock" class="pri">Dock</button></div>
+</div>
+
+<div id="esc" role="dialog" aria-label="Escape the mugger"></div>
+<div class="ov" id="modal" role="dialog" aria-modal="true"><div class="panel" id="mp"></div></div>
+
+<div id="title">
+  <div class="panel">
+    <div class="small h">A Merry Lark adventure</div>
+    <h1 class="h">Nova Rogues</h1>
+    <p class="h" style="margin-top:6px">Vertical slice · Hollow Rock</p>
+    <p class="small" id="seedLine"></p>
+    <div class="row">
+      <button class="pri" id="newBtn" disabled>New Game</button>
+      <button id="contBtn" disabled>Continue</button>
+      <button id="impBtn" disabled>Import save</button>
+    </div>
+    <p class="small" style="margin-top:12px">Move: tap, click, <span class="kbd">WASD</span> or arrows · Act: <span class="kbd">E</span> / <span class="kbd">Space</span> · Menu: <span class="kbd">Esc</span></p>
+    <p class="small" id="bootMsg" aria-live="polite">Loading the paintings…</p>
+  </div>
+</div>
+<input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden>
+<div id="toast" role="status"></div><div id="feel" role="status"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   Nova Rogues · Hollow Rock vertical slice
+   One static page with its art in folders beside it (art/, sprites/). No external services. Canvas + Web Audio.
+   Sprites: Nova rendered from the rigged 3D model through the Cel Studio:
+   4 walk key poses per direction (Pass, Step A, Pass, Step B) blended to 24 fps.
+   ========================================================================= */
+const SPR_META=__META__;
+const ART_META=__ART_META__,ART_SRC=__ART_SRC__,ART={};   // {common, hollow, moss, ...}: painted art per city, as file paths; ART holds the common art plus the city on screen
+const SPR_SRC={walk:'__WALK__',idle:'__IDLE__'};
+// street muggers: 3D models (characters/<name>/) rendered to cel sprite sheets like Nova's
+const MUG_META=__MUG_META__,MUG_SRC=__MUG_SRC__,MUG_KINDS=Object.keys(MUG_META);
+// leg = hip height in metres (sets the stride), chase = share of Nova's walking speed, arm = skin colour for the headlock arm
+const MUG_TYPE={sluggo:{leg:.60,chase:.74,arm:'#80868c',sleeve:'#2c8080'},mugger_one:{leg:.86,chase:.88,arm:'#5c802c',sleeve:'#5c802c'},mugger_two:{leg:.86,chase:.84,arm:'#f9b889',sleeve:'#f9b889'}};
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(m,ms=2200){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+
+/* ---------------- seeded random ---------------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const newSeed=()=>(Math.random()*0xffffffff)>>>0;
+
+/* ---------------- data ---------------- */
+const GOODS=[
+  {id:'food',name:'Food',col:'#5FD068'},
+  {id:'fuel',name:'Fuel',col:'#E5A93B'},
+  {id:'parts',name:'Parts',col:'#3FA7D6'},
+  {id:'medicine',name:'Medicine',col:'#F7A1A1'}];
+const MARKETS={
+  hollow:{name:'Hollow Rock Starport',short:'Hollow Rock',base:{food:14,fuel:13,parts:7,medicine:34},
+    rumours:['Dockhands say Parts fetch more than double at Brasshaven.','A pilot grumbles that Food and Fuel cost half as much at Brasshaven.','The clinic will pay well for Medicine: nobody here can make it.']},
+  brass:{name:'Brasshaven',short:'Brasshaven',base:{food:7,fuel:6,parts:18,medicine:16},
+    rumours:['Brasshaven brokers pay well for salvage Parts from the Rim.','Medicine is cheap here; the Rim pays double for it.','Food and Fuel are cheap in the domes. Out on the Rim they are worth far more.']},
+  moss:{name:'Mosswater',short:'Mosswater',base:{food:5,fuel:16,parts:13,medicine:17},
+    rumours:['River moss makes good Medicine. Hollow Rock pays double for it.','Every drop of Fuel in Mosswater comes from Brasshaven, and it is priced like it.','The boatyard always needs salvage Parts. Hollow Rock has them cheap.']}};
+const FLAVOUR={   // the same kind of building, told differently in each city
+  hollow:{hotel:'A narrow room over the Tavern kitchen. The night clerk owes Nova a favour, so the bed is free.',parts:"Grease, sparks and a mechanic named Dorrit who won't stop humming.",
+    bank:'Brass grilles and a clerk who never blinks.',clinic:'Dr. Teodor Varga runs it on donations and stubbornness.',outfitter:'Nothing here kills anyone. The owner is very proud of that.',
+    old:'An old pilot leans over: "Ask me about the belt sometime."',mug:'Muggers keep to the Warehouse and Residential streets.'},
+  moss:{hotel:'A hammock on the third balcony, with the river going by underneath. Pilots who carry cargo for the Rim sleep free.',parts:'Half boatyard, half engine shed. The mechanic fixes hulls that float and hulls that fly, and says the difference is mostly paint.',
+    bank:'Vines on the outside, a very thick round door on the inside. It is the same bank as in Hollow Rock, so the same credits are waiting.',clinic:'Shelves of drying river moss, and a medic who labels every jar twice.',outfitter:'Rope, paddles and nothing with a sharp end.',
+    old:'A river pilot who once flew freight leans over: "Ask me about the belt sometime."',mug:'Muggers in Mosswater keep to the South Bank and the far side of the river.'}};
+const flav=k=>(FLAVOUR[S.loc]||FLAVOUR.hollow)[k];
+const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_COST=5,BRIBE=25,EMERGENCY_DEBT=10;
+const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
+const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
+const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
+const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=15;
+const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
+const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
+
+/* ---------------- state ---------------- */
+let S=null;   // game save state
+let SET={sound:true,music:true,easyWiggle:false};
+try{Object.assign(SET,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(e){}};
+
+function freshState(seed){
+  const r=mulberry(seed);
+  // warehouse: 12 crates, one Stasis Pod, three with salvage Parts
+  const crates=Array.from({length:12},()=>({c:'empty'}));
+  const idx=[...crates.keys()].sort(()=>r()-.5);
+  crates[idx[0]].c='pod';for(let k=1;k<=3;k++){crates[idx[k]].c='parts';crates[idx[k]].n=1+Math.floor(r()*2)}
+  const mult={};for(const m in MARKETS){mult[m]={};for(const g of GOODS)mult[m][g.id]=+(0.92+r()*0.16).toFixed(3)}
+  return addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
+    loc:'hollow',pos:{x:240,y:322},mult,folk:0,heat:0,
+    colony:{phase:1,given:{food:0,fuel:0,parts:0,medicine:0}},
+    warehouse:{crates,opened:[]},pod:{found:false,choice:null},crew:[],shipParts:[],
+    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null}))))))))))))));
+}
+// schema 2 (expanded slice): bank, ship slots, hull, gear, Warehouse B, codex, flight
+function addV2(o){
+  const r=mulberry((o.seed^0x5bd1e995)>>>0);
+  const cr=Array.from({length:12},()=>({c:'empty'}));const idx=[...cr.keys()].sort(()=>r()-.5);
+  for(let k=0;k<3;k++){cr[idx[k]].c='parts';cr[idx[k]].n=1+Math.floor(r()*2)}
+  for(let k=3;k<5;k++){cr[idx[k]].c='medicine';cr[idx[k]].n=1+Math.floor(r()*2)}
+  cr[idx[5]].c='charts';
+  Object.assign(o,{bank:0,ship:{engine:1,shield:1,scanner:1,cargo:1,comms:1,weapon:0},hull:100,gear:{baton:false,smoke:0},
+    bruised:false,whB:{crates:cr,opened:[]},codex:[],schoolParts:0,flight:null,podInstalled:false});
+  o.schema=2;return o;
+}
+// schema 3 (second walkable city): Mosswater prices, its boathouse crates and the River Kitchen board
+function addV3(o){
+  const r=mulberry((o.seed^0x3c6ef372)>>>0);
+  const cr=Array.from({length:12},()=>({c:'empty'}));const idx=[...cr.keys()].sort(()=>r()-.5);
+  for(let k=0;k<3;k++){cr[idx[k]].c='medicine';cr[idx[k]].n=1+Math.floor(r()*2)}
+  for(let k=3;k<6;k++){cr[idx[k]].c='food';cr[idx[k]].n=2+Math.floor(r()*2)}
+  cr[idx[6]].c='chart';
+  o.mult=o.mult||{};if(!o.mult.moss){o.mult.moss={};for(const g of GOODS)o.mult.moss[g.id]=+(0.92+r()*0.16).toFixed(3)}
+  o.moss={wh:{crates:cr,opened:[]},given:{fuel:0,parts:0},done:false};
+  o.schema=3;return o;
+}
+// schema 4 (seven worlds): prices and local jobs for every walkable city live in o.local
+function addV4(o){
+  o.local={moss:o.moss};delete o.moss;
+  for(const k of Object.keys(MARKETS)){let seed=0;for(const c of k)seed=seed*31+c.charCodeAt(0)|0;const r=mulberry((o.seed^seed)>>>0);
+    if(!o.mult[k]){o.mult[k]={};for(const g of GOODS)o.mult[k][g.id]=+(0.92+r()*0.16).toFixed(3)}
+    const L=LOCAL[k];if(!L||o.local[k])continue;
+    const cr=Array.from({length:12},()=>({c:'empty'})),idx=[...cr.keys()].sort(()=>r()-.5);let i=0;
+    for(const [g,n,lo,sp] of L.loot)for(let j=0;j<n;j++){cr[idx[i]].c=g;cr[idx[i++]].n=lo+Math.floor(r()*sp)}
+    cr[idx[i]].c='chart';
+    o.local[k]={wh:{crates:cr,opened:[]},given:Object.fromEntries(Object.keys(L.need).map(g=>[g,0])),done:false}}
+  o.schema=4;return o;
+}
+function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o)}return o}
+function validSave(o){
+  if(!o||typeof o!=='object'||o.schema!==SCHEMA)return 'unknown save version';
+  const num=v=>typeof v==='number'&&isFinite(v);
+  if(!num(o.seed)||!num(o.day)||!num(o.credits)||!num(o.tank)||!num(o.folk)||!num(o.heat))return 'bad numbers';
+  if(!MARKETS[o.loc])return 'bad location';
+  for(const g of GOODS){if(!num(o.cargo?.[g.id])||o.cargo[g.id]<0||o.cargo[g.id]%1)return 'bad cargo';
+    for(const m in MARKETS)if(!num(o.mult?.[m]?.[g.id]))return 'bad prices'}
+  if(!o.colony||![1,2,3].includes(o.colony.phase))return 'bad colony';
+  if(!Array.isArray(o.warehouse?.crates)||o.warehouse.crates.length!==12||!Array.isArray(o.warehouse.opened))return 'bad warehouse';
+  if(!o.pod||typeof o.pod.found!=='boolean')return 'bad pod';
+  if(!['new','walk','done','crew','left'].includes(o.jon?.st)||!num(o.jon.x)||!num(o.jon.y))return 'bad Big Jon';
+  if(!['new','done','crew','left'].includes(o.benny?.st)||!num(o.benny.burst))return 'bad Benny';
+  if(badWill(o.will))return 'bad Will';
+  if(badZev(o.zev))return 'bad Zev';
+  if(badMaren(o.maren))return 'bad Maren';
+  if(badLoyal(o.loyal))return 'bad loyalty';
+  if(badLib(o.lib))return 'bad charter';
+  if(badRiver(o.river))return 'bad river';
+  if(badThaw(o.thaw))return 'bad thaw';
+  if(!o.pos||!num(o.pos.x)||!num(o.pos.y))return 'bad position';
+  if(!num(o.bank)||!num(o.hull)||!o.ship||!o.gear||!Array.isArray(o.whB?.crates)||!Array.isArray(o.codex))return 'bad ship or bank';
+  for(const k in LOCAL){const l=o.local?.[k];if(!Array.isArray(l?.wh?.crates)||!Array.isArray(l.wh.opened)||Object.keys(LOCAL[k].need).some(g=>!num(l.given?.[g])))return 'bad local jobs'}
+  if(badBays(o))return 'bad ship bays';
+  if(badGuise(o))return 'bad disguises';
+  return null;
+}
+function save(quiet){
+  if(!S)return false;
+  const at=ROOM?ROOM.ret:P;S.pos={x:Math.round(at.x),y:Math.round(at.y)};   // indoors, the save keeps the street door
+  S.savedAt=new Date().toISOString();
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));if(!quiet)toast('Saved');return true}
+  catch(e){toast('Could not save: storage is blocked or full');return false}
+}
+function readSave(){
+  let raw=null;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){return {err:'storage blocked'}}
+  if(!raw)return null;
+  try{const o=migrate(JSON.parse(raw));const bad=validSave(o);return bad?{err:bad,raw}:{ok:o}}catch(e){return {err:'not readable',raw}}
+}
+
+/*__SHIP__*/
+/*__GUISE__*/
+/*__FOLK__*/
+/*__JON__*/
+/*__BENNY__*/
+/*__WILL__*/
+/*__ZEV__*/
+/*__MAREN__*/
+/*__LOYAL__*/
+/*__LIBERTY__*/
+/*__MOSS__*/
+/*__THAW__*/
+/*__ROOMS__*/
+/* ---------------- economy ---------------- */
+const curMarket=()=>MARKETS[S.loc];
+const buyPrice=(m,g)=>Math.max(1,Math.ceil(MARKETS[m].base[g]*S.mult[m][g]));
+const sellPrice=(m,g)=>Math.max(1,Math.floor(MARKETS[m].base[g]*S.mult[m][g]*.85));
+const cargoUsed=()=>GOODS.reduce((s,g)=>s+S.cargo[g.id],0)+podsAboard()*POD_ROOM,cargoRoom=()=>Math.max(0,cargoMax()-cargoUsed());
+function buy(g){
+  const p=buyPrice(S.loc,g);
+  if(cargoUsed()>=cargoMax()){toast(`The hold is full (${cargoMax()})`);return false}
+  if(S.credits<p){toast(S.credits<0?'In debt: sell something first':'Not enough credits');return false}
+  S.credits-=p;S.cargo[g]++;S.mult[S.loc][g]=clamp(S.mult[S.loc][g]*1.04,.5,2.2);sfx('coin');return true;
+}
+function sell(g){
+  if(S.cargo[g]<=0)return false;
+  const p=sellPrice(S.loc,g);S.credits+=p;S.cargo[g]--;S.mult[S.loc][g]=clamp(S.mult[S.loc][g]*.96,.5,2.2);sfx('coin');return true;
+}
+function newDay(){
+  S.day++;const r=mulberry(S.seed^(S.day*2654435761));
+  for(const m in MARKETS)for(const g of GOODS){const v=S.mult[m][g.id];S.mult[m][g.id]=+clamp(1+(v-1)*.6+(r()-.5)*.08,.5,2.2).toFixed(3)}
+}
+
+/* ---------------- cities: layout data ---------------- */
+// Scale rule (SWoWanders, 2026-12-25): doorways fit the characters. doorPx = painted door height in the full-size sprite;
+// each building is sized so that its door stands DOOR_H tall (Nova is about 75). Freight and vault doors are bigger on purpose.
+const DOOR_H=85,BIG_DOOR={bank:1.3,warehouse:1.35,warehouseB:1.18};
+// A river is a gentle curve: axis 'h' runs left to right (c is its middle y), 'v' runs top to bottom (c is its middle x); hw = half width.
+const river=(axis,c,hw,amp,per,ph=0,from=-20,to=1e4)=>({axis,c,hw,amp,from,to,at:t=>c+amp*Math.sin(t/per+ph)});
+// decor rows: [sprite, middle x, ground y, width (homes size themselves by their door), solid]
+const CITY={
+/* Hollow Rock Starport, after Art Bible plate 12 */
+hollow:{W:{w:3400,h:2680},ship:{x:328,y:128},seed:9031,
+  roadsH:[[1150,1235],[2010,2095]],roadsV:[[780,865],[2360,2445]],
+  rivers:[river('h',1850,88,30,330,.6)],
+  bridges:[{r:0,at:822.5,w:138,walk:77},{r:0,at:2402.5,w:138,walk:77}],
+  doorPx:{exchange:120,parts:118,bank:170,tavern:122,hotel:95,tithe:135,warehouse:155,warehouseB:130,outfitter:130,food:130,clinic:130,school:130,home0:140,home1:140,home2:108,home3:95,home4:135,home5:155,home6:85,home7:125},
+  bld:B0=>[B0('exchange','Commodity Exchange',1200,460,.49),B0('parts','Ship Parts Shop',1800,460,.44),
+  B0('bank','Bank',1090,1060,.36),B0('tavern','Tavern',1540,1060,.45),B0('hotel','Hotel',2060,1060,.24),
+  B0('tithe','Tithe Office',2700,460,.42),B0('outfitter','Non-Lethal Outfitter',3150,460,.42),
+  B0('warehouse','Warehouse A',1210,1640,.50),B0('warehouseB','Warehouse B',1830,1640,.53),
+  B0('food','Food Cupboard',330,2500,.44),B0('clinic','Clinic',1240,2500,.62),B0('school','School',1760,2500,.47)],
+  decor:()=>[
+  ['home0',2620,1060],['home1',2920,1060],['home5',3200,1060],['home4',190,1640],['home7',470,1640],['home5',670,1640],
+  ['home2',2640,1640],['home1',2960,1640],['home5',3240,1640],['home0',670,2500],['home4',2150,2500],['home0',2620,2500],['home1',2920,2500],['home7',3190,2500],
+  ['containers',110,860,140,1],['containers',265,905,128,1],['crates',110,960,92,1],['drums',640,850,72,1],['crates',690,790,88,1],['drums',90,150,70,1],['rover',560,1020,176,1],['scrap',240,1070,120,1],['containers',700,1075,132,1],
+  ['stallA',1500,690,126,1],['stallB',1330,690,126,1],['sacks',1420,700,70,1],['stallA',980,640,126,1],['pump',1690,700,54,1],['bench',1180,640,84,1],['stallB',2130,470,126,1],['sacks',2215,480,70,1],
+  ['bench',2920,620,84,1],['pump',3060,650,54,1],['stallA',2580,640,126,1],['stallB',3300,660,126,1],
+  ['crates',1500,1640,92,1],['drums',1580,1655,74,1],['containers',2170,1640,140,1],['crates',2280,1660,88,1],['scrap',1500,1360,116,1],['drums',930,1650,74,1],
+  ['palm',60,640,150,1],['palm',720,250,140,1],['cactus',720,560,66,1],['palm',2310,300,150,1],['cactus',925,420,62,1],['palm',3340,1090,140,1],['cactus',2490,330,66,1],
+  ['bush',2500,900,84,1],['bush',910,820,84,1],['barrel',2310,700,66,1],['bush',2290,1080,80,1],['barrel',2990,300,62,1],
+  ['rocks',90,1330,100,1],['boulder',3330,1400,130,1],['cactus',560,1330,66,1],['barrel',2790,1390,64,1],['rocks',2240,1370,96,1],['wall',3080,1340,130,1],
+  ['palm',60,2230,150,1],['bush',900,2230,84,1],['cactus',930,2500,66,1],['sacks',575,2515,72,1],['palm',1500,2300,150,1],['boulder',2310,2500,120,1],['bench',1490,2515,84,1],['barrel',2010,2240,64,1],
+  ['scrap',2420,2620,110,1],['wall',940,2630,130,1],['rocks',90,2640,96,1],['cactus',3340,2620,66,1],['bush',1600,2640,84,1],['barrel',480,2640,62,1],['palm',3350,2250,150,1],['cactus',2760,2230,66,1],
+  ['lamp',745,1130,70,1],['lamp',2325,1130,70,1],['lamp',1320,1130,70,1],['lamp',1830,1130,70,1],['lamp',2800,1130,70,1],['lamp',380,1130,70,1],['lamp',745,1700,70,1],['lamp',2325,1700,70,1],['lamp',745,2135,70,1],['lamp',2325,2135,70,1],['lamp',1500,2135,70,1],['lamp',400,2135,70,1],['lamp',2990,2135,70,1]],
+  districts:[
+  {n:'Starport District',x:0,y:0,w:780,h:1190},{n:'Market District',x:780,y:0,w:1620,h:1190},
+  {n:'Tithe / Citadel',x:2400,y:0,w:1000,h:1190},{n:'Warehouse District',x:780,y:1190,w:1620,h:660},
+  {n:'West Lots',x:0,y:1190,w:780,h:660},{n:'East Lots',x:2400,y:1190,w:1000,h:660},{n:'Residential / Poor',x:0,y:1850,w:3400,h:830}],
+  risky:(x,y)=>y>1240,
+  npc:[['npc_a',1180,1150,84,['Dust gets into everything here. The trick is to charge extra for it.','Bring Medicine if you have any. The Clinic never says no and never says how it copes.']],
+    ['npc_b',980,2160,82,['Mother Ansel feeds anyone who turns up. Some of us turn up twice.','South of the market, keep one hand on your pocket and the other on somebody you trust.']],
+    ['npc_c',1960,1150,66,['I walk slowly. The Rock is not going anywhere.','My hat is older than the Tithe Office. It also has better manners.']],
+    ['npc_docker',860,900,84,['Ships land heavy here and leave light. Somebody ought to write that down.','The Merry Lark? You can hear her coming from two valleys over.']]],
+  theme:{pal:['#E07A3F','#1C8B8E','#8E3B8E','#F2C14E','#3B6EA5','#c2452d','#d6337c'],glaze:'rgba(205,150,112,.20)',dust:['#c8703a','#a8506a'],lanes:1}},
+/* Mosswater: a river town. The market stands on an island between two channels and the main river. */
+moss:{theme:{pal:['#1C8B8E','#6a2f8e','#c2308c','#8fbf3a','#1f6b52','#2b4f9e','#e0b23f'],glaze:'rgba(24,46,52,.34)',dust:['#c8703a','#a8506a'],pathGlaze:'rgba(255,206,140,.26)'},
+  W:{w:3640,h:2820},ship:{x:378,y:180},seed:5177,get waterTint(){return riverLow()?'rgba(74,56,50,.66)':riverFree()?'rgba(70,255,205,.12)':null},tintFrom:GATE_Y-30,
+  roadsH:[],roadsV:[],
+  rivers:[river('v',2250,150,130,430,.4),river('h',985,72,30,300,0,-20,2290),river('h',1925,78,35,340,1,-20,2180)],
+  bridges:[{r:1,at:620,w:176,walk:78},{r:1,at:1700,w:176,walk:78},{r:2,at:620,w:176,walk:78},{r:2,at:1720,w:176,walk:78},{r:0,at:850,w:176,walk:78},{r:0,at:1650,w:176,walk:78},{r:0,at:2600,w:176,walk:78}],
+  paths:[[[440,800],[520,850],[620,870],[860,800],[1080,725],[1360,760],[1620,790],[1860,835],[2080,850],[2190,850]],
+    [[620,860],[628,1000],[620,1200],[616,1400],[620,1620]],[[1700,800],[1692,960],[1700,1150],[1706,1350],[1700,1620]],
+    [[620,1700],[626,1900],[616,2150],[620,2380],[620,2560]],[[1720,1700],[1726,1900],[1716,2150],[1724,2380],[1720,2580]],
+    [[90,2570],[330,2560],[620,2566],[930,2556],[1440,2560],[1720,2580],[2000,2600],[2090,2600]],
+    [[2430,850],[2560,850],[2640,850],[2790,770],[2960,716]],[[2640,850],[2626,1100],[2640,1350],[2620,1650],[2632,1900],[2616,2150],[2630,2400],[2620,2590]],
+    [[2640,1340],[2960,1336]],[[2300,1650],[2460,1650],[2620,1660]],[[2630,1910],[2960,1912]],[[2370,2600],[2620,2590],[2790,2566],[3160,2566],[3480,2560]],
+    [[2960,1336],[3200,1360],[3400,1390]],[[2960,1912],[3200,1930],[3400,1950]],[[2960,716],[3200,760],[3390,800]],[[1620,790],[1700,860]]],
+  decks:[[170,1540,1700,190],[1866,1480,60,390],[1920,1480,180,54],[1920,1800,170,54],[2310,1290,300,62],[2150,300,-190,54]].map(([x,y,w,h])=>w<0?[x+w,y,-w,h]:[x,y,w,h]),
+  doorPx:{exchange:125,parts:105,bank:150,tavern:120,hotel:100,tithe:133,warehouse:155,outfitter:117,food:125,clinic:120,school:120,home0:90,home1:102,home2:100,home3:107,home4:70,home5:105,home6:105,home7:98},
+  bld:B0=>[B0('parts','Boat and Ship Parts',1080,640,.53),B0('hotel','Hotel',1620,700,.755),
+    B0('tavern','Tavern',340,1500,.50),B0('exchange','Commodity Exchange',900,1500,.58),B0('bank','Bank',1390,1500,.42),
+    B0('tithe','Tithe Office',2960,640,.40),B0('warehouse','Boathouse',2960,1260,.52),B0('outfitter','Non-Lethal Outfitter',2960,1836,.50),
+    B0('food','River Kitchen',340,2480,.48),B0('clinic','Clinic',930,2480,.55),B0('school','School',1440,2480,.52)],
+  decor:mossDecor,
+  districts:[{n:'North Landing',x:0,y:0,w:2250,h:985},{n:'Market Island',x:0,y:985,w:2160,h:940},{n:'South Bank',x:0,y:1925,w:2210,h:895},
+    {n:'Tithe Hill',x:2100,y:0,w:1540,h:960},{n:'Boathouse Row',x:2100,y:960,w:1540,h:1000},{n:'East Bank',x:2100,y:1960,w:1540,h:860}],
+  risky:(x,y)=>x<2200?y>2010:x>2420&&y>1000,
+  npc:[['npc_frog',1180,1660,80,["The river glows when it's in a good mood.","Moss for medicine, moss for soup. Moss is most of it, really."]],
+    ['npc_fisher',1836,1640,79,['Medicine grows on wet rock here. Out at Hollow Rock they pay double for it.','Mind the South Bank after you sell. Somebody always notices full pockets.']],
+    ['npc_docker',2700,1372,84,['Fuel comes all the way from Brasshaven. That is why the lamps are paper.','Boathouse crates are five credits a look. I just stack them.']],
+    ['npc_frog',760,2560,76,['The kitchen feeds the whole bank. It runs on Fuel, not on thanks.']],
+    ['npc_fisher',900,790,79,['The Lark? Loud ship. We heard you before the clouds did.']]]}};
+function mossDecor(){   // hand-placed pieces first, then a forest grown from a fixed seed wherever nothing else stands
+  const D=[['home1',1995,640],['home6',3400,700],['home4',3390,1330],['home3',3410,1880],
+    ['home0',2800,2480],['home5',3130,2480],['home7',3440,2480],['home2',90,2560],
+    ['stall',240,1600,126,1],['stall',480,1650,126,1],['stall',780,1600,126,1],['stall',1030,1606,126,1],['crates',1110,1604,74,1],['stall',1560,1640,126,1],['fishrack',1300,1610,112,1],['nets',1390,1616,84,1],['barrels',330,1604,92,1],
+    ['fishrack',1895,1530,96,1],['nets',1892,1852,70,1],['crates',2060,1522,60,1],['nets',2345,1336,76,1],['crates',2470,1336,72,1],['crates',2560,1300,64,1],
+    ['boat',2150,1440,120,1],['skiff',2230,1220,190,1],['boat',2120,1900,116,1],['skiff',2220,2150,180,1],['boat',2330,520,120,1],['skiff',2280,230,186,1],['boat',2200,2380,116,1],['skiff',1230,1000,150,1],['boat',300,990,108,1],['boat',1150,1945,108,1],['boat',2270,1520,108,1],
+    ['crates',760,240,88,1],['barrels',790,330,96,1],['nets',110,720,92,1],['crates',800,560,80,1],['trough',1370,640,104,1],['bench',1840,760,90,1],['bench',1180,560,1,0],
+    ['crates',2730,1300,88,1],['crates',3210,1290,90,1],['barrels',3200,1210,96,1],['nets',2730,1880,88,1],['trough',3220,1840,104,1],['totem',2560,740,62,1],['totem',2560,1560,62,1],['totem',560,1470,56,1],['totem',1790,2500,58,1],
+    ['bench',1190,2500,90,1],['trough',700,2380,104,1],['barrels',560,2490,90,1],['fence',2950,2660,120,1],['fence',2810,2660,120,1],['fence',200,2670,120,1],['fence',330,2670,120,1],['bench',2520,2540,90,1],
+    ['lamp',700,760,52,1],['lamp',1380,690,52,1],['lamp',1930,770,52,1],['lamp',2490,790,52,1],['lamp',2560,1130,52,1],['lamp',2560,1450,52,1],['lamp',2560,2000,52,1],['lamp',2560,2330,52,1],['lamp',700,1180,52,1],['lamp',1640,1180,52,1],['lamp',160,1700,52,1],['lamp',980,1712,52,1],['lamp',1500,1712,52,1],['lamp',700,2110,52,1],['lamp',1650,2110,52,1],['lamp',460,2500,52,1],['lamp',1180,2660,52,1],['lamp',1940,2540,52,1],['lamp',3300,2640,52,1]
+  ].filter(d=>d[3]!==1);
+  return grow(D,{seed:771,max:330,kinds:[['tree',210],['tree',180],['palm',150],['palm',130],['shroom',92],['shroom',120],['fern',78],['fern',64],['bush',86],['bush',74],['boulder',104]],tall:['tree','palm'],edge:['tree','palm']})}
+// fill the wild ground from a fixed seed, wherever nothing else stands
+function grow(D,o){
+  const r=mulberry(o.seed),C=CITY[CUR],taken=D.map(d=>[d[1],d[2]-20,d[0].startsWith('home')?230:80]);for(const b of BLD)taken.push([b.x+b.w/2,b.y+b.h/2+20,b.pad?380:310]);
+  for(const n of C.npc)taken.push([n[1],n[2],90]);
+  const {kinds,tall,edge:ek}=o;
+  for(let i=0;i<2600&&D.length<o.max;i++){const x=30+r()*(W.w-60),y=60+r()*(W.h-70);let [k,w]=kinds[(r()*kinds.length)|0];
+    const edge=x<150||x>W.w-150||y<170||y>W.h-130;if(edge&&r()<.6){k=r()<.7?ek[0]:ek[ek.length-1];w=kinds.find(q=>q[0]===k)[1]}
+    const big=tall.includes(k),gap=big?92:52;
+    if(inRiver(x,y,big?52:34)||onRoad(x,y,big?40:26)||BRIDGES.some(b=>Math.abs(x-b.cx)<(b.flat?b.len/2+60:b.w/2+40)&&Math.abs(y-b.cy)<(b.flat?b.w/2+40:b.len/2+60))||pathDist(x,y)<(big?84:70)||(big&&(pathDist(x,y-100)<50||onDeck(x,y-90,30)||C.npc.some(n=>Math.abs(n[1]-x)<w*.6&&n[2]<y+6&&n[2]>y-w*1.45)))||onDeck(x,y,big?60:44)||taken.some(([a,b,q])=>Math.hypot(x-a,y-b)<q*(big||q<200?1:.86)))continue;
+    D.push([k,Math.round(x),Math.round(y),Math.round(w*(.85+r()*.3)),1]);taken.push([x,y,gap])}
+  return D}
+/*__CITIES__*/
+/* ---------------- the city in use ---------------- */
+let CUR=null,W=null,RIVERS=[],BRIDGES=[],SHIP={x:0,y:0,w:124,h:540},BLD=[],DECOR=[],NPC=[],GW=0,GH=0,BLOCK=null;const CELL=10;
+// water is a river (a curve), a lake (a wobbly oval) or a ring canal; gap() is how far a point is outside it (negative = in the water)
+const lakeR=(v,a)=>1+.07*Math.sin(3*a+v.seed)+.045*Math.sin(5*a+v.seed*2.3);
+const lakeGap=(v,x,y)=>{const dx=(x-v.cx)/v.rx,dy=(y-v.cy)/v.ry,d=Math.hypot(dx,dy)||1e-6;return (d-lakeR(v,Math.atan2(dy,dx)))*Math.hypot(x-v.cx,y-v.cy)/d};
+const ringGap=(v,x,y)=>{const d=Math.hypot(x-v.cx,y-v.cy);return Math.max(v.r0-d,d-v.r1)};
+const onPlate=(x,y,m=0)=>CITY[CUR].plates.some(p=>p[0]==='c'?Math.hypot(x-p[1],y-p[2])<p[3]+m:x>p[1]-m&&x<p[1]+p[3]+m&&y>p[2]-m&&y<p[2]+p[4]+m);
+const onRoad=(x,y,m=0)=>CITY[CUR].roadsH.some(([a,b])=>y>a-m&&y<b+m)||CITY[CUR].roadsV.some(([a,b])=>x>a-m&&x<b+m)||(CITY[CUR].yards||[]).some(([a,b,w,h])=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m);
+const onAxis=(v,x,y)=>v.axis==='h'?x:y,offAxis=(v,x,y)=>v.axis==='h'?y:x;
+const inRiver=(x,y,m=0)=>CITY[CUR].open?!onPlate(x,y,-m):RIVERS.some(v=>{if(v.lake)return lakeGap(v,x,y)<m;if(v.ring)return ringGap(v,x,y)<m;const t=onAxis(v,x,y);return t>=v.from&&t<=v.to&&Math.abs(offAxis(v,x,y)-v.at(t))<v.hw+m});
+const onBridge=(x,y)=>BRIDGES.some(b=>{const a=Math.abs(x-b.cx),c=Math.abs(y-b.cy);return b.flat?a<b.len/2&&c<b.walk/2:c<b.len/2&&a<b.walk/2});
+const asRect=b=>{if(b.len)return b;const v=RIVERS[b.r],h=v.axis==='h',m=v.at(b.at);return{cx:h?b.at:m,cy:h?m:b.at,len:v.hw*2+76,flat:h?0:1,w:b.w,walk:b.walk}};
+const onDeck=(x,y,m=0)=>(CITY[CUR].decks||[]).some(([a,b,w,h])=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m);
+function pathDist(x,y){let d=1e9;for(const p of CITY[CUR].paths||[])for(let i=1;i<p.length;i++){const [ax,ay]=p[i-1],[bx,by]=p[i],L=(bx-ax)**2+(by-ay)**2,t=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/L,0,1);d=Math.min(d,Math.hypot(x-ax-(bx-ax)*t,y-ay-(by-ay)*t))}return d}
+const sizeOf=id=>{const m=ART_META[CUR][id]||[600,480,640],k=DOOR_H*(BIG_DOOR[id]||1)/CITY[CUR].doorPx[id];return{sw:m[2]*k,sh:m[2]*k*m[1]/m[0]}};
+const B0=(id,name,cx,base,sign)=>{const{sw,sh}=sizeOf(id),h=Math.round(sh*.76),w=Math.round(sw*.95);return{id,name,open:true,img:id,cx,base,sw,sh,sign,x:Math.round(cx-w/2),y:base-h,w,h}};
+const THIN={lamp:14,palm:22,totem:20,stack:44,mast:22,holo:36,vent:44};
+let LAY=0,PLAY=0;   // which version of the town is laid out, and which is painted
+function setLayout(k){dropRoom();
+  if(CUR===k&&LAY===rivLay(k))return;CUR=k;LAY=rivLay(k);const C=CITY[k];W=C.W;RIVERS=C.rivers;BRIDGES=C.bridges.map(asRect);SHIP={...C.ship,w:124,h:540};
+  BLD=[{id:'lark',name:'Merry Lark',x:SHIP.x,y:SHIP.y,w:SHIP.w,h:SHIP.h,open:true,pad:true},...(k==='moss'?rivBld(C.bld(B0)):k==='rime'?thBld(C.bld(B0)):C.bld(B0))];
+  for(const b of BLD)b.door={x:b.x+b.w/2,y:b.y+b.h+(b.pad?44:24)};
+  DECOR=(k==='moss'?rivDecor(C.decor()):k==='rime'?thDecor(C.decor()):C.decor()).map(([img,cx,base,sw0,solid=1])=>{const m=ART_META[k][img]||[100,100,100],home=img.startsWith('home'),sw=home?sizeOf(img).sw:sw0,sh=sw*m[1]/m[0];
+    const w=THIN[img]||(img==='cactus'?sw*.4:img==='tree'?sw*(CITY[k].plantPots?.6:.3):sw*.9),h=home?sh*.76:img==='bath'?sh*.62:Math.min(sh*.42,34);return{img,cx,base,sw,sh,solid,home,x:cx-w/2,y:base-h,w,h}});
+  NPC=makeFolk(C,k);
+  GW=Math.ceil(W.w/CELL);GH=Math.ceil(W.h/CELL);BLOCK=new Uint8Array(GW*GH);
+  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)BLOCK[gy*GW+gx]=blockedPx(gx*CELL+CELL/2,gy*CELL+CELL/2)?1:0;
+  placeFolk();
+}
+const districtAt=(x,y)=>CITY[CUR].districts.find(d=>x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)?.n||'';
+const riskyAt=(x,y)=>CITY[CUR].risky(x,y)&&!inRiver(x,y,40)&&BLD.every(b=>Math.hypot(x-b.door.x,y-b.door.y)>70);
+
+/* collision grid */
+function blockedPx(x,y){
+  if(ROOM)return ROOM.wall(x,y);
+  if(x<12||y<12||x>W.w-12||y>W.h-12)return true;
+  if(inRiver(x,y,CITY[CUR].open?14:22)&&!onBridge(x,y)&&!onDeck(x,y,-9))return true;
+  for(const b of BLD){const m=b.pad?8:8;if(x>b.x-m&&x<b.x+b.w+m&&y>b.y-m-6&&y<b.y+b.h+m)return true}
+  if(x>SHIP.x-60&&x<SHIP.x+SHIP.w+60&&y>SHIP.y+SHIP.h-150&&y<SHIP.y+SHIP.h-4)return true;   // tail fins
+  for(const d of DECOR)if(d.solid&&!d.over&&x>d.x-6&&x<d.x+d.w+6&&y>d.y-4&&y<d.base+6)return true;
+  return false;
+}
+const freeCell=(gx,gy)=>gx>=0&&gy>=0&&gx<GW&&gy<GH&&!BLOCK[gy*GW+gx];
+function nearestFree(x,y){
+  let gx=clamp(Math.floor(x/CELL),0,GW-1),gy=clamp(Math.floor(y/CELL),0,GH-1);
+  if(freeCell(gx,gy))return [gx,gy];
+  for(let r=1;r<60;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(freeCell(gx+dx,gy+dy))return [gx+dx,gy+dy]}
+  return null;
+}
+function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/4);for(let i=1;i<=n;i++){const t=i/n;if(blockedPx(ax+(bx-ax)*t,ay+(by-ay)*t))return false}return true}
+function findPath(sx,sy,tx,ty,lim=200000){
+  const s=nearestFree(sx,sy),t=nearestFree(tx,ty);if(!s||!t)return null;
+  const N=GW*GH,g=new Float32Array(N).fill(Infinity),came=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
+  const si=s[1]*GW+s[0],ti=t[1]*GW+t[0];g[si]=0;
+  const open=[[0,si]];const h=i=>{const x=i%GW,y=(i/GW)|0;const dx=Math.abs(x-t[0]),dy=Math.abs(y-t[1]);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  const push=(f,i)=>{open.push([f,i]);let k=open.length-1;while(k>0){const p=(k-1)>>1;if(open[p][0]<=open[k][0])break;[open[p],open[k]]=[open[k],open[p]];k=p}};
+  const pop=()=>{const top=open[0],last=open.pop();if(open.length){open[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<open.length&&open[l][0]<open[m][0])m=l;if(r<open.length&&open[r][0]<open[m][0])m=r;if(m===k)break;[open[m],open[k]]=[open[k],open[m]];k=m}}return top};
+  let found=false,iter=0;
+  while(open.length&&iter++<lim){
+    const [,i]=pop();if(closed[i])continue;closed[i]=1;if(i===ti){found=true;break}
+    const x=i%GW,y=(i/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!freeCell(nx,ny))continue;
+      if(dx&&dy&&(!freeCell(x+dx,y)||!freeCell(x,y+dy)))continue;
+      const j=ny*GW+nx,ng=g[i]+(dx&&dy?1.414:1);if(ng<g[j]){g[j]=ng;came[j]=i;push(ng+h(j),j)}}
+  }
+  if(!found)return null;
+  const pts=[];for(let i=ti;i!==-1&&i!==si;i=came[i])pts.push({x:(i%GW)*CELL+CELL/2,y:((i/GW)|0)*CELL+CELL/2});
+  pts.reverse();
+  if(!blockedPx(tx,ty)&&pts.length)pts[pts.length-1]={x:tx,y:ty};
+  // string-pull
+  const out=[];let cx=sx,cy=sy,k=0;
+  while(k<pts.length){let far=k;for(let j=pts.length-1;j>k;j--)if(los(cx,cy,pts[j].x,pts[j].y)){far=j;break}out.push(pts[far]);cx=pts[far].x;cy=pts[far].y;k=far+1}
+  return out;
+}
+
+/* ---------------- painted background ---------------- */
+let EDGE=null,BG=null,SCENERY=[],WATER=null;
+const BGS=Math.min(innerWidth,innerHeight)<560?1:1.25;   // backdrop resolution
+const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+function drawRiver(hw,hh){   // moving water shows through the channels cut out of the backdrop
+  if(!ART.water)return;WATER=WATER||cx.createPattern(ART.water,'repeat');const tint=()=>{const f=CITY[CUR].waterTint;if(f){cx.fillStyle=f;cx.fillRect(cam.x-hw,Math.max(cam.y-hh,CITY[CUR].tintFrom??-1e9),hw*2,hh*2)}};const t=performance.now()/1000*(CITY[CUR].flow??26)/26;
+  for(const v of RIVERS){
+    if(v.lake||v.ring){const mx=(v.rx||v.r1)*1.15+30,my=(v.ry||v.r1)*1.15+30,x0=Math.max(cam.x-hw,v.cx-mx),x1=Math.min(cam.x+hw,v.cx+mx),y0=Math.max(cam.y-hh,v.cy-my),y1=Math.min(cam.y+hh,v.cy+my);if(x1<=x0||y1<=y0)continue;
+      cx.save();cx.beginPath();cx.rect(x0,y0,x1-x0,y1-y0);cx.clip();for(const [a,k,f] of [[1,.62,t*26],[.35,.47,t*40+200]]){cx.save();cx.globalAlpha=a;cx.scale(k,k*.8);cx.translate(f%ART.water.width,(f*.4)%ART.water.height);cx.fillStyle=WATER;cx.fillRect(-1400,-1400,11000,9600);cx.restore()}cx.restore();continue}
+    const m=v.hw+v.amp+20,h=v.axis==='h';
+    const x0=Math.max(cam.x-hw,h?v.from:v.c-m),x1=Math.min(cam.x+hw,h?v.to:v.c+m),y0=Math.max(cam.y-hh,h?v.c-m:v.from),y1=Math.min(cam.y+hh,h?v.c+m:v.to);if(Math.min(x1,W.w)<=x0||Math.min(y1,W.h)<=y0)continue;
+    cx.save();cx.beginPath();cx.rect(x0,y0,Math.min(x1,W.w)-x0,Math.min(y1,W.h)-y0);cx.clip();
+    const lay=(a,k,f,side)=>{cx.save();cx.globalAlpha=a;cx.scale(k,k*.8);const w=ART.water.width,q=ART.water.height;cx.translate((h?f:side)%w,(h?side:f)%q);cx.fillStyle=WATER;cx.fillRect(-1400,-1400,11000,9600);cx.restore()};
+    lay(1,.62,t*26,Math.sin(t*.5)*5);lay(.4,.47,t*44+200,Math.cos(t*.6)*6+90);
+    tint();cx.restore()}
+}
+function paintBG(){
+  const k=BGS,c=mkCanvas(W.w*k,W.h*k),x=c.getContext('2d'),r=mulberry(CITY[CUR].seed),C=CITY[CUR],T=C.theme;x.scale(k,k);x.imageSmoothingQuality='high';
+  const pat=(img,scale)=>{const p=x.createPattern(img,'repeat');p.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));return p};
+  // 1. painted ground: tiled wash, then big one-off colour blooms so the tile never reads as a tile
+  x.fillStyle=ART.ground?pat(ART.ground,.9):'#b9643c';x.fillRect(0,0,W.w,W.h);
+  const pal=T.pal;
+  const blooms=(n,mode,al)=>{x.globalCompositeOperation=mode;for(let i=0;i<n;i++){const cx=r()*W.w,cy=r()*W.h,rad=110+r()*330,col=pal[(r()*pal.length)|0];
+    const g=x.createRadialGradient(cx,cy,rad*.1,cx,cy,rad);g.addColorStop(0,col+al);g.addColorStop(.65,col+'33');g.addColorStop(1,col+'00');x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,rad,rad*(.5+r()*.6),r()*3,0,7);x.fill()}x.globalCompositeOperation='source-over'};
+  blooms(70,'soft-light','ee');blooms(26,'multiply','55');if(T.vivid)blooms(46,'screen','66');
+  x.fillStyle=T.glaze;x.fillRect(0,0,W.w,W.h);   // a thin glaze so small figures read on top
+  if(C.open){   // a station: keep only the floor plates, then hang the hull under their front edges
+    const plate=(q,m=0,dy=0)=>{q.beginPath();for(const p of C.plates){if(p[0]==='c'){q.moveTo(p[1]+p[3]+m,p[2]+dy);q.arc(p[1],p[2]+dy,p[3]+m,0,7)}else q.roundRect(p[1]-m,p[2]-m+dy,p[3]+m*2,p[4]+m*2,34)}};
+    x.globalCompositeOperation='destination-in';x.fillStyle='#000';plate(x);x.fill();x.globalCompositeOperation='source-over';
+    x.save();plate(x);x.clip();x.strokeStyle='#1c1218';x.lineWidth=30;x.stroke();x.strokeStyle='#c9b48e';x.lineWidth=24;x.stroke();x.strokeStyle='#8c3a34';x.lineWidth=9;x.stroke();x.restore();
+    x.globalCompositeOperation='destination-over';
+    for(let i=0;i<46;i+=2){x.fillStyle=i<8?'#8a7a68':i<34?'#4a3e48':'#2a2230';plate(x,0,i);x.fill()}
+    x.fillStyle='#120c16';plate(x,3,2);x.fill();plate(x,3,48);x.fill();x.globalCompositeOperation='source-over';
+    for(const p of C.plates)for(let q=0;q<(p[0]==='c'?9:p[3]/90-1);q++){const a=p[0]==='c'?Math.PI*(.18+q*.08):0,lx=p[0]==='c'?p[1]+Math.cos(a)*p[3]:p[1]+60+q*90,ly=(p[0]==='c'?p[2]+Math.sin(a)*p[3]:p[2]+p[4])+22;x.fillStyle='#ffd27a';x.shadowColor='#ffb040';x.shadowBlur=9*k;x.beginPath();x.ellipse(lx,ly,8,5,0,0,7);x.fill();x.shadowBlur=0}}
+  // a paved shape: mask with crumbled edges, filled with a painted texture, seated on the ground with an ink-brown edge
+  const mask=mkCanvas(W.w*k,W.h*k);
+  const layer=(draw,img,scale,{bite=5,edge=true,drift=.5,glaze=null}={})=>{
+    const m=mask,y=m.getContext('2d');y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='source-over';y.clearRect(0,0,m.width,m.height);y.scale(k,k);y.fillStyle='#000';
+    const rects=[],lines=[];const R=(a,b,w,h)=>{rects.push([a,b,w,h]);y.fillRect(a,b,w,h)};
+    const L=(p,w)=>{lines.push([p,w]);y.lineWidth=w;y.lineCap=y.lineJoin='round';y.strokeStyle='#000';y.beginPath();p.forEach(([a,b],i)=>i?y.lineTo(a,b):y.moveTo(a,b));y.stroke()};draw(y,R,L);
+    y.globalCompositeOperation='destination-out';
+    for(const [a,b,w,h] of rects)for(const [ax,ay,bx,by] of [[a,b,a+w,b],[a,b+h,a+w,b+h],[a,b,a,b+h],[a+w,b,a+w,b+h]]){const L=Math.hypot(bx-ax,by-ay);
+      for(let d=0;d<L;d+=5+r()*16){const px=ax+(bx-ax)*d/L,py=ay+(by-ay)*d/L,q=1.5+r()*r()*bite*1.7;y.beginPath();y.ellipse(px,py,q*(1+r()),q,r()*3,0,7);y.fill()}}
+    if(bite)for(const [p,w] of lines)for(let i=2;i<p.length-1;i++){const [ax,ay]=p[i-1],[bx,by]=p[i],d=Math.hypot(bx-ax,by-ay)||1;for(const s of [-1,1])if(r()<.75){const q=1.5+r()*r()*bite*1.7;if(T.edge&&pathDist(ax-(by-ay)/d*s*(w/2+16),ay+(bx-ax)/d*s*(w/2+16))<w/2+3)continue;y.beginPath();y.ellipse(ax-(by-ay)/d*s*w/2,ay+(bx-ax)/d*s*w/2,q*(1+r()),q,r()*3,0,7);y.fill()}}
+    y.globalCompositeOperation='source-in';const p=y.createPattern(img,'repeat');p.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));y.fillStyle=p;y.fillRect(0,0,W.w,W.h);if(glaze){y.globalCompositeOperation='source-atop';y.fillStyle=glaze;y.fillRect(0,0,W.w,W.h)}
+    if(edge){x.save();x.shadowColor='rgba(40,14,30,.95)';x.shadowBlur=3*k;x.drawImage(m,0,0,W.w,W.h);x.shadowBlur=1.2*k;x.drawImage(m,0,0,W.w,W.h);x.restore()}
+    x.drawImage(m,0,0,W.w,W.h);
+    // dust blown back over the edge
+    for(const [a,b,w,h] of rects){const n=(w+h)/7*drift;for(let i=0;i<n;i++){const hz=r()<w/(w+h),off=(r()+r()-1)*9,px=hz?a+r()*w:(r()<.5?a:a+w)+off,py=hz?(r()<.5?b:b+h)+off:b+r()*h,l=8+r()*26,t=1+r()*3;x.fillStyle=r()<.7?T.dust[0]:T.dust[1];x.globalAlpha=.10+r()*.22;x.beginPath();x.ellipse(px,py,hz?l:t,hz?t:l,(r()-.5)*.3,0,7);x.fill()}}x.globalAlpha=1};
+  const ROADS_H=C.roadsH,ROADS_V=C.roadsV;
+  // 2. tarmac apron, market plaza, sidewalks
+  if(C.plazas)layer(y=>{for(const [a,b,q] of C.plazas){y.beginPath();y.arc(a,b,q,0,7);y.fill()}},ART.path,.5,{glaze:T.plaza});
+  if(C.yards){layer((y,R)=>{for(const q of C.yards)R(...q);for(const [a,b] of ROADS_H)R(0,a-22,W.w,b-a+44);for(const [a,b] of ROADS_V)R(a-22,0,b-a+44,W.h)},ART.path,.4,{bite:7,glaze:T.walk});
+    layer((y,R)=>{for(const [a,b] of ROADS_H)R(0,a,W.w,b-a);for(const [a,b] of ROADS_V)R(a,0,b-a,W.h)},ART.path,.62,{bite:2.6,glaze:T.road})}
+  if(C.paths){const curve=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)],n=Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/12);
+      for(let k=0;k<n;k++){const t=k/n,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o};
+    if(T.edge){x.save();x.lineCap=x.lineJoin='round';if(T.edgeGlow){x.shadowColor=T.edge;x.shadowBlur=16*k}for(const [c,w] of [[T.edgeInk||'rgba(20,10,34,.8)',(T.pathW||96)+T.edgeW*2+5],[T.edge,(T.pathW||96)+T.edgeW*2]]){x.strokeStyle=c;x.lineWidth=w;for(const p of C.paths){x.beginPath();curve(p).forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}}x.restore()}
+    layer((y,R,L)=>{for(const p of C.paths)L(curve(p),T.pathW||96);for(const b of BLD)if(!b.pad)R(b.cx-62,b.base-14,124,56)},ART.path,.46,{bite:T.bite??9,edge:!T.edge,drift:T.edge?0:.5,glaze:T.pathGlaze})}
+  if(ART.tarmac)layer((y,R)=>R(24,34,730,1090),ART.tarmac,.62,{bite:7});
+  if(ART.pavers){layer((y,R)=>{R(890,455,1445,250);R(2470,455,900,215);R(890,1050,1445,80);R(2470,1050,900,80);R(890,1630,1445,76);R(30,1630,720,60);R(2470,1630,900,60);R(40,2490,3320,76)},ART.pavers,.42,{bite:8,drift:1.1});
+    layer((y,R)=>{for(const [a,b] of ROADS_H){R(0,a-20,W.w,20);R(0,b,W.w,20)}for(const [a,b] of ROADS_V){R(a-20,0,20,W.h);R(b,0,20,W.h)}},ART.pavers,.36,{bite:2,drift:.7})}
+  // 3. asphalt, kerb line, worn paint
+  if(ART.asphalt)layer((y,R)=>{for(const [a,b] of ROADS_H)R(0,a,W.w,b-a);for(const [a,b] of ROADS_V)R(a,0,b-a,W.h)},ART.asphalt,.6,{bite:2.6,drift:.55});
+  const nearX=v=>ROADS_V.some(([a,b])=>v>a-34&&v<b+34),nearY=v=>ROADS_H.some(([a,b])=>v>a-34&&v<b+34);
+  if(T.lanes){
+  const wear=(px,py,w,h,col)=>{x.fillStyle=col;x.globalAlpha=.55+r()*.3;x.fillRect(px,py,w,h);x.globalAlpha=.8;x.fillStyle='#4a4246';for(let i=0;i<w*h/26;i++)x.fillRect(px+r()*w,py+r()*h,1+r()*3,.8+r()*1.6);x.globalAlpha=1};
+  for(const [a,b] of ROADS_H)for(let q=8;q<W.w;q+=44)if(!nearX(q)&&!nearX(q+24))wear(q,(a+b)/2-2,24,4,'#E9B44A');
+  for(const [a,b] of ROADS_V)for(let q=8;q<W.h;q+=44)if(!nearY(q)&&!nearY(q+24)&&!inRiver(a+30,q,60))wear((a+b)/2-2,q,4,24,'#E9B44A');
+  for(const [a,b] of ROADS_H)for(const [d,e] of ROADS_V){for(let q=a+6;q<b-8;q+=14){wear(d-30,q,20,7,'#F3E9D0');wear(e+10,q,20,7,'#F3E9D0')}for(let q=d+6;q<e-8;q+=14){wear(q,a-30,7,20,'#F3E9D0');wear(q,b+10,7,20,'#F3E9D0')}}
+  }
+  // 4. rivers: all banks first, then every channel is cut, so junctions stay open; then shade the water under the banks
+  const band=(v,o1,o2)=>{const P=(t,o)=>v.axis==='h'?x.lineTo(t,v.at(t)+o):x.lineTo(v.at(t)+o,t),end=Math.min(v.to,(v.axis==='h'?W.w:W.h)+20);x.beginPath();for(let i=v.from;i<=end;i+=12)P(i,o1);for(let i=end;i>=v.from;i-=12)P(i,o2);x.closePath()};
+  const shape=(v,m,dy=0)=>{if(v.lake){x.beginPath();for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,q=lakeR(v,a);x.lineTo(v.cx+Math.cos(a)*(v.rx*q+m),v.cy+dy+Math.sin(a)*(v.ry*q+m))}x.closePath()}
+    else if(v.ring){x.beginPath();x.arc(v.cx,v.cy+dy,v.r1+m,0,7);x.closePath();x.moveTo(v.cx+v.r0-m,v.cy+dy);x.arc(v.cx,v.cy+dy,v.r0-m,0,7);x.closePath()}
+    else band(v,-v.hw-m,v.hw+m)};
+  const all=(m,f)=>{for(const v of RIVERS){shape(v,m);x.fillStyle=f;x.fill('evenodd')}};
+  x.save();x.shadowColor='rgba(40,14,30,.9)';x.shadowBlur=5*k;all(21.2,'rgb(24,12,26)');x.restore();
+  all(18.8,ART.pavers?pat(ART.pavers,.36):T.bank||(ART.path?pat(ART.path,.34):'#d8b98a'));all(1.2,'rgb(24,12,26)');
+  x.globalCompositeOperation='destination-out';all(-1.2,'#000');x.globalCompositeOperation='source-over';
+  const inOther=(v,a,b,m)=>RIVERS.some(o=>{if(o===v)return false;if(o.lake)return lakeGap(o,a,b)<m;if(o.ring)return ringGap(o,a,b)<m;const t=onAxis(o,a,b);return t>=o.from&&t<=o.to&&Math.abs(offAxis(o,a,b)-o.at(t))<o.hw+m});
+  for(const v of RIVERS){
+    if(v.lake||v.ring){   // shade the water under the far bank: the shape, minus itself slid down
+      const t=mkCanvas(W.w*k/2,W.h*k/2),y=t.getContext('2d'),keep=x;y.scale(k/2,k/2);const sh=(m,dy)=>{const P=[];y.beginPath();if(v.lake){for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,q=lakeR(v,a);y.lineTo(v.cx+Math.cos(a)*(v.rx*q+m),v.cy+dy+Math.sin(a)*(v.ry*q+m))}y.closePath()}else{y.arc(v.cx,v.cy+dy,v.r1+m,0,7);y.closePath();y.moveTo(v.cx+v.r0-m,v.cy+dy);y.arc(v.cx,v.cy+dy,v.r0-m,0,7);y.closePath()}};
+      sh(0,0);y.fillStyle='rgba(40,18,60,.62)';y.fill('evenodd');y.globalCompositeOperation='destination-out';sh(0,22);y.fillStyle='#000';y.fill('evenodd');keep.drawImage(t,0,0,W.w,W.h);
+      x.strokeStyle='rgba(236,250,255,.6)';for(const q of v.lake?[-9]:[-8]){for(let a=r();a<6.3;a+=.03+r()*.05){const l=.02+r()*.04;x.lineWidth=1+r()*2.4;x.globalAlpha=.3+r()*.5;x.beginPath();for(let e=0;e<=1;e+=.25){const b=a+l*e;if(v.lake){const u=lakeR(v,b);x.lineTo(v.cx+Math.cos(b)*(v.rx*u+q),v.cy+Math.sin(b)*(v.ry*u+q))}else{const u=(r()<.5&&e===0?0:0)+v.r1+q;x.lineTo(v.cx+Math.cos(b)*u,v.cy+Math.sin(b)*u)}}x.stroke()}}x.globalAlpha=1;continue}
+    const h=v.axis==='h',H=v.hw,end=h?W.w:W.h;
+    x.save();if(RIVERS.length>1&&v!==RIVERS[0]&&RIVERS[0].axis==='v'){x.beginPath();for(let i=-20;i<=W.h+20;i+=12)x.lineTo(RIVERS[0].at(i)-RIVERS[0].hw+1,i);x.lineTo(-40,W.h+20);x.lineTo(-40,-20);x.closePath();x.clip()}
+    if(h)for(let i=v.from;i<Math.min(v.to,end);i+=6){const e=v.at(i),q=v.at(i+6);if(RIVERS.length>1&&inOther(v,i,e-H+8,2))continue;for(const [a,b,f] of [[-H,-H+16,'rgba(52,22,48,.78)'],[-H+16,-H+40,'rgba(20,10,40,.34)']]){x.fillStyle=f;x.fillRect(i,(e+q)/2+a,6,b-a)}}   // wall face of the far bank
+    else for(let i=v.from;i<Math.min(v.to,end);i+=6){const e=v.at(i),q=v.at(i+6);for(const [a,b,al] of [[-H,-H+14,.40],[H-10,H,.22]]){if(inOther(v,e+(a+b)/2,i,2))continue;x.fillStyle=`rgba(20,10,40,${al})`;x.beginPath();x.moveTo(e+a,i);x.lineTo(e+b,i);x.lineTo(q+b,i+6);x.lineTo(q+a,i+6);x.fill()}}
+    x.restore();
+    x.strokeStyle='rgba(226,250,244,.55)';for(const o of [H-6,-H+20])for(let i=0;i<end;){const l=14+r()*60;x.lineWidth=1+r()*2.4;x.globalAlpha=.35+r()*.5;const m=i+l/2,mo=v.at(m)+o,skip=m>v.to||(h?inOther(v,m,mo,8):inOther(v,mo,m,8));
+      if(!skip){x.beginPath();for(let q=0;q<=l;q+=7){const e=v.at(i+q)+o+Math.sin((i+q)/9)*1.8+(r()-.5)*1.6;h?x.lineTo(i+q,e):x.lineTo(e,i+q)}x.stroke()}i+=l+8+r()*46}x.globalAlpha=1}
+  // 5. bridges: posts at both ends of the art stay, the planks between are cut to length
+  if(ART.bridge)for(const b of BRIDGES){const w=b.w,len=b.len,im=ART.bridge,sh=Math.min(im.height/2,len/2*im.width/w);
+    x.save();x.translate(b.cx,b.cy);if(b.flat)x.rotate(-Math.PI/2);
+    if(!C.open){x.fillStyle='rgba(16,8,30,.5)';x.fillRect(-w*.42+12,-len/2+38,w*.84,len-76)}
+    if(len*im.width/w<=im.height){x.drawImage(im,0,0,im.width,sh,-w/2,-len/2,w,len/2+.5);x.drawImage(im,0,im.height-sh,im.width,sh,-w/2,0,w,len/2)}
+    else{const e=im.height/2*w/im.width*.5,q=im.height/4;x.drawImage(im,0,0,im.width,q,-w/2,-len/2,w,e+.5);x.drawImage(im,0,im.height-q,im.width,q,-w/2,len/2-e,w,e);const n=Math.max(1,Math.round((len-e*2)/(e*2))),m=(len-e*2)/n;for(let i=0;i<n;i++)x.drawImage(im,0,q,im.width,q*2,-w/2,-len/2+e+i*m-.5,w,m+1)}
+    x.restore()}
+  // 5b. plank decks and piers
+  for(const [a,b,w,h] of (ART.planks&&C.decks)||[]){x.fillStyle='rgba(14,8,28,.55)';x.fillRect(a+7,b+11,w,h);
+    x.save();x.beginPath();x.rect(a,b,w,h);x.clip();const long=h>w;for(let c=0;c<(long?w:h);c+=100)for(let d=-r()*400;d<(long?h:w);d+=446){x.save();if(long)x.translate(a+c,b+d);else{x.translate(a+d,b+c+100);x.rotate(-Math.PI/2)}x.drawImage(ART.planks,0,0,100,446.5);x.restore()}
+    x.fillStyle='rgba(28,14,30,.75)';for(let c=100;c<(long?w:h)-8;c+=100)long?x.fillRect(a+c-2,b,4,h):x.fillRect(a,b+c-2,w,4);
+    x.globalAlpha=.30;x.fillStyle='#3a2338';x.fillRect(a,b,w,h);x.globalAlpha=1;x.restore();x.strokeStyle='#1c1020';x.lineWidth=3;x.strokeRect(a,b,w,h);
+    x.fillStyle='#4a3020';for(let q=0;q<=(long?h:w);q+=long?h/Math.round(h/90):w/Math.round(w/90))for(const e of [0,long?w:h]){x.beginPath();x.arc(a+(long?e:q),b+(long?q:e),5,0,7);x.fill();x.lineWidth=2;x.stroke()}}
+  // 6. landing pad and the Merry Lark
+  const px=SHIP.x+SHIP.w/2,py=SHIP.y+SHIP.h/2;
+  const blob=(a,b,rx,ry,al)=>{const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(34,10,38,${al})`);g.addColorStop(.7,`rgba(34,10,38,${al*.75})`);g.addColorStop(1,'rgba(34,10,38,0)');x.save();x.translate(a,b);x.scale(rx,ry);x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()};
+  if(ART.pad){blob(px+8,py+12,356,356,.6);x.drawImage(ART.pad,px-325,py-325,650,650)}
+  if(ART.lark){const h=SHIP.h+44,w=h*ART.lark.width/ART.lark.height,t=mkCanvas(w*k,h*k),y=t.getContext('2d');y.drawImage(ART.lark,0,0,t.width,t.height);y.globalCompositeOperation='source-in';y.fillStyle='#220a26';y.fillRect(0,0,t.width,t.height);
+    x.globalAlpha=.5;x.drawImage(t,px-w/2+20,py-h/2+16,w,h);x.globalAlpha=1;x.drawImage(ART.lark,px-w/2,py-h/2,w,h)}
+  // 7. cast shadows for everything that stands up, painted once
+  if(C.open)x.globalCompositeOperation='source-atop';   // shadows stop at the edge of the floor
+  SCENERY=[...BLD.filter(b=>!b.pad),...DECOR].filter(d=>ART[d.img]).sort((a,b)=>a.base-b.base);
+  for(const d of SCENERY){const im=ART[d.img];if(d.img==='boat'||d.img==='skiff'){blob(d.cx,d.base-4,d.sw*.5,d.sw*.1,.5);continue}const t=mkCanvas(d.sw*k*.5,d.sh*k*.5),y=t.getContext('2d');y.drawImage(im,0,0,t.width,t.height);y.globalCompositeOperation='source-in';y.fillStyle='#2a0c34';y.fillRect(0,0,t.width,t.height);
+    x.save();x.globalAlpha=.42;x.translate(d.cx,d.base-3);x.transform(1,0,-.55,.5,0,0);x.drawImage(t,-d.sw/2,-d.sh,d.sw,d.sh);x.restore();
+    blob(d.cx,d.base-2,d.sw*.54,Math.max(6,d.sw*.045),.55)}
+  x.globalCompositeOperation='source-over';
+  // 8. shop signs, lettered once onto each building
+  for(const b of BLD){if(b.pad||!ART[b.img])continue;const q=1.5,t=mkCanvas(b.sw*q,b.sh*q),y=t.getContext('2d');y.scale(q,q);y.imageSmoothingQuality='high';y.drawImage(ART[b.img],0,0,b.sw,b.sh);
+    y.font='bold 18px Impact,"Arial Black",sans-serif';y.textAlign='center';const s=b.name.toUpperCase(),tw=Math.min(b.sw*.8,y.measureText(s).width+20),sy=b.sh*b.sign;
+    y.save();y.translate(b.sw/2,sy);y.fillStyle='rgba(30,8,30,.55)';y.fillRect(-tw/2+3,-13,tw,30);y.fillStyle='#FAF3E0';y.fillRect(-tw/2,-16,tw,30);y.strokeStyle='#18181B';y.lineWidth=2.4;y.strokeRect(-tw/2,-16,tw,30);y.fillStyle='#18181B';y.fillText(s,0,6,tw-12);y.restore();b.baked=t}
+  BG=c;
+}
+/* ---------------- moving between cities ---------------- */
+// Layout is instant; the painted art of one city at a time is decoded and painted, so phones hold a single backdrop.
+let PAINTED=null,landing=0,bootN=0;const CITY_ART={};
+function loadCityArt(k){return CITY_ART[k]=CITY_ART[k]||Promise.all(Object.entries(ART_SRC[k]).map(([n,src])=>new Promise(res=>{const i=new Image();i.onload=()=>{res([n,i]);if(!PAINTED){const m=++bootN,t=Object.keys(ART_SRC[k]).length;$('bootMsg').textContent=`Loading the paintings… ${Math.min(99,Math.round(m/t*100))}%`}};let tries=0;i.onerror=()=>{if(++tries<3)setTimeout(()=>{i.src=src+'?r='+tries},400*tries);else{imgFail=true;res(null)}};i.src=src}))).then(a=>Object.fromEntries(a.filter(Boolean)))}
+function paintCity(k,art){
+  if(PAINTED)for(const n in ART_SRC[PAINTED])delete ART[n];
+  Object.assign(ART,art);for(const o in CITY_ART)if(o!==k)delete CITY_ART[o];
+  WATER=EDGE=null;BG=null;setLayout(k);PAINTED=k;PLAY=LAY;paintBG();
+}
+function showCity(k){
+  setLayout(k);
+  if(PAINTED===k){if(PLAY!==LAY){BG=null;paintBG();PLAY=LAY}scene='city';hudKey='';return}
+  scene='landing';hudKey='';const me=++landing;
+  loadCityArt(k).then(art=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(me!==landing||CUR!==k)return;
+    try{paintCity(k,art)}catch(e){console.error(e);toast('The city failed to paint')}
+    if(scene==='landing'){scene='city';hudKey=''}})));
+}
+function drawLanding(){const im=ART[{moss:'skymoss',rime:'sky_ice',cinder:'sky_industrial',vesper:'sky_neon',halfway:'sky_station'}[S&&S.loc]]||ART.sky;if(im)coverImg(cx,im,VW,VH);cx.textAlign='center';cx.font='bold 30px Impact,"Arial Black",sans-serif';cx.lineWidth=6;cx.strokeStyle='#18181B';cx.fillStyle='#FAF3E0';const t=`Landing at ${MARKETS[S?S.loc:'hollow'].short}`;cx.strokeText(t,VW/2,VH/2);cx.fillText(t,VW/2,VH/2);cx.textAlign='left'}
+function drawLark(x,cx,cy){
+  if(ART.lark){const h=184,w=h*ART.lark.width/ART.lark.height;x.drawImage(ART.lark,cx-w/2,cy-h/2,w,h);return}
+  // Merry Lark from above: silver upper hull, mustard lower hull, orange fins, nose up
+  x.save();x.translate(cx,cy);
+  const hull=()=>{x.beginPath();x.moveTo(0,-88);x.bezierCurveTo(26,-60,32,-10,30,40);x.lineTo(24,78);x.lineTo(-24,78);x.lineTo(-30,40);x.bezierCurveTo(-32,-10,-26,-60,0,-88);x.closePath()};
+  x.fillStyle='#18181B';x.save();x.translate(6,6);hull();x.fill();x.restore();
+  // fins
+  x.fillStyle='#E8742E';x.strokeStyle='#18181B';x.lineWidth=3;
+  for(const s of [-1,1]){x.beginPath();x.moveTo(s*26,30);x.lineTo(s*62,72);x.lineTo(s*58,92);x.lineTo(s*22,74);x.closePath();x.fill();x.stroke()}
+  x.fillStyle='#E5A93B';hull();x.fill();
+  x.save();hull();x.clip();x.fillStyle='#d9dde3';x.fillRect(-40,-100,40,200);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(-20,-80,8,140);x.restore();
+  hull();x.stroke();
+  x.fillStyle='#1C8B8E';x.beginPath();x.ellipse(0,-50,10,16,0,0,7);x.fill();x.stroke();
+  x.fillStyle='#18181B';x.fillRect(-14,78,28,10);x.fillStyle='#E8742E';x.fillRect(-10,88,20,6);
+  x.restore();
+}
+
+/* ---------------- sprites ---------------- */
+const IMG={};let imgFail=false;
+const IMGM={};
+function loadImages(){const one=(src,ok)=>new Promise(res=>{const i=new Image();i.onload=()=>{ok(i);res()};i.onerror=()=>{imgFail=true;res()};i.src=src});
+  const jobs=Object.entries(SPR_SRC).map(([k,src])=>one(src,i=>IMG[k]=i));
+  for(const [n,o] of Object.entries(MUG_SRC)){IMGM[n]={};for(const [k,src] of Object.entries(o))jobs.push(one(src,i=>IMGM[n][k]=i))}
+  for(const [k,src] of Object.entries(ART_SRC.common))jobs.push(one(src,i=>ART[k]=i));
+  return Promise.all(jobs)}
+// sprite rows are studio directions; screen sector (0=right,1=down-right,...) -> row
+const rowForSector=s=>(10-s)%8;   // mirrored after SWoWanders's test: A walks left, D walks right
+const NOVA_SCALE=.95;
+// walk speed matches the stride: 2 steps of 2*0.86 m*sin(0.40) per 20-frame cycle at 24 fps
+const STRIDE_M=2*2*0.86*Math.sin(.40),CYCLE_S=SPR_META.walkFrames/SPR_META.fps,WALK_RATE=1.55;
+const SPEED=STRIDE_M/CYCLE_S*SPR_META.ppu*NOVA_SCALE*WALK_RATE;   // px per second
+
+/* ---------------- player, input, camera ---------------- */
+const P={x:390,y:718,sector:2,moving:false,walkT:0,idleT:0,path:null,goal:null,lastStepF:-1};
+const keys=new Set();
+let sparkle=null;
+const cv=$('world'),cx=cv.getContext('2d');
+let VW=0,VH=0,DPR=1,ZOOM=1,cam={x:0,y:0};
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);ZOOM=ROOM?roomZoom():clamp(Math.min(VW/820,VH/620),.62,1.5)}
+addEventListener('resize',resize);resize();
+let scene='title';   // title | city | landing | brass | flight | travel | room
+const modalOpen=()=>$('modal').classList.contains('on');
+
+addEventListener('keydown',e=>{
+  unlockAudio();
+  const k=e.key.toLowerCase();
+  if(wig&&wig.live){if(k==='arrowleft'||k==='a'){wigPress(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){wigPress(1);e.preventDefault()}return}
+  if(wig&&!wig.live&&k==='escape'&&!modalOpen()){hideEsc();e.preventDefault();return}
+  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski')openMenu();e.preventDefault();return}
+  if(scene==='ski'){if(!modalOpen()&&/^([wasdf]|arrow.*| )$/.test(k)){if(k==='f')skiFlare();else keys.add(k);e.preventDefault()}return}
+  if(scene==='boat'){if(!modalOpen()&&/^([wasd]|arrow.*| )$/.test(k)){if(k===' ')boatHush();else keys.add(k);e.preventDefault()}return}
+  if(scene==='flight'&&!modalOpen()){flightKey(k,true,e);return}
+  if(scene==='room'){if(!modalOpen())roomKeyDown(k,e);return}
+  if(modalOpen()||scene!=='city')return;
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);P.path=null;P.goal=null;e.preventDefault()}
+  if(k==='m'&&!(wig&&wig.live)){openMap();return}
+  if(k==='j'){if(!e.repeat)songDown();return}
+  if(k==='e'||k===' '){const b=nearDoor();if(b){enter(b);e.preventDefault()}else{const q=!wig&&nearSpot();if(q){e.preventDefault();P.path=null;keys.clear();q.go()}}}
+});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j')songUp();if(scene==='flight')flightKey(k,false,e)});
+addEventListener('blur',()=>keys.clear());
+cv.addEventListener('pointerdown',e=>{
+  unlockAudio();
+  if(scene==='ski'){if(SKI&&!modalOpen()){SKI.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
+  if(scene==='boat'){if(BOAT&&!modalOpen()){BOAT.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
+  if(scene==='room'){if(!modalOpen())roomTap((e.clientX-VW/2)/ZOOM+cam.x,(e.clientY-VH/2)/ZOOM+cam.y);return}
+  if(scene!=='city'||modalOpen()||(wig&&wig.live))return;
+  if(wig)hideEsc();
+  const wx=(e.clientX-VW/2)/ZOOM+cam.x,wy=(e.clientY-VH/2)/ZOOM+cam.y;
+  let b=BLD.find(b=>wx>=b.x-6&&wx<=b.x+b.w+6&&wy>=(b.sh?b.base-b.sh*.9:b.y-6)&&wy<=b.y+b.h+8);
+  if(!b&&Math.hypot(wx-(SHIP.x+SHIP.w/2),wy-(SHIP.y+SHIP.h/2))<290&&blockedPx(wx,wy))b=BLD[0];
+  const tx=b?b.door.x:wx,ty=b?b.door.y:wy;
+  const path=findPath(P.x,P.y,tx,ty);
+  if(!path||!path.length){if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<36)enter(b);return}
+  P.path=path;P.goal=b?b.id:null;const end=path[path.length-1];
+  sparkle={x:end.x,y:end.y,t:0};sfx('tap');
+});
+addEventListener('pointermove',e=>{const h=BOAT?.hold||SKI?.hold;if(h){h.x=e.clientX;h.y=e.clientY}});
+for(const q of ['pointerup','pointercancel','blur'])addEventListener(q,()=>{if(BOAT)BOAT.hold=null;if(SKI)SKI.hold=null});
+function nearDoor(){return BLD.find(b=>Math.hypot(P.x-b.door.x,P.y-b.door.y)<36)}
+
+/* ---------------- simulation (fixed step) ---------------- */
+const DT=1/60;let acc=0,last=performance.now();
+function step(dt){
+  if(scene==='flight'){if(!modalOpen())stepFlight(dt);return}
+  if(scene==='slip'){stepSlip(dt);return}
+  if(scene==='boat'){if(!modalOpen())stepBoat(dt);return}
+  if(scene==='ski'){if(!modalOpen())stepSki(dt);return}
+  if(sparkle){sparkle.t+=dt;if(sparkle.t>.22)sparkle=null}
+  if(scene==='room'){stepRoom(dt);return}
+  if(scene!=='city'||modalOpen()){loyalT=1.6;P.moving=false;return}
+  roomAhead(dt);
+  stepMuggers(dt);stepTroopers(dt);stepFolk(dt);loyalTick(dt);if(modalOpen())return;
+  if(wig&&wig.live){P.moving=false;P.path=null;P.idleT+=dt;P.walkT=0;return}
+  walk(dt);
+}
+// Nova's own legs: keys first, then the path from a tap. Streets and rooms both use this.
+function walk(dt){
+  let vx=0,vy=0;
+  if(keys.has('a')||keys.has('arrowleft'))vx-=1;if(keys.has('d')||keys.has('arrowright'))vx+=1;
+  if(keys.has('w')||keys.has('arrowup'))vy-=1;if(keys.has('s')||keys.has('arrowdown'))vy+=1;
+  let moved=0;
+  if(vx||vy){const l=Math.hypot(vx,vy);vx/=l;vy/=l;
+    const sp=SPEED*(S.bruised?.75:1),nx=P.x+vx*sp*dt,ny=P.y+vy*sp*dt;
+    const ox=P.x,oy=P.y;
+    if(!blockedPx(nx,P.y))P.x=nx;if(!blockedPx(P.x,ny))P.y=ny;
+    moved=Math.hypot(P.x-ox,P.y-oy);
+    if(moved>0.01)P.sector=((Math.round(Math.atan2(vy,vx)/(Math.PI/4))%8)+8)%8;
+  }else if(P.path&&P.path.length){
+    const t=P.path[0],dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy),s=SPEED*(S.bruised?.75:1)*dt;
+    if(d<=s){P.x=t.x;P.y=t.y;P.path.shift();moved=d}else{P.x+=dx/d*s;P.y+=dy/d*s;moved=s}
+    if(d>.5)P.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
+    if(!P.path.length){P.path=null;if(ROOM){const g=P.goal;P.goal=null;if(g)roomArrive(g)}else if(P.goal){const b=BLD.find(b=>b.id===P.goal);P.goal=null;if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<40){P.sector=6;enter(b)}}}
+  }
+  P.moving=moved>0.01;
+  if(P.moving){P.walkT+=dt*WALK_RATE*(S.bruised?.75:1);S.walked+=moved;
+    const f=Math.floor(P.walkT*SPR_META.fps)%SPR_META.walkFrames;
+    if((f===5||f===15)&&f!==P.lastStepF)sfx('step');P.lastStepF=f;
+  }else{P.idleT+=dt;P.walkT=0;P.lastStepF=-1}
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  if(scene==='flight'){renderFlight();return}
+  if(scene==='slip'){renderSlip();return}
+  if(scene==='boat'){renderBoat();return}
+  if(scene==='ski'){renderSki();return}
+  if(scene==='room'){renderRoom();return}
+  if(scene!=='city'){cx.fillStyle='#1a1420';cx.fillRect(0,0,VW,VH);if(scene==='brass')drawBrassBG();else if(scene==='landing')drawLanding();return}
+  const hw=VW/2/ZOOM,hh=VH/2/ZOOM;
+  cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw,W.w-hw);cam.y=W.h<=hh*2?W.h/2:clamp(P.y-20,hh-60,W.h-hh+20);
+  if(wig){const eh=$('esc').offsetHeight;if(eh)cam.y=Math.max(cam.y,P.y-(VH/2-eh-24)/ZOOM)}   // keep Nova above the escape panel
+  cx.fillStyle='#120c18';cx.fillRect(0,0,VW,VH);
+  cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));
+  if(CITY[CUR].open&&ART.void){cx.setTransform(DPR,0,0,DPR,0,0);const im=ART.void,s=Math.max(VW/im.width,VH/im.height)*1.35,w=im.width*s,h=im.height*s;cx.drawImage(im,-(w-VW)*clamp(cam.x/W.w,0,1),-(h-VH)*clamp(cam.y/W.h,0,1),w,h);cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM))}
+  else if(ART.ground&&(cam.y-hh<0||cam.y+hh>W.h||cam.x-hw<0||cam.x+hw>W.w)){EDGE=EDGE||cx.createPattern(ART.ground,'repeat');cx.fillStyle=EDGE;cx.fillRect(cam.x-hw,cam.y-hh,hw*2,hh*2);cx.fillStyle='rgba(40,14,40,.3)';cx.fillRect(cam.x-hw,cam.y-hh,hw*2,hh*2)}
+  drawRiver(hw,hh);
+  if(BG)cx.drawImage(BG,0,0,W.w,W.h);
+  // door hint
+  const nd=nearDoor();if(nd){cx.strokeStyle='#FAF3E0';cx.lineWidth=2;cx.setLineDash([5,4]);cx.beginPath();cx.ellipse(nd.door.x,nd.door.y-4,22,9,0,0,7);cx.stroke();cx.setLineDash([])}
+  for(const m of TRP)drawTrooperEye(m);
+  // destination sparkle: ~200 ms, no line
+  if(sparkle){const k=sparkle.t/.22,a=1-k,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=a;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;
+    cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,an=i*Math.PI/4+k;cx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
+  const vis=MUG.filter(m=>m.st!=='gone');
+  // painter's order: everything stands on its ground line
+  const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
+  let ai=0;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  for(const d of SCENERY){while(ai<act.length&&act[ai].base<=d.base)act[ai++].go();
+    if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
+    const im=d.baked||ART[d.img];if(im)cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh)}
+  while(ai<act.length)act[ai++].go();
+  for(const m of vis)if(m.st==='grab'&&m.kind==='headlock')drawHeadlockArm(m);
+  {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}
+  drawSmoke();
+}
+// townspeople: src/folk.js moves and draws them; they speak when Nova is close
+function drawSay(n){const d=Math.hypot(P.x-n.x,P.y-n.y);if(d>95){n.near=false;return}if(!n.near){n.near=true;n.i=((n.i??-1)+1)%n.say.length}
+  const words=(S.guise.on==='clerk'&&n.who!=='big_jon'&&n.who!=='brother_benny'&&n.who!=='will'&&n.who!=='zev'&&n.who!=='lady_maren'&&!n.lib?CLERK_SAY[n.i%CLERK_SAY.length]:n.say[n.i]).split(' '),rows=[''];cx.font='600 14px "Trebuchet MS",sans-serif';for(const w of words){const q=rows[rows.length-1];if(cx.measureText(q+' '+w).width>210&&q)rows.push(w);else rows[rows.length-1]=q?q+' '+w:w}
+  const w=Math.max(...rows.map(q=>cx.measureText(q).width))+22,h=rows.length*18+14,x=clamp(n.x,cam.x-VW/2/ZOOM+w/2+8,cam.x+VW/2/ZOOM-w/2-8),y=n.y-n.h-16;
+  cx.fillStyle='#FAF3E0';cx.strokeStyle='#18181B';cx.lineWidth=2.5;cx.beginPath();cx.roundRect(x-w/2,y-h,w,h,8);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(n.x-7,y-1.5);cx.lineTo(n.x,y+9);cx.lineTo(n.x+7,y-1.5);cx.fill();cx.stroke();cx.fillRect(n.x-6,y-4,12,4);
+  cx.fillStyle='#18181B';cx.textAlign='center';rows.forEach((q,i)=>cx.fillText(q,x,y-h+21+i*18));cx.textAlign='left'}
+/* One sprite frame, whatever size the sheet was saved at: W and H are the cell in game units, and the sheet's own height and width say how
+   many pixels that is. Painted sheets hold twice the detail. An idle sheet with only the first half of a breath is played there and back. */
+function blitCell(img,f,row,rows,W,H,x,y,w,h){
+  const sh=img.height/rows,n=Math.max(1,Math.round(img.width*H/(sh*W))),sw=img.width/n;if(f>=n)f=Math.max(0,2*(n-1)-f);
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(img,f*sw,row*sh,sw,sh,x,y,w,h)}
+function drawNova(){
+  const m=SPR_META,row=rowForSector(P.sector);
+  cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(P.x,P.y,15,6,0,0,7);cx.fill();
+  let img,f;
+  if(P.moving&&IMG.walk){img=novaSprite('walk');f=Math.floor(P.walkT*m.fps)%m.walkFrames}
+  else if(IMG.idle){img=novaSprite('idle');f=Math.floor(P.idleT*m.fps)%m.idleFrames}
+  if(img){const s=NOVA_SCALE;blitCell(img,f,row,8,m.W,m.H,P.x-m.pivot.x*s,P.y-m.pivot.y*s,m.W*s,m.H*s)}
+  else{cx.fillStyle='#77826f';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.fillRect(P.x-10,P.y-60,20,58);cx.strokeRect(P.x-10,P.y-60,20,58)}
+}
+function coverImg(c,im,w,h,ox=0,oy=0){const s=Math.max(w/im.width,h/im.height);c.drawImage(im,(w-im.width*s)/2+ox,(h-im.height*s)/2+oy,im.width*s,im.height*s)}
+function drawBrassBG(){if(ART.skybrass)coverImg(cx,ART.skybrass,VW,VH)}
+function frame(t){
+  requestAnimationFrame(frame);   // asked for first, so one bad frame (a sound that will not play, say) cannot stop the game
+  const el=Math.min(.25,(t-last)/1000);last=t;acc+=el;
+  let n=0;while(acc>=DT&&n<8){step(DT);acc-=DT;n++}if(n>=8)acc=0;
+  render();updateHUD();
+}
+
+/* ---------------- HUD ---------------- */
+let hudKey='';
+function objective(){
+  if(!S)return '';
+  const c=S.colony;
+  if(S.credits<0&&S.cargo.medicine>0)return 'You start 50 credits in debt. Sell the 4 crates of Medicine at the Commodity Exchange.';
+  if(c.phase===1){
+    const n=PHASES[1].need,lf=n.food-c.given.food,lu=n.fuel-c.given.fuel;
+    const want=[lf>0?`${lf} Food`:'',lu>0?`${lu} Fuel`:''].filter(Boolean).join(' and ');
+    let o=`Hollow Rock colony needs ${want}. ${S.loc==='hollow'?'Give it at the Food Cupboard (south, across the canal).':'Take it back to the Food Cupboard there.'}`;
+    if(S.cargo.food+S.cargo.fuel===0&&S.loc==='hollow')o+=' Rumour says both are cheap at Brasshaven: take the Merry Lark.';
+    return o;}
+  if(c.phase===2){const n=PHASES[2].need;return `Phase 2: Hollow Rock needs ${[n.parts-c.given.parts>0?(n.parts-c.given.parts)+' Parts':'',n.medicine-c.given.medicine>0?(n.medicine-c.given.medicine)+' Medicine':''].filter(Boolean).join(' and ')} at the Food Cupboard.`+(S.pod.found?'':' Warehouse A may hide a Stasis Pod.')}
+  return libTodo();
+}
+function shipTodo(){const w=S.wear,c=S.cloak;if(w.sys)return w.found?` Fit the spare ${PART[w.part].t} aboard the Merry Lark.`:` ${BAYS[w.sys].name} trouble: find a ${PART[w.part].t} in ${MARKETS[w.city].short}.`;return c.seen&&!c.built?` Cloak: ${c.found.length} of 6 parts.`:''}
+function updateHUD(){
+  if(!S||(scene!=='city'&&scene!=='brass'&&scene!=='flight'&&scene!=='room'))return;
+  const where=scene==='room'?roomPlace():scene==='flight'?`In flight to ${MARKETS[F.to].short} · ${Math.round(F.dist/10)/100}k`:scene==='brass'?'Brasshaven · Dome Docks':`${MARKETS[S.loc].name} · ${districtAt(P.x,P.y)}${S.bruised?' · Nova is bruised':''}`;
+  const nd=scene==='city'&&!modalOpen()?nearDoor():null,sp=scene==='room'?roomNear():!nd&&scene==='city'&&!modalOpen()&&!wig?nearSpot():null,fk=scene==='city'?forkTick():-1;
+  const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+loyalTodo(),zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
+  if(key===hudKey)return;hudKey=key;$('mapBtn').style.display=scene==='city'&&willAboard()?'block':'none';$('songBtn').style.display=scene==='city'&&zevAlong()?'block':'none';$('songBtn').style.left=willAboard()?'146px':'72px';
+  $('locT').textContent=`${where} · Day ${S.day}`;
+  $('crT').textContent=(S.credits<0?`${S.credits} (debt)`:S.credits)+(S.bank>0?` +${S.bank} banked`:'');
+  $('huT').textContent=S.hull+'%';$('huC').classList.toggle('neg',S.hull<35);$('crC').classList.toggle('neg',S.credits<0);
+  $('fuT').textContent=`${S.tank}/${TANK_MAX}`;$('caT').textContent=`${cargoUsed()}/${cargoMax()}`;
+  $('heT').textContent=S.heat;$('fhT').textContent=(S.folk>0?'+':'')+S.folk;
+  $('foC').style.display=fk>=0?'':'none';if(fk>=0){$('foT').textContent=FORK[fk]+' '+'▮'.repeat(fk)+'▯'.repeat(4-fk);$('foC').className='chip fk'+fk}
+  guiseChip();
+  $('obj').textContent=scene==='flight'?flightHint():objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+loyalTodo();
+  const a=$('act');
+  if(nd){a.style.display='block';a.textContent=nd.pad?'Board the Merry Lark':nd.open?`Enter ${nd.name}`:`${nd.name} (closed)`;a.onclick=()=>enter(nd)}
+  else if(sp){a.style.display='block';a.textContent=sp.t;a.onclick=()=>{sfx('open');P.path=null;sp.go()}}
+  else a.style.display='none';
+}
+function showHUD(on){$('hud').style.display=on?'block':'none';$('menuBtn').style.display=on?'block':'none';$('muteBtn').style.display=on?'block':'none';if(!on)$('act').style.display=$('mapBtn').style.display=$('songBtn').style.display='none';hudKey=''}
+
+/* ---------------- modal helper ---------------- */
+let onClose=null,lastFocus=null;
+function openModal(html,{closable=true,close=null}={}){
+  lastFocus=document.activeElement;
+  $('mp').innerHTML=(closable?'<button class="x" aria-label="Close" data-close>✕</button>':'')+html;
+  $('modal').classList.add('on');onClose=close;
+  $('mp').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+  const f=$('mp').querySelector('button:not(.x):not(:disabled)')||$('mp').querySelector('button');f&&f.focus({preventScroll:true});
+  hudKey='';
+}
+function closeModal(){$('modal').classList.remove('on');const f=onClose;onClose=null;hudKey='';if(f)f();sfx('close');
+  if(scene==='brass'&&!modalOpen())openBrass()}
+$('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeModal()});
+
+/* ---------------- buildings ---------------- */
+// inside: true opens the counter's own window; otherwise Nova walks into the painted room
+function enter(b,inside){
+  if(modalOpen())return;sfx('open');keys.clear();P.path=null;calmTroopers(6);
+  if(!inside&&walkIn(b))return;
+  if(b.id==='food'&&b.open&&kitchenGift())return;
+  if(!b.open)return openModal(`<h2 class="h">${esc(b.name)}</h2><p>Closed for now. This building opens in a later build of the game.</p><div class="row"><button data-close>OK</button></div>`);
+  ({lark:openLark,exchange:openExchange,hotel:openHotel,warehouse:openWarehouse,food:openFood,parts:openParts,bank:openBank,tavern:openTavern,
+    tithe:openTithe,outfitter:openOutfitter,warehouseB:openWarehouseB,clinic:openClinic,school:openSchool,...(LOCAL[S.loc]?{warehouse:openLocalStore,food:openKitchen,school:openLocalSchool}:{})})[b.id]();
+}
+function exchangeHTML(){
+  const m=S.loc,M=MARKETS[m],day=S.day,rum=M.rumours[(day+S.seed)%M.rumours.length];
+  let rows='';for(const g of GOODS){const bp=buyPrice(m,g.id),sp=sellPrice(m,g.id);
+    rows+=`<tr><td><span class="gi" style="background:${g.col}"></span>${g.name}</td><td>${S.cargo[g.id]}</td><td>${bp}</td><td>${sp}</td><td class="b">
+    <button data-b="${g.id}" ${S.credits<bp||cargoUsed()>=cargoMax()?'disabled':''} aria-label="Buy one ${g.name}">Buy 1</button>
+    <button data-b5="${g.id}" ${S.credits<bp||cargoUsed()>=cargoMax()?'disabled':''} aria-label="Buy five ${g.name}">Buy 5</button>
+    <button data-s="${g.id}" ${S.cargo[g.id]<=0?'disabled':''} aria-label="Sell one ${g.name}">Sell 1</button>
+    <button data-sa="${g.id}" ${S.cargo[g.id]<=0?'disabled':''} aria-label="Sell all ${g.name}">Sell all</button></td></tr>`}
+  return `<h2 class="h">Commodity Exchange · ${esc(M.short)}</h2>
+  <p><b>Credits:</b> <span style="color:${S.credits<0?'#D93829':'inherit'}">${S.credits}${S.credits<0?' (debt)':''}</span> · <b>Cargo:</b> ${cargoUsed()}/${cargoMax()}</p>
+  <table class="ex"><tr><th>Good</th><th>Hold</th><th>Buy</th><th>Sell</th><th></th></tr>${rows}</table>
+  <p class="small">Every trade moves the local price. Prices drift back each day.</p>
+  <div class="bubble small"><b>Rumour:</b> ${esc(rum)}</div>
+  <div class="row"><button data-close>Done</button><button id="shiftB" ${S.shiftDay===S.day?'disabled':''}>Work a dock shift (+${SHIFT_PAY} cr, the day ends)</button></div>
+  <p class="small">${S.shiftDay===S.day?'You already worked a shift today.':'Broke? Freight crews always need another pair of hands, once a day.'}</p>`;
+}
+function openExchange(){
+  const draw=()=>{openModal(exchangeHTML(),{close:()=>save(true)});
+    $('mp').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{buy(b.dataset.b);draw()});
+    $('mp').querySelectorAll('[data-b5]').forEach(b=>b.onclick=()=>{for(let i=0;i<5;i++)if(!buy(b.dataset.b5))break;draw()});
+    $('mp').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sell(b.dataset.s);draw()});
+    $('mp').querySelectorAll('[data-sa]').forEach(b=>b.onclick=()=>{while(sell(b.dataset.sa));draw()});
+    $('shiftB').onclick=()=>{S.credits+=SHIFT_PAY;newDay();S.shiftDay=S.day;sfx('reward');save(true);toast(`Shift done: +${SHIFT_PAY} credits. Day ${S.day}.`);draw()};};
+  draw();
+}
+function openHotel(){
+  openModal(`<h2 class="h">Hotel</h2><p>${flav('hotel')}</p>
+  <p class="small">Sleeping ends the day, lets prices drift back and saves the game.</p>
+  <div class="row"><button class="pri" id="sleepB">Sleep (Day ${S.day} → ${S.day+1})</button><button data-close>Leave</button></div>${hotelTrunk()}`);wireHotel();
+  $('sleepB').onclick=()=>{newDay();save(true);closeModal();toast(`Day ${S.day}. Game saved.`);sfx('reward')};
+}
+function openWarehouse(){
+  const draw=()=>{
+    const W2=S.warehouse;let cells='';
+    W2.crates.forEach((c,i)=>{const op=W2.opened.includes(i);
+      const lbl=op?(c.c==='pod'?'Stasis Pod':c.c==='parts'?`Salvage: ${c.n} Parts`:'Empty: packing foam'):`Crate ${i+1}<br>Inspect ${INSPECT_COST} cr`;
+      cells+=`<button class="crate ${op?'done':''} ${op&&c.c==='pod'?'pod':''}" data-c="${i}" ${op||S.credits<INSPECT_COST?'disabled':''}>${lbl}</button>`});
+    openModal(`<h2 class="h">Warehouse A</h2><p>Unclaimed crates. Inspecting one costs ${INSPECT_COST} credits. Old stories say Stasis Pods turn up in places like this.</p>
+    <p><b>Credits:</b> ${S.credits} · <b>Cargo:</b> ${cargoUsed()}/${cargoMax()}${S.pod.found?' · <b>Pod:</b> '+(S.pod.choice==='recruit'?POD_RECRUIT.name+' joined':POD_PART.name+' taken'):''}</p>
+    <div class="crates">${cells}</div>${S.credits<INSPECT_COST?'<p class="small">You need at least 5 credits to inspect a crate.</p>':''}
+    <div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+    $('mp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>inspect(+b.dataset.c,draw));
+  };draw();
+}
+function inspect(i,redraw){
+  const W2=S.warehouse;if(W2.opened.includes(i)||S.credits<INSPECT_COST)return;
+  S.credits-=INSPECT_COST;W2.opened.push(i);const c=W2.crates[i];
+  if(c.c==='pod'&&!S.pod.found){S.pod.found=true;sfx('discover');save(true);return podChoice(redraw)}
+  if(c.c==='parts'){const take=Math.min(c.n,cargoRoom());S.cargo.parts+=take;sfx('reward');toast(take?`Salvage: +${take} Parts`:'Salvage found, but the hold is full');if(take<c.n)c.n-=take;}
+  else sfx('tap');
+  save(true);redraw();
+}
+function podChoice(after){
+  openModal(`<h2 class="h">Stasis Pod!</h2><div class="bubble">The pod's frost clears. Inside: <b>${POD_RECRUIT.name}</b>, ${POD_RECRUIT.role}. ${esc(POD_RECRUIT.blurb)}</div>
+  <p>Wake her and invite her aboard, or strip the pod's working parts. This choice happens once.</p>
+  <div class="row"><button class="teal" id="pRec">Wake and recruit ${POD_RECRUIT.name}</button><button id="pPart">Take the ${POD_PART.name}</button></div>`,{closable:false});
+  $('pRec').onclick=()=>{S.pod.choice='recruit';if(!S.crew.includes(POD_RECRUIT.name))S.crew.push(POD_RECRUIT.name);S.folk+=5;finish(`${POD_RECRUIT.name} joins the Merry Lark as a recruitable specialist. Folk Hero +5. (Crew jobs come in a later build.)`)};
+  $('pPart').onclick=()=>{S.pod.choice='part';if(!S.shipParts.includes(POD_PART.name))S.shipParts.push(POD_PART.name);finish(`${POD_PART.name} stored. ${POD_PART.blurb}`)};
+  function finish(msg){save(true);$('modal').classList.remove('on');openModal(`<h2 class="h">Recorded</h2><p>${esc(msg)}</p><div class="row"><button data-close>Back to the crates</button></div>`,{close:after})}
+}
+function openFood(){
+  const c=S.colony,ph=PHASES[c.phase];
+  if(c.phase===3)return libBoard();
+  let rows='';for(const [g,n] of Object.entries(ph.need)){const G=GOODS.find(x=>x.id===g),got=c.given[g];
+    rows+=`<p><span class="gi" style="background:${G.col}"></span><b>${G.name}</b> ${got}/${n} · in hold ${S.cargo[g]}<div class="bar"><i style="width:${Math.min(100,got/n*100)}%"></i></div>
+    <button data-g="${g}" ${S.cargo[g]<=0||got>=n?'disabled':''}>Give ${Math.min(S.cargo[g],n-got)} ${G.name}</button></p>`}
+  openModal(`<h2 class="h">Food Cupboard</h2><p class="h">Hollow Rock colony board · ${ph.label}</p>${metersHTML()}
+  <div class="bubble">Mother Ansel runs the hidden colony's drop point: "We can't pay you, Nova. We never could. But every crate here keeps somebody alive."</div>
+  ${rows}<p class="small">Gifts to the colony pay no credits. They raise Folk Hero.</p><div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>give(b.dataset.g));
+}
+function give(g){
+  const c=S.colony,n=PHASES[c.phase].need[g],k=Math.min(S.cargo[g],n-c.given[g]);if(k<=0)return;
+  feel('fed');S.cargo[g]-=k;c.given[g]+=k;S.folk=clamp(S.folk+k*hymnTimes(),-100,100);sfx('reward');
+  const done=Object.entries(PHASES[c.phase].need).every(([x,m])=>c.given[x]>=m);
+  if(done){feel('built');const was=c.phase;c.phase++;S.folk=clamp(S.folk+15,-100,100);save(true);$('modal').classList.remove('on');sfx('discover');
+    openModal(`<h2 class="h">Phase ${was} complete!</h2><div class="bubble">The colony board flips to <b>${PHASES[c.phase].label}</b>. Folk Hero +15. Not a single credit changes hands, and nobody minds.</div>
+    <p>${c.phase===2?'Next, Hollow Rock needs Parts and Medicine.':'Mother Ansel shuts the door. She has something to show you. Talk to her again.'}</p><div class="row"><button class="pri" data-close>Onward</button></div>`);return}
+  save(true);$('modal').classList.remove('on');openFood();
+}
+function openLark(){LANE='open';
+  const fuelP=buyPrice(S.loc,'fuel');
+  const stuck=S.tank<hopFuel()&&S.cargo.fuel===0&&S.credits<fuelP;
+  openModal(`<h2 class="h">The Merry Lark</h2><p>Her engine coughs, but she flies. <b>Tank:</b> ${S.tank}/${TANK_MAX} · a hop costs ${hopFuel()} and one day.</p>
+  ${S.crew.length?`<p class="small">Aboard: Nova, ${S.crew.map(esc).join(', ')}</p>`:''}${S.shipParts.length?`<p class="small">Parts locker: ${S.shipParts.map(esc).join(', ')}</p>`:''}
+  ${S.wear.sys?`<p><b style="color:#b3261a">${BAYS[S.wear.sys].name} worn out:</b> ${BAYS[S.wear.sys].worn}</p>`:''}
+  <div class="row"><button class="pri" id="flyB" ${S.tank<hopFuel()?'disabled':''}>Open the system map</button><button class="teal" id="bayB">${S.cloak.seen?'Ship bays':'Something is humming behind a panel'}</button>${S.crew.length?'<button class="teal" id="crewB">The crew</button>':''}${S.jon.st==='crew'?`<button id="jonB">Talk to Big Jon</button>`:''}${bennyAboard()?'<button id="benB">Talk to Brother Benny</button>':''}${willAboard()?'<button id="wilB">Talk to Will</button>':''}${zevAboard()?'<button id="zevB">Talk to Zev</button>':''}${marenAboard()?'<button id="marB">Talk to Lady Maren</button>':''}
+  <button id="topB" ${S.cargo.fuel<=0||S.tank>=TANK_MAX?'disabled':''}>Top up tank from cargo Fuel (1 Fuel = ${FUEL_PER_UNIT})</button>
+  ${stuck?`<button class="red" id="emB">Emergency fuel (+${hopFuel()} tank, debt +${EMERGENCY_DEBT})</button>`:''}
+  ${ROOM?'<button data-close>Leave the controls</button>':S.loc==='brass'?'':'<button data-close>Stay in the city</button>'}</div>
+  ${S.tank<hopFuel()&&!stuck?'<p class="small">Not enough fuel to fly. Buy Fuel at the Exchange, then top up the tank here.</p>':''}`);
+  $('flyB').onclick=()=>{$('modal').classList.remove('on');onClose=null;openSysMap()};
+  $('bayB').onclick=()=>reopen(openBays);if($('crewB'))$('crewB').onclick=()=>{openCrew.lark=true;reopen(openCrew)};if($('jonB'))$('jonB').onclick=()=>reopen(jonChat);if($('benB'))$('benB').onclick=()=>reopen(bennyCrewChat);if($('wilB'))$('wilB').onclick=()=>reopen(willCrewChat);if($('zevB'))$('zevB').onclick=()=>reopen(zevCrewChat);if($('marB'))$('marB').onclick=()=>reopen(marenCrewChat);
+  $('topB').onclick=()=>{while(S.cargo.fuel>0&&S.tank<TANK_MAX){S.cargo.fuel--;S.tank=Math.min(TANK_MAX,S.tank+FUEL_PER_UNIT)}sfx('reward');save(true);$('modal').classList.remove('on');openLark()};
+  if(stuck)$('emB').onclick=()=>{S.tank+=hopFuel();S.credits-=EMERGENCY_DEBT;save(true);toast('A dock tug sells you fuel on credit');$('modal').classList.remove('on');openLark()};
+}
+
+/* ---------------- system map ---------------- */
+const SYS={hollow:{r:.62,a:2.0,col:'#c2652f',ring:'#E07A3F'},brass:{r:.33,a:-.2,col:'#E5A93B',ring:'#F2C14E'},moss:{r:.80,a:3.35,col:'#3f7d4a',ring:'#8fbf3a'},...NEW_SYS};
+function openSysMap(){
+  openModal(`<h2 class="h">Tallow System</h2><div id="sysmap"><canvas id="smc" aria-label="System map: tap a world"></canvas></div>
+  ${worn('scanner')?'<p class="small"><b>Scanner:</b> nothing but static until its worn part is replaced.</p>':S.ship.scanner>=2?`<p class="small"><b>Scanner:</b> ${scanLine()}</p>`:''}<p class="small">Tap a world to fly there: ${hopFuel()} fuel and one day. Tank ${S.tank}/${TANK_MAX}. The dashed ring is the system edge: warp comes in a later build.</p>${laneRow()}
+  <div class="row">${Object.keys(SYS).map(k=>`<button data-dest="${k}" ${S.loc===k?'disabled':''}>${MARKETS[k].name}</button>`).join('')}<button data-close>Cancel</button></div>`);
+  wireLanes();const c=$('smc'),rect=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=rect.width*d;c.height=rect.height*d;
+  const x=c.getContext('2d');x.scale(d,d);const w=rect.width,h=rect.height,cxm=w/2,cym=h/2,R=Math.min(w,h)*.46;
+  const pos=k=>({x:cxm+Math.cos(SYS[k].a)*SYS[k].r*R,y:cym+Math.sin(SYS[k].a)*SYS[k].r*R});
+  const drawMap=(ship)=>{x.clearRect(0,0,w,h);
+    const r=mulberry(77);for(let i=0;i<120;i++){x.fillStyle=`rgba(250,243,224,${.2+r()*.6})`;x.fillRect(r()*w,r()*h,1.5,1.5)}
+    x.strokeStyle='rgba(28,139,142,.7)';x.setLineDash([6,6]);x.lineWidth=2;x.beginPath();x.arc(cxm,cym,R*.95,0,7);x.stroke();x.setLineDash([]);
+    x.strokeStyle='rgba(250,243,224,.15)';for(const k in SYS){x.beginPath();x.arc(cxm,cym,SYS[k].r*R,0,7);x.stroke()}
+    const g=x.createRadialGradient(cxm,cym,2,cxm,cym,30);g.addColorStop(0,'#fff6c8');g.addColorStop(.5,'#F2C14E');g.addColorStop(1,'rgba(242,193,78,0)');x.fillStyle=g;x.beginPath();x.arc(cxm,cym,30,0,7);x.fill();
+    for(const k in SYS){const p=pos(k);x.fillStyle='#18181B';x.beginPath();x.arc(p.x+3,p.y+3,15,0,7);x.fill();x.fillStyle=SYS[k].col;x.beginPath();x.arc(p.x,p.y,15,0,7);x.fill();x.strokeStyle='#18181B';x.lineWidth=3;x.stroke();
+      x.font='bold 13px Impact,"Arial Black",sans-serif';x.fillStyle='#FAF3E0';x.textAlign='center';x.fillText(MARKETS[k].short.toUpperCase(),p.x,k==='brass'||p.y>h-52?p.y-24:p.y+34);x.textAlign='left';
+      if(k===S.loc&&!ship){x.strokeStyle='#1C8B8E';x.lineWidth=2;x.beginPath();x.arc(p.x,p.y,21,0,7);x.stroke()}}
+    const sp=ship||pos(S.loc);x.save();x.translate(sp.x,sp.y-(ship?0:24));x.rotate(ship?ship.ang:0);x.fillStyle='#d9dde3';x.strokeStyle='#18181B';x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(5,6);x.lineTo(-5,6);x.closePath();x.fill();x.stroke();x.fillStyle='#E8742E';x.fillRect(-2,6,4,3);x.restore();
+  };
+  drawMap();
+  const go=k=>{if(k===S.loc||S.tank<hopFuel())return;$('modal').classList.remove('on');onClose=null;cloakReady()?askCloak(k):launchFlight(k)};
+  c.addEventListener('pointerdown',e=>{const r2=c.getBoundingClientRect();for(const k in SYS){const p=pos(k);if(Math.hypot(e.clientX-r2.left-p.x,e.clientY-r2.top-p.y)<30)go(k)}});
+  $('mp').querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>go(b.dataset.dest));
+}
+function arrive(k){
+  if(!SLIP_IN)S.cloak.unlisted=false;SLIP_IN=false;landFeel();S.loc=k;S.flight=null;newDay();const meal=bennyCooks(),broke=wearTick();$('modal').classList.remove('on');onClose=null;
+  if(CITY[k]){setLayout(k);P.x=BLD[0].door.x;P.y=BLD[0].door.y+4;P.sector=2;P.path=null;hideEsc();spawnMuggers();const chalk=newFind()?'. Will has marked the map':'';save(true);showCity(k);toast(`Day ${S.day}: landed at ${MARKETS[k].name}${meal}${chalk}`,meal||chalk?3200:undefined)}
+  else{scene='brass';save(true);openBrass();toast(`Day ${S.day}: docked at Brasshaven${meal}`)}
+  hudKey='';if(broke&&scene!=='brass')wearNote();else if(broke)WEAR_DUE=true;else heatNote();
+}
+let SLIP_IN=false,WEAR_DUE=false;
+function openBrass(){
+  scene='brass';
+  openModal(`<h2 class="h">Brasshaven · Dome Docks</h2><p>A rich trade world nearer the Core: brass domes, polished walkways, guards everywhere. Nobody mugs anyone here. Nobody gives anything away either.</p>
+  <p class="small">Only the docks are open in this build.</p>
+  <div class="row"><button class="pri" id="bEx">Commodity Exchange</button><button id="bLark">Back to the Merry Lark</button></div>`,{closable:false});
+  if(WEAR_DUE){WEAR_DUE=false;$('modal').classList.remove('on');onClose=null;return wearNote()}
+  $('bEx').onclick=()=>{$('modal').classList.remove('on');openExchange()};
+  $('bLark').onclick=()=>{$('modal').classList.remove('on');onClose=null;enter({id:'lark',open:true,name:'The Merry Lark'})};
+}
+
+/* ---------------- street muggers + escaping a mugger ---------------- */
+// Muggers walk the risky streets (Warehouse and Residential). If Nova comes close they notice him,
+// give chase for a few seconds, and grab him (headlock) or threaten him with a stun prod.
+// Nova walks faster than a chasing mugger unless he is bruised; reaching a safe street ends a chase.
+const MUG_N=3,MUG_WALK=34,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6;
+let MUG=[],wig=null,mugCalm=0,FX=[];
+function riskySpot(far){
+  for(let i=0;i<400;i++){const x=40+Math.random()*(W.w-80),y=40+Math.random()*(W.h-80);
+    if(riskyAt(x,y)&&!blockedPx(x,y)&&Math.hypot(x-P.x,y-P.y)>(far||0))return{x,y}}
+  return null}
+function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s)return null;
+  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
+// spread the kinds: the next mugger is the kind seen least on the street right now
+function pickMugKind(){if(!MUG_KINDS.length)return null;const c=k=>MUG.filter(o=>o.ty===k&&o.st!=='gone').length;
+  const ks=[...MUG_KINDS].sort(()=>Math.random()-.5);return ks.reduce((a,b)=>c(b)<c(a)?b:a)}
+function spawnMuggers(){resetTroopers();MUG=[];mugCalm=4;for(let i=0;i<MUG_N;i++){const m=newMugger(420);if(m)MUG.push(m)}}
+function mugMove(m,tx,ty,sp,dt){
+  const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);if(d<1){m.moving=false;return true}
+  const s=Math.min(d,sp*dt),nx=m.x+dx/d*s,ny=m.y+dy/d*s;let ok=false;
+  if(!blockedPx(nx,m.y)){m.x=nx;ok=true}if(!blockedPx(m.x,ny)){m.y=ny;ok=true}
+  if(Math.abs(dx)>.5)m.face=dx>0?1:-1;m.moving=ok;m.walkT+=dt*(sp/MUG_WALK);
+  if(ok)m.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
+  const mt=MUG_META[m.ty],tk=MUG_TYPE[m.ty];if(mt&&tk&&ok)m.ph+=dt*sp/(2*2*tk.leg*Math.sin(.40)*mt.ppu*NOVA_SCALE);   // stride-matched: feet don't skate
+  return!ok}
+function stepMuggers(dt){
+  if(mugCalm>0)mugCalm-=dt;
+  for(const f of FX)f.t+=dt;FX=FX.filter(f=>f.t<f.life);
+  const held=wig&&wig.live;
+  for(let i=0;i<MUG.length;i++){const m=MUG[i];m.t+=dt;if(!m.moving)m.idleT=(m.idleT||0)+dt;
+    if(m.st==='gone'){if(m.t>24){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
+    if(m.st==='grab'){
+      if(m.kind==='headlock'){m.x=P.x-m.side*13;m.y=P.y-6;m.face=m.side}
+      else{m.x=P.x+m.side*36;m.y=P.y+3;m.face=-m.side}
+      m.moving=false;continue}
+    if(m.st==='flee'){const ax=m.x-P.x,ay=m.y-P.y,d=Math.hypot(ax,ay)||1;
+      mugMove(m,m.x+ax/d*60,m.y+ay/d*60,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
+    const dN=Math.hypot(P.x-m.x,P.y-m.y);
+    if(held&&m.st!=='walk'){m.st='walk';m.tgt=null}
+    if(m.st==='walk'){
+      if(!m.tgt||m.t>9){m.tgt=riskySpot(0);m.t=0}
+      if(m.tgt&&(mugMove(m,m.tgt.x,m.tgt.y,MUG_WALK,dt)||Math.hypot(m.tgt.x-m.x,m.tgt.y-m.y)<3))m.tgt=null;
+      if(!held&&!wig&&mugCalm<=0&&scene==='city'&&dN<MUG_SEE*mugEye()&&riskyAt(P.x,P.y)&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
+        m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;sfx('alarm')}
+    }else if(m.st==='notice'){m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0;m.path=null;m.repath=0}}
+    else if(m.st==='chase'){
+      if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.tgt=null;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
+      if(dN<MUG_GRAB){startMugging(Math.random()<.5?'headlock':'threat',m);continue}
+      m.repath-=dt;
+      if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y);m.path=p&&p.length?p:[{x:P.x,y:P.y}]}
+      const sp=SPEED*((MUG_TYPE[m.ty]||{}).chase||.84),tg=m.path[0]||{x:P.x,y:P.y};
+      mugMove(m,tg.x,tg.y,sp,dt);if(Math.hypot(tg.x-m.x,tg.y-m.y)<3&&m.path.length>1)m.path.shift();
+    }
+  }
+}
+function drawHood(m){
+  if(drawMugSprite(m))return;
+  const t=m.walkT*7,sw=m.moving?Math.sin(t)*7:0,bob=m.moving?Math.abs(Math.cos(t))*-2:0,f=m.face;
+  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0;
+  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
+  cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,14,5,0,0,7);cx.fill();
+  cx.strokeStyle='#18181B';cx.lineCap='round';
+  // legs
+  cx.lineWidth=6;cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
+  cx.lineWidth=3;cx.strokeStyle='#2b2233';cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
+  // hooded coat
+  cx.translate(0,bob);cx.fillStyle='#3a2448';cx.strokeStyle='#18181B';cx.lineWidth=3;
+  cx.beginPath();cx.moveTo(-13,-22);cx.lineTo(-14,-46);cx.quadraticCurveTo(-16,-70,0,-74);cx.quadraticCurveTo(16,-70,14,-46);cx.lineTo(13,-22);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#18181B';cx.beginPath();cx.ellipse(f*3,-61,8,7,0,0,7);cx.fill();
+  cx.fillStyle='#D93829';cx.fillRect(f*3-6,-63,4,2);cx.fillRect(f*3+2,-63,4,2);
+  // threat: arm out with a crackling stun prod
+  if(m.st==='grab'&&m.kind==='threat'){
+    cx.lineWidth=6;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*8,-44);cx.lineTo(f*22,-50);cx.stroke();
+    cx.lineWidth=3;cx.strokeStyle='#3a2448';cx.stroke();
+    cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-50);cx.lineTo(f*38,-55);cx.stroke();
+    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*39,-55,3.5,0,7);cx.fill();
+    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
+    for(let k=0;k<3;k++){let x=f*39,y=-55;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
+  }
+  if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-82);cx.fillText('!',0,-82)}
+  cx.restore();
+}
+function drawMugSprite(m){
+  const mt=MUG_META[m.ty],im=IMGM[m.ty];if(!mt||!im||!im.walk||!im.idle)return false;
+  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0,f=m.face,s=NOVA_SCALE;
+  if(m.st==='grab'||m.st==='notice')m.sector=f>0?0:4;
+  const row=rowForSector(m.sector);let img,fr;
+  if(m.moving){img=im.walk;fr=Math.floor(m.ph*mt.walkFrames)%mt.walkFrames}
+  else if((m.st==='notice'||m.st==='grab')&&im.alert&&mt.alertFrames){img=im.alert;fr=Math.floor(m.t*mt.fps)%mt.alertFrames}   // spotted Nova: eyes go wide
+  else{img=im.idle;fr=Math.floor(m.idleT*mt.fps)%mt.idleFrames;if(mt.idleMap)fr=mt.idleMap[fr]}   // the sheet holds each different drawing once
+  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
+  cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,19,7,0,0,7);cx.fill();
+  blitCell(img,fr,row,8,mt.W,mt.H,-mt.pivot.x*s,-mt.pivot.y*s,mt.W*s,mt.H*s);
+  if(m.st==='grab'&&m.kind==='threat'){   // stun prod held out from the hand
+    cx.lineCap='round';cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-40);cx.lineTo(f*40,-50);cx.stroke();
+    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*41,-50,3.5,0,7);cx.fill();
+    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
+    for(let k=0;k<3;k++){let x=f*41,y=-50;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
+  }
+  if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-104);cx.fillText('!',0,-104)}
+  cx.restore();return true;
+}
+function drawHeadlockArm(m){
+  // arm over Nova's neck, drawn after Nova
+  const s=m.side,y=P.y-57+Math.sin(performance.now()/40)*1;
+  cx.save();cx.lineCap='round';cx.strokeStyle='#18181B';cx.lineWidth=8;
+  cx.beginPath();cx.moveTo(P.x-s*12,y-4);cx.quadraticCurveTo(P.x,y+6,P.x+s*11,y-1);cx.stroke();
+  const ty=MUG_TYPE[m.ty];cx.strokeStyle=ty&&IMGM[m.ty]?ty.arm:'#3a2448';cx.lineWidth=4;cx.stroke();
+  cx.fillStyle='#18181B';cx.beginPath();cx.arc(P.x+s*12,y-1,4,0,7);cx.fill();cx.restore();
+}
+function drawSmoke(){for(const f of FX){const k=f.t/f.life;cx.save();cx.globalAlpha=(1-k)*.85;cx.fillStyle='#d9d4e6';cx.strokeStyle='#18181B';cx.lineWidth=2;
+  for(let i=0;i<7;i++){const a=i*0.9,r=(14+30*k)*(0.7+0.3*Math.sin(i*2.1));cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-36+Math.sin(a)*r*.6,10+20*k,0,7);cx.fill();cx.stroke()}cx.restore()}}
+
+function escOn(){return!!wig}
+function showEsc(html){const e=$('esc');e.innerHTML=html;e.classList.add('on')}
+let escHideT=0;
+function hideEsc(){clearTimeout(escHideT);$('esc').classList.remove('on');$('esc').innerHTML='';wig=null}
+function startMugging(kind,m){
+  if(wig&&wig.live)return;
+  kind=kind||(Math.random()<.5?'headlock':'threat');
+  if(!m){m=MUG.find(o=>o.st!=='gone'&&o.st!=='flee');if(!m){m=newMugger(0)||{x:P.x+30,y:P.y,st:'walk',t:0,face:-1,walkT:0,a:1};MUG.push(m)}}
+  S.lastMug=S.walked;keys.clear();P.path=null;P.goal=null;
+  m.st='grab';m.t=0;m.kind=kind;m.side=m.x>=P.x?1:-1;m.a=1;
+  if(kind==='threat')P.sector=m.side>0?0:4;
+  for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.tgt=null}
+  sfx('alarm');
+  wig={pos:.5,last:0,t:0,live:true,dur:8,drift:SET.easyWiggle?.09:.17,kind,m};
+  const say=kind==='headlock'?`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`:`A mugger jabs a crackling stun prod at Nova: "Credits or cargo, or you take a nap."`;
+  showEsc(`<div class="eh"><b class="h">Escape the mugger!</b><span class="small">${SET.easyWiggle?'Slow motion':'←/→ or A/D, alternate'}</span></div>
+  <p class="es">${say}</p>
+  <div class="row er"><button class="wbtn" id="wl" aria-label="Pull left">◀</button><div class="wig" aria-hidden="true"><i id="wigK"></i></div><button class="wbtn" id="wr" aria-label="Pull right">▶</button></div>
+  <div class="bar et"><i id="wigT" style="background:var(--tomato)"></i></div>
+  <div class="row er2"><button id="wb" ${S.credits<BRIBE?'disabled':''}>Pay off (${BRIBE} cr)</button><button id="ws" ${S.gear.smoke>0?'':'disabled'}>Smoke (${S.gear.smoke})</button>${S.gear.baton?'<span class="small">Baton: each pull counts extra</span>':''}</div>`);
+  const bind=(id,d)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();wigPress(d)})};
+  bind('wl',-1);bind('wr',1);
+  $('wb').onclick=()=>{if(S.credits>=BRIBE){S.credits-=BRIBE;endWig('bribe')}};
+  $('ws').onclick=()=>{if(S.gear.smoke>0){S.gear.smoke--;endWig('smoke')}};
+  let lt=performance.now();
+  const tick=t=>{if(!wig||!wig.live)return;const dt=Math.min(.1,(t-lt)/1000);lt=t;if(!modalOpen()){wig.t+=dt;wig.pos-=wig.drift*dt}
+    $('wigK').style.left=(clamp(wig.pos,0,1)*100)+'%';$('wigT').style.width=(Math.min(1,wig.t/wig.dur)*100)+'%';
+    if(wig.pos>=.88)endWig('win');else if(wig.pos<=.12||wig.t>=wig.dur)endWig('lose');else requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+function wigPress(d){if(!wig||!wig.live||d===wig.last)return;wig.last=d;wig.pos+=S.gear.baton?.08:.055;sfx('wig')}
+function endWig(r){
+  if(!wig||!wig.live)return;
+  wig.live=false;const m=wig.m,hl=wig.kind==='headlock';let msg;
+  if(r==='win'){S.stats.escaped++;msg=hl?'Nova drops his weight, twists out of the headlock, and the mugger bolts into an alley.':'Nova knocks the prod aside. The mugger loses his nerve and runs.';sfx('reward')}
+  else if(r==='bribe'){msg=`Nova hands over ${BRIBE} credits. The mugger counts them and vanishes.`;sfx('coin')}
+  else if(r==='smoke'){S.stats.escaped++;msg='A smoke pellet pops. By the time it clears, Nova is out of reach.';FX.push({x:P.x,y:P.y,t:0,life:1.6});sfx('reward')}
+  else{S.stats.mugged++;S.bruised=true;sfx('lose');
+    if(S.credits>0){const k=Math.max(5,Math.floor(S.credits*.3));const t=Math.min(k,S.credits);S.credits-=t;msg=`The mugger snatches ${t} credits and runs.`}
+    else{const have=GOODS.filter(g=>S.cargo[g.id]>0);if(have.length){const g=have[(Math.random()*have.length)|0];const t=Math.min(2,S.cargo[g.id]);S.cargo[g.id]-=t;msg=`Nova's pockets are empty, so the mugger's gang lifts ${t} ${g.name} from the hold.`}else msg='The mugger finds nothing worth taking and shoves Nova into a puddle.'}}
+  if(m){m.st='flee';m.t=0}
+  mugCalm=18;save(true);
+  const head=r==='win'||r==='smoke'?'Escaped!':r==='bribe'?'Paid off':'Mugged';
+  showEsc(`<div class="eh"><b class="h">${head}</b></div><p class="es">${esc(msg)}</p>
+  <p class="small">${r==='lose'?'Nova is bruised and walks slower until the Clinic patches him up. Banked credits are safe.':''+flav('mug')+' The Bank keeps credits safe.'}</p>
+  <div class="row"><button id="escOk" class="pri">Carry on</button></div>`);
+  $('escOk').onclick=()=>{hideEsc();sfx('close')};clearTimeout(escHideT);escHideT=setTimeout(()=>{if(wig&&!wig.live)hideEsc()},9000);
+}
+
+/* ================= expanded slice: the other buildings ================= */
+const UPG={
+  engine:{name:'Engine',cost:60,desc:'Hops cost 2 fuel instead of 3, and thrust is stronger.'},
+  cargo:{name:'Cargo',cost:80,desc:'The hold carries 5 more crates.'},
+  shield:{name:'Shield',cost:50,desc:'Rocks and raiders do half damage to the hull.'},
+  scanner:{name:'Scanner',cost:40,desc:'The system map shows the other worlds\' live prices.'},
+  comms:{name:'Comms',cost:30,desc:'Lets you bluff a Tithe patrol with a forged courier code (6 in 10 work).'},
+  weapon:{name:'Stun Emitter',cost:70,desc:'Non-lethal pulse that stalls raiders in flight (Space or Stun).'}};
+const CODEX={
+  tithe:{t:'The Tithe Authority',b:'The Authority taxes every crate that moves between worlds, then taxes the worlds for the privilege of being taxed. Its cutters patrol the lanes; its offices keep very good books.'},
+  hollow:{t:'Hollow Rock',b:'Hollow Rock was a mining camp until the ore ran thin. The Authority wrote it off the charts, which is the only reason the people still living there can keep anything at all.'},
+  lark:{t:'The Merry Lark',b:'The Merry Lark is older than her crew and louder than her engine should be. Silver up top, mustard underneath, and patched in places nobody admits to.'},
+  moss:{t:'Mosswater',b:'Mosswater was built by boat crews who got tired of leaving. The houses stand on stilts because the river moves in twice a year, and nobody has ever managed to send it a bill.'},
+  gate:{t:'The iron gate',b:'The Authority measured the river at Mosswater and sent the town a bill for it. The town did not pay, so the river was turned down. There is a wheel for that. There are three.'},
+  flood:{t:'The night the river answered',b:'Six jars of old moss were rowed into Mosswater after dark. By four in the morning the river was awake, the gate was gone, and the Tithe Office had been declared a boat.'},
+  heart:{t:"The ship's heart",b:'The survey ship that founded Rimefall froze into the lake ninety years ago. Her heart kept going, and heated every house in town. The Authority worked out what that would have cost, and took the heart as payment.'},
+  whiteout:{t:'Two huts and a depot',b:'North of Rimefall there is nothing for a long way, and then a building full of hearts. A lamp is always lit in the huts. Nobody knows who lights them. The Sledge Driver says it is only polite not to ask.'},
+  river:{t:'The glowing river',b:'The moss under the river gives off its own light, brightest after rain. Dried, it makes a good fever medicine. The Authority taxes the jars, so the jars are often labelled "soup".'},
+  ...CITY_CODEX,
+  jon:{t:'Big Jon',b:'Loads freight on Hollow Rock, one-handed when nobody is counting. Calm, patient, and the reason several muggers have taken up other work. He says he is thinking about the Merry Lark.'},
+  benny:{t:'Brother Benny',b:'Kept the Soot Row soup boiler lit for nineteen years with a wooden spoon and strong opinions. Nobody\'s monk, everybody\'s brother. Fixes engines the way he fixes stews: by tasting, then hitting.'},
+  maren:{t:'Lady Maren',b:'Navigator and engineer. Put the Rimefall beacon right after the Authority turned its chart. Keeps a list of what is wrong with the Merry Lark. It has sections.'},
+  zev:{t:'Zev',b:'Musician. Plays a glowing instrument called a Veyra, this week. Has three songs that do something, all of them badly titled, and has been asked to keep it down on every world in the system.'},
+  will:{t:'Will',b:'Scout, lock picker and collector of other people\'s ladles. Draws a map of every city within an hour of landing, and marks the exits first.'},
+  charter:{t:'The Charter of Hollow Rock',b:'One sheet of paper, six names. "This rock belongs to the people who live on it." The Authority froze five of the six and sold the pods for scrap. The sixth was in the flour bin.'},
+  cloak:{t:'The Cloaking Device',b:'The Merry Lark once carried people the Authority was looking for. When her first crew retired, they took the cloak apart and hid it in six cities, in case the next crew needed to deserve it.'},
+  belt:{t:'The Tallow Belt',b:'A ring of slow, cold rocks between the worlds. Old freight charts mark it as "thin in places", which pilots have learned means "thick in others".'},
+  charts:{t:'Old freight charts',b:'Found in Warehouse B: hand-inked lane charts from before the Authority. Someone pencilled "they always hail from sunward" in the margin.'}};
+function learn(id){if(!S.codex.includes(id)){S.codex.push(id);toast(`Codex: ${CODEX[id].t}`)}}
+function openCodex(){
+  openModal(`<h2 class="h">Codex</h2>${S.codex.length?S.codex.map(id=>`<p><b>${esc(CODEX[id].t)}</b><br>${esc(CODEX[id].b)}</p>`).join(''):'<p>Nothing learned yet. The School and the Tavern are good places to start.</p>'}<div class="row"><button data-close>Close</button></div>`);
+}
+const reopen=f=>{$('modal').classList.remove('on');onClose=null;f()};
+
+function openParts(){
+  const fixCost=safeTown()?0:Math.ceil((100-S.hull)/10)*4;
+  let rows='';
+  for(const [k,u] of Object.entries(UPG)){const t=S.ship[k],maxed=t>=2;
+    const can=!maxed&&S.credits>=u.cost;
+    rows+=`<tr><td><b>${u.name}</b><br><span class="small">${esc(u.desc)}</span></td><td>${t?'Tier '+t:'None'}</td><td>${maxed?'Fitted':`<button data-u="${k}" ${can?'':'disabled'}>${t?'Tier 2':'Fit'}: ${u.cost} cr</button>`}</td></tr>`}
+  const coil=S.pod.choice==='part'&&!S.podInstalled&&S.ship.engine<2;
+  openModal(`<h2 class="h">Ship Parts Shop</h2><p>${flav('parts')} <b>Credits:</b> ${S.credits} · <b>Hull:</b> ${S.hull}%</p>
+  <table class="ex"><tr><th>Slot</th><th>Now</th><th></th></tr>${rows}</table>
+  <div class="row">
+    <button id="pFix" ${S.hull>=100||S.credits<fixCost?'disabled':''}>Repair hull to 100% (${safeTown()?'free':fixCost+' cr'})</button>
+    <button id="pPatch" ${S.hull>=100||S.cargo.parts<1?'disabled':''}>Patch with 1 Parts (+25%)</button>
+    ${coil?'<button class="teal" id="pCoil">Fit the Pod Cooling Coil (free Engine tier 2)</button>':''}
+  </div>
+  <p class="small">Tier 3 and 4 parts come in a later build.</p><div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,u=UPG[k];if(S.credits<u.cost)return;S.credits-=u.cost;S.ship[k]=Math.max(1,S.ship[k]+1);if(k==='weapon')S.ship.weapon=1;sfx('reward');toast(`${u.name} fitted`);save(true);reopen(openParts)});
+  $('pFix').onclick=()=>{if(S.hull<90)feel('hull');S.credits-=fixCost;S.hull=100;sfx('reward');save(true);reopen(openParts)};
+  $('pPatch').onclick=()=>{if(S.hull<90)feel('hull');S.cargo.parts--;S.hull=Math.min(100,S.hull+25);sfx('reward');save(true);reopen(openParts)};
+  if(coil)$('pCoil').onclick=()=>{S.podInstalled=true;S.ship.engine=2;const i=S.shipParts.indexOf(POD_PART.name);if(i>=0)S.shipParts.splice(i,1);sfx('discover');save(true);reopen(openParts)};
+}
+function openBank(){
+  openModal(`<h2 class="h">Bank</h2><p>${flav('bank')} Credits in the bank are safe from muggers.</p>
+  <p><b>Carried:</b> ${S.credits}${S.credits<0?' (debt)':''} · <b>Banked:</b> ${S.bank}</p>
+  <div class="row"><button id="bD10" ${S.credits<10?'disabled':''}>Deposit 10</button><button id="bDA" ${S.credits<=0?'disabled':''}>Deposit all</button>
+  <button id="bW10" ${S.bank<10?'disabled':''}>Withdraw 10</button><button id="bWA" ${S.bank<=0?'disabled':''}>Withdraw all</button></div>
+  <p class="small">${S.credits<0?'Withdrawals pay down the debt first.':'No interest, no questions.'}</p><div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  const mv=n=>{S.credits-=n;S.bank+=n;sfx('coin');save(true);reopen(openBank)};
+  $('bD10').onclick=()=>mv(10);$('bDA').onclick=()=>mv(S.credits);$('bW10').onclick=()=>mv(-10);$('bWA').onclick=()=>mv(-S.bank);
+}
+function tavernTip(){
+  const os=Object.keys(MARKETS).filter(k=>k!==S.loc),other=os[(S.day+S.seed)%os.length],g=GOODS[(S.day*7+S.seed)%4];
+  return `A pilot just in from ${MARKETS[other].short} says ${g.name} sells there for about ${sellPrice(other,g.id)} and costs ${buyPrice(other,g.id)} to buy.`;
+}
+let dice=null;
+function openTavern(){
+  const d=dice;
+  const pips=a=>a.map((v,i)=>`<button class="die" data-d="${i}" aria-pressed="${!!(d&&d.keep&&d.keep[i])}" ${!d||d.stage!=='reroll'?'disabled':''} style="font-size:26px;min-width:56px">${'⚀⚁⚂⚃⚄⚅'[v-1]}</button>`).join('');
+  let game='';
+  if(!d)game=`<p>Rattle: you and the house roll three dice. You may re-roll any of yours once. Higher total wins double; a tie returns your bet.</p>
+    <div class="row"><button id="t5" ${S.credits<5?'disabled':''}>Bet 5</button><button id="t10" ${S.credits<10?'disabled':''}>Bet 10</button></div>`;
+  else if(d.stage==='reroll')game=`<p>Your roll (total ${d.me.reduce((a,b)=>a+b)}). Tap dice to keep them, then re-roll the rest, or stand.</p><div class="row">${pips(d.me)}</div>
+    <div class="row"><button class="pri" id="tRe">Re-roll the rest</button><button id="tSt">Stand</button></div>`;
+  else game=`<p>You: ${d.me.map(v=>'⚀⚁⚂⚃⚄⚅'[v-1]).join(' ')} = <b>${d.me.reduce((a,b)=>a+b)}</b> · House: ${d.house.map(v=>'⚀⚁⚂⚃⚄⚅'[v-1]).join(' ')} = <b>${d.house.reduce((a,b)=>a+b)}</b></p><p><b>${esc(d.res)}</b></p>
+    <div class="row"><button id="tAg">Play again</button></div>`;
+  openModal(`<h2 class="h">Tavern</h2><div class="bubble small">${esc(tavernTip())}</div>
+  ${!S.codex.includes('belt')?'<p class="small">'+flav('old')+' <button id="tBelt">Ask</button></p>':''}
+  <h3 class="h" style="margin:10px 0 0">Rattle</h3>${game}<p class="small">Credits: ${S.credits}</p><div class="row"><button data-close>Leave</button></div>`,{close:()=>{if(dice&&dice.stage==='reroll'){S.credits+=0}dice=null;save(true)}});
+  const roll=()=>1+Math.floor(Math.random()*6);
+  const start=b=>{if(S.credits<b)return;feel('dice');S.credits-=b;dice={bet:b,me:[roll(),roll(),roll()],keep:[false,false,false],stage:'reroll'};sfx('wig');reopenT()};
+  const finish=()=>{const h=[roll(),roll(),roll()],a=dice.me.reduce((x,y)=>x+y),bb=h.reduce((x,y)=>x+y);dice.house=h;dice.stage='done';
+    if(a>bb){S.credits+=dice.bet*2;dice.res=`You win ${dice.bet*2} credits.`;sfx('coin')}else if(a===bb){S.credits+=dice.bet;dice.res='A tie. Your bet comes back.'}else{dice.res=`The house takes your ${dice.bet}.`;sfx('lose')}save(true);reopenT()};
+  function reopenT(){$('modal').classList.remove('on');onClose=null;openTavern()}
+  if($('tBelt'))$('tBelt').onclick=()=>{learn('belt');reopenT()};
+  if(!d){$('t5').onclick=()=>start(5);$('t10').onclick=()=>start(10)}
+  else if(d.stage==='reroll'){$('mp').querySelectorAll('.die').forEach(b=>b.onclick=()=>{d.keep[+b.dataset.d]=!d.keep[+b.dataset.d];reopenT()});
+    $('tRe').onclick=()=>{d.me=d.me.map((v,i)=>d.keep[i]?v:roll());sfx('wig');finish()};$('tSt').onclick=finish}
+  else $('tAg').onclick=()=>{dice=null;reopenT()};
+}
+function openTithe(){if(safeTown())return libTithe();
+  const unl=S.cloak.unlisted&&!asClerk();if(unl){S.cloak.unlisted=false;S.heat=clamp(S.heat+10,0,100);sfx('alarm')}
+  const fine=S.heat*3,pay=Math.min(fine,Math.max(0,S.credits));
+  openModal(`<h2 class="h">Tithe Office</h2><div class="bubble small">NOTICE: All cargo moving in Tallow space is subject to inspection and tithe. Evading a patrol is a crime. By order of Warden Kess.</div>
+  ${unl?'<p><b>The clerk checks the landing list. The Merry Lark is not on it. Heat +10.</b></p>':''}
+  <p><b>Heat:</b> ${S.heat}. Running from patrols and stunning Authority ships raise Heat. From 15, troopers walk the streets. Above 30, patrols hail you every flight.</p>
+  <div class="row"><button id="tiPay" ${S.heat<=0||pay<3?'disabled':''}>Pay fines: ${fine} cr clears it all${pay<fine&&pay>=3?` (you can pay ${pay})`:''}</button><button data-close>Leave</button></div>${titheFile()}`,{close:()=>save(true)});wireTithe();
+  $('tiPay').onclick=()=>{const pts=Math.min(S.heat,Math.floor(pay/3));S.credits-=pts*3;S.heat-=pts;sfx('coin');save(true);reopen(openTithe)};
+  learn('tithe');
+}
+function openOutfitter(){
+  openModal(`<h2 class="h">Non-Lethal Outfitter</h2><p>${flav('outfitter')}</p>
+  <table class="ex"><tr><th>Item</th><th>Have</th><th></th></tr>
+  <tr><td><b>Stun baton</b><br><span class="small">When a mugger grabs Nova, every pull to break free counts half again.</span></td><td>${S.gear.baton?'Yes':'No'}</td><td><button id="oB" ${S.gear.baton||S.credits<40?'disabled':''}>40 cr</button></td></tr>
+  <tr><td><b>Smoke pellet</b><br><span class="small">Escape one mugging instantly. Carry up to 3.</span></td><td>${S.gear.smoke}</td><td><button id="oS" ${S.gear.smoke>=3||S.credits<12?'disabled':''}>12 cr</button></td></tr>${outfitterRows()}</table>
+  <div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  wireOutfitter();$('oB').onclick=()=>{S.credits-=40;S.gear.baton=true;sfx('reward');save(true);reopen(openOutfitter)};
+  $('oS').onclick=()=>{S.credits-=12;S.gear.smoke++;sfx('reward');save(true);reopen(openOutfitter)};
+}
+function openWarehouseB(){
+  const W2=S.whB;let cells='';
+  W2.crates.forEach((c,i)=>{const op=W2.opened.includes(i);
+    const lbl=op?(c.c==='parts'?`Salvage: ${c.n} Parts`:c.c==='medicine'?`Medical crate: ${c.n} Medicine`:c.c==='charts'?'Old freight charts':'Empty: rusty bolts'):`Crate ${i+1}<br>Inspect ${INSPECT_COST} cr`;
+    cells+=`<button class="crate ${op?'done':''}" data-c="${i}" ${op||S.credits<INSPECT_COST?'disabled':''}>${lbl}</button>`});
+  openModal(`<h2 class="h">Warehouse B</h2><p>Older crates from the freight depot. No pods here, the foreman swears, but there is salvage.</p>
+  <p><b>Credits:</b> ${S.credits} · <b>Cargo:</b> ${cargoUsed()}/${cargoMax()}</p><div class="crates">${cells}</div>
+  <div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;if(W2.opened.includes(i)||S.credits<INSPECT_COST)return;
+    S.credits-=INSPECT_COST;W2.opened.push(i);const c=W2.crates[i];
+    if(c.c==='parts'||c.c==='medicine'){const g=c.c,take=Math.min(c.n,cargoRoom());S.cargo[g]+=take;sfx('reward');toast(take?`+${take} ${g==='parts'?'Parts':'Medicine'}`:'Found something, but the hold is full')}
+    else if(c.c==='charts'){learn('charts');sfx('discover')}else sfx('tap');
+    save(true);reopen(openWarehouseB)});
+}
+function openClinic(){
+  const free=S.folk>=20;
+  openModal(`<h2 class="h">Clinic</h2><p>${flav('clinic')}</p>
+  ${S.bruised?`<p>Nova is bruised from a mugging and walks slower.</p><div class="row"><button class="pri" id="cH" ${!free&&S.credits<8?'disabled':''}>Patch him up (${free?'free: Folk Hero':'8 cr'})</button></div>`:'<p>Nova is in good shape.</p>'}
+  <p>Donate Medicine to the clinic: +2 Folk Hero each. You have ${S.cargo.medicine}.</p>
+  <div class="row"><button id="cD" ${S.cargo.medicine<1?'disabled':''}>Donate 1 Medicine</button><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  if($('cH'))$('cH').onclick=()=>{if(!free)S.credits-=8;S.bruised=false;sfx('reward');toast('Patched up');save(true);reopen(openClinic)};
+  $('cD').onclick=()=>{S.cargo.medicine--;S.folk=clamp(S.folk+2,-100,100);sfx('reward');save(true);reopen(openClinic)};
+}
+function openSchool(){
+  const left=5-S.schoolParts;
+  openModal(`<h2 class="h">School</h2><p>One room, forty children, a roof that leaks. The teacher, Ines Marlowe, keeps the lessons going anyway.</p>
+  <p><b>Lessons</b> (adds to your Codex):</p><div class="row">
+  ${['hollow','lark','tithe'].map(id=>`<button data-l="${id}" ${S.codex.includes(id)?'disabled':''}>${esc(CODEX[id].t)}</button>`).join('')}</div>
+  <p>Fix the roof: donate Parts, +2 Folk Hero each (${left} more needed). You have ${S.cargo.parts}.</p>
+  <div class="row"><button id="sP" ${S.cargo.parts<1||left<=0?'disabled':''}>Donate 1 Parts</button><button id="cx">Read the Codex</button><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{learn(b.dataset.l);save(true);reopen(openSchool)});
+  $('sP').onclick=()=>{S.cargo.parts--;S.schoolParts++;S.folk=clamp(S.folk+2,-100,100);sfx('reward');if(S.schoolParts>=5)toast('The roof is fixed!');save(true);reopen(openSchool)};
+  $('cx').onclick=()=>reopen(openCodex);
+}
+function scanLine(){return Object.keys(MARKETS).filter(k=>k!==S.loc).map(o=>`${MARKETS[o].short} now: `+GOODS.map(g=>`${g.name} ${buyPrice(o,g.id)}/${sellPrice(o,g.id)}`).join(', ')).join(' · ')+' (buy/sell)'}
+
+/* ---------------- each city's own places: a store of crates, a kitchen that needs help, a school ---------------- */
+function openLocalStore(){
+  const L=LOCAL[S.loc],W2=S.local[S.loc].wh;let cells='';
+  W2.crates.forEach((c,i)=>{const op=W2.opened.includes(i),G=GOODS.find(g=>g.id===c.c);
+    const lbl=op?(G?`${L.say[c.c]}: ${c.n} ${G.name}`:c.c==='chart'?L.say.doc:L.say.none):`Crate ${i+1}<br>Inspect ${INSPECT_COST} cr`;
+    cells+=`<button class="crate ${op?'done':''}" data-c="${i}" ${op||S.credits<INSPECT_COST?'disabled':''}>${lbl}</button>`});
+  openModal(`<h2 class="h">${L.store}</h2><p>${L.storeText} ${INSPECT_COST} credits.</p>
+  <p><b>Credits:</b> ${S.credits} · <b>Cargo:</b> ${cargoUsed()}/${cargoMax()}</p><div class="crates">${cells}</div>
+  <div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;if(W2.opened.includes(i)||S.credits<INSPECT_COST)return;
+    S.credits-=INSPECT_COST;W2.opened.push(i);const c=W2.crates[i],G=GOODS.find(g=>g.id===c.c);
+    if(G){const take=Math.min(c.n,cargoRoom());S.cargo[c.c]+=take;sfx('reward');toast(take?`+${take} ${G.name}`:'Found something, but the hold is full')}
+    else if(c.c==='chart'){learn(L.doc);sfx('discover')}else sfx('tap');
+    save(true);reopen(openLocalStore)});
+}
+function openKitchen(){
+  if(S.loc==='moss'&&S.local.moss.done)return rivKitchen();
+  if(S.loc==='rime'&&S.local.rime.done)return thKitchen();
+  const L=LOCAL[S.loc],M=S.local[S.loc];let rows='';
+  if(!M.done)for(const [g,n] of Object.entries(L.need)){const G=GOODS.find(x=>x.id===g),got=M.given[g];
+    rows+=`<p><span class="gi" style="background:${G.col}"></span><b>${G.name}</b> ${got}/${n} · in hold ${S.cargo[g]}<div class="bar"><i style="width:${Math.min(100,got/n*100)}%"></i></div>
+    <button data-g="${g}" ${S.cargo[g]<=0||got>=n?'disabled':''}>Give ${Math.min(S.cargo[g],n-got)} ${G.name}</button></p>`}
+  openModal(`<h2 class="h">${L.kitchen}</h2>${M.done?`<div class="bubble">${L.done}</div>`:`<div class="bubble">"${L.ask}"</div>${rows}<p class="small">Gifts to the kitchen pay no credits. They raise Folk Hero.</p>`}
+  <div class="row"><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,k=Math.min(S.cargo[g],L.need[g]-M.given[g]);if(k<=0)return;
+    feel('fed');S.cargo[g]-=k;M.given[g]+=k;S.folk=clamp(S.folk+k*hymnTimes(),-100,100);sfx('reward');
+    if(Object.entries(L.need).every(([x,n])=>M.given[x]>=n)){M.done=true;feel('built');S.folk=clamp(S.folk+10,-100,100);sfx('discover');toast(`${L.kitchen} is running: Folk Hero +10`,3000)}
+    save(true);reopen(openKitchen)});
+}
+function openLocalSchool(){
+  const L=LOCAL[S.loc];
+  openModal(`<h2 class="h">School</h2><p>${L.school}</p><p><b>Lessons</b> (adds to your Codex):</p><div class="row">
+  ${L.lessons.map(id=>`<button data-l="${id}" ${S.codex.includes(id)?'disabled':''}>${esc(CODEX[id].t)}</button>`).join('')}</div>
+  <div class="row"><button id="cx">Read the Codex</button><button data-close>Leave</button></div>`,{close:()=>save(true)});
+  $('mp').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{learn(b.dataset.l);save(true);reopen(openLocalSchool)});
+  $('cx').onclick=()=>reopen(openCodex);
+}
+
+/* ================= flight: thrust, turn, brake, boost, stun, dock ================= */
+const SPACE_R=2600;
+const planetXY=k=>({x:Math.cos(SYS[k].a)*SYS[k].r*SPACE_R,y:Math.sin(SYS[k].a)*SYS[k].r*SPACE_R});
+const PLANET_R={hollow:90,brass:110,moss:100,...NEW_R};
+let F=null;const FK={a:false,d:false,w:false,s:false};
+let STARS=null,ROCKS=null;
+function buildSpace(){
+  const r=mulberry(4242);STARS=[];for(let i=0;i<260;i++)STARS.push({x:r()*2000,y:r()*2000,z:.2+r()*.8,c:r()<.15?'#F2C14E':r()<.3?'#2fa39a':'#FAF3E0'});
+  ROCKS=[];for(let i=0;i<55;i++){const a=r()*Math.PI*2,rr=1150+r()*230,s=12+r()*26,pts=[];const n=7+(r()*4|0);for(let k=0;k<n;k++){const t=k/n*Math.PI*2;pts.push([Math.cos(t)*s*(.7+r()*.4),Math.sin(t)*s*(.7+r()*.4)])}
+    ROCKS.push({a,rr,s,pts,spin:(r()-.5)*.6,rot:r()*6,w:(r()-.5)*.012})}
+}
+function launchFlight(k){
+  dropRoom();
+  if(!STARS)buildSpace();if(CITY[k])loadCityArt(k);   // start decoding the next city during the flight
+  const from=S.loc,paid=hopFuel();S.tank-=paid;S.flight={from,to:k,paid,tune:tuned()};save(true);
+  const a=planetXY(from),b=planetXY(k),ang=Math.atan2(b.y-a.y,b.x-a.x),off=PLANET_R[from]+60;
+  F={from,to:k,x:a.x+Math.cos(ang)*off,y:a.y+Math.sin(ang)*off,vx:0,vy:0,ang,t:0,dist:0,boost:0,boostCd:0,stunCd:0,auto:false,hitCd:0,enemies:[],hailed:false,flame:0,fx:[]};
+  laneStart(a,b);const r=Math.random,[pPatrol,pRaider]=laneOdds(S.heat>30||worn('comms')?1:.55,.4);LANE='open';
+  if(r()<pPatrol)F.enemies.push({kind:'patrol',spawnAt:3+r()*4,on:false,x:0,y:0,vx:0,vy:0,ang:0,stun:0,chase:false,chaseT:0,done:false});
+  if(r()<pRaider)F.enemies.push({kind:'raider',spawnAt:6+r()*5,on:false,x:0,y:0,vx:0,vy:0,ang:0,stun:0,hits:0,done:false});
+  scene='flight';keys.clear();for(const k2 in FK)FK[k2]=false;$('fc').style.display='block';$('act').style.display='none';$('fAuto').setAttribute('aria-pressed','false');
+  sfx('engine');hudKey='';syncCloakBtn();
+  if(!S.flags.flightHelp){S.flags.flightHelp=true;
+    openModal(`<h2 class="h">Flying the Lark</h2><p><span class="kbd">W</span> thrust · <span class="kbd">A</span>/<span class="kbd">D</span> turn · <span class="kbd">S</span> brake · <span class="kbd">Shift</span> boost (1 fuel) · <span class="kbd">Space</span> stun (if fitted) · <span class="kbd">E</span> dock. On touch, use the buttons. <b>Autopilot</b> flies for you, but you still meet whatever is out there.</p>
+    <p class="small">The arrow at the screen edge points to ${esc(MARKETS[k].short)}. Mind the rock belt. Come in slow to dock.</p><div class="row"><button class="pri" data-close>Launch</button></div>`)}
+}
+function flightHint(){
+  if(!F)return '';const d=destDist();
+  if(d<PLANET_R[F.to]+90)return Math.hypot(F.vx,F.vy)<120?`Close enough: press Dock (E).`:'Slow down to dock (brake with S).';
+  return `Fly to ${MARKETS[F.to].short}. ${S.ship.weapon?'Space stuns raiders. ':''}Autopilot is there if you want it.`;
+}
+const destDist=()=>{const p=planetXY(F.to);return Math.hypot(p.x-F.x,p.y-F.y)};
+function flightKey(k,down,e){
+  const m={w:'w',arrowup:'w',a:'a',arrowleft:'a',d:'d',arrowright:'d',s:'s',arrowdown:'s'}[k];
+  if(m){FK[m]=down;if(down){F.auto=false;$('fAuto').setAttribute('aria-pressed','false')}e.preventDefault();return}
+  if(!down)return;
+  if(k==='shift'){doBoost();e.preventDefault()}else if(k===' '){doStun();e.preventDefault()}else if(k==='e'){doDock();e.preventDefault()}else if(k==='c')flightCloak()
+}
+function doBoost(){if(!F||F.boostCd>0||F.boost>0)return;if(S.tank<1){toast('No fuel to spare for a boost');return}S.tank--;F.boost=2.5;F.boostCd=4;sfx('engine')}
+function doStun(){
+  if(!F)return;if(!S.ship.weapon){toast('No Stun Emitter fitted (Ship Parts Shop)');return}if(F.stunCd>0)return;F.stunCd=1.6;sfx('alarm');
+  F.fx.push({k:'ring',x:F.x,y:F.y,t:0});
+  for(const en of F.enemies){if(!en.on||en.done)continue;if(Math.hypot(en.x-F.x,en.y-F.y)<260){en.stun=5;if(en.kind==='patrol'){S.heat=clamp(S.heat+15,0,100);toast('Stunned an Authority cutter: Heat +15')}else{en.hits++;if(en.hits>=2){en.done=true;en.flee=true;toast('The raiders give up')}}}}
+}
+function doDock(){
+  if(!F)return;const sp=Math.hypot(F.vx,F.vy);
+  for(const k of [F.to,F.from]){const p=planetXY(k);if(Math.hypot(p.x-F.x,p.y-F.y)<PLANET_R[k]+90){if(sp>=120){toast('Too fast to dock: brake first');return}endFlight(k,null);return}}
+  toast('Get closer to a world to dock');
+}
+function endFlight(k,crash){
+  $('fc').style.display='none';F=null;scene='travel';
+  if(crash){feel('crash');S.hull=15;let lost=0;for(let i=0;i<3;i++){const have=GOODS.filter(g=>S.cargo[g.id]>0);if(!have.length)break;S.cargo[have[(Math.random()*have.length)|0].id]--;lost++}
+    arrive(k);openModal(`<h2 class="h">Crash landing</h2><p>The Lark's hull gave out, but she came down in one piece at ${esc(MARKETS[k].short)}.${lost?` ${lost} cargo crates broke open on the way.`:''} Hull 15%: the Ship Parts Shop can fix it.</p><div class="row"><button data-close>Shaken, not stopped</button></div>`)}
+  else arrive(k);
+}
+function hullHit(n,why){const d=Math.ceil((S.ship.shield>=2?n/2:n)*(worn('shield')?1.5:1));S.hull=Math.max(0,S.hull-d);sfx('lose');toast(`${why}: hull -${d}%`,1200);if(S.hull<=0){endFlight(F.to,'crash')}}
+function tithe(){const v=GOODS.reduce((s,g)=>s+S.cargo[g.id]*sellPrice(F.to,g.id),0);return Math.max(2,Math.ceil(v*.1))}
+function payTithe(extra){
+  let amt=tithe()+extra,msg;
+  if(S.credits>=amt){S.credits-=amt;msg=`You pay ${amt} credits.`}
+  else{let need=amt-Math.max(0,S.credits);const paid=Math.max(0,S.credits);S.credits-=paid;let took=0;
+    for(const g of [...GOODS].sort((a,b)=>sellPrice(F.to,b.id)-sellPrice(F.to,a.id)))while(need>0&&S.cargo[g.id]>0){S.cargo[g.id]--;need-=sellPrice(F.to,g.id);took++}
+    msg=`You pay ${paid} credits and they take ${took} crate${took===1?'':'s'} of cargo.`}
+  return msg;
+}
+function hail(en){
+  en.hailed=true;sfx('alarm');const canBluff=(S.ship.comms>=2||marenAboard())&&!worn('comms');
+  openModal(`<h2 class="h">Tithe patrol</h2><div class="bubble">"Merry Lark, this is Authority cutter Nine-Gilt. Cut your engine for inspection. Tithe is ${tithe()} credits."</div>
+  <p>Comply and pay, ${canBluff?(marenAboard()?'bluff with the courier code Maren is holding up on a card, ':'bluff with a forged courier code, '):''}or run for it (Heat +10, and they chase).</p>
+  <div class="row"><button class="pri" id="hC">Comply (${tithe()} cr)</button>${canBluff?'<button class="teal" id="hB">Bluff</button>':''}<button class="red" id="hR">Run</button></div>`,{closable:false});
+  const done=html=>{$('modal').classList.remove('on');onClose=null;if(html)openModal(html+'<div class="row"><button data-close>Fly on</button></div>')};
+  $('hC').onclick=()=>{feel('paid');const m=payTithe(0);en.done=true;en.leave=true;done(`<h2 class="h">Inspected</h2><p>${esc(m)} The cutter peels away.</p>`)};
+  if(canBluff)$('hB').onclick=()=>{if(Math.random()<bluffOdds()){feel('fooled');en.done=true;en.leave=true;done(`<h2 class="h">Bluff works</h2><p>"Courier priority, Nine-Gilt. You'll want to check with your Warden." A long pause, then: "Proceed."</p>`)}
+    else{feel('paid');S.heat=clamp(S.heat+5,0,100);const m=payTithe(0);en.done=true;en.leave=true;done(`<h2 class="h">Bluff fails</h2><p>"That code expired last year." Heat +5. ${esc(m)}</p>`)}};
+  $('hR').onclick=()=>{S.heat=clamp(S.heat+10,0,100);feel('ran');en.chase=true;en.chaseT=0;done(null);toast('Running! Heat +10')};
+}
+function stepFlight(dt){
+  const f=F;if(!f)return;f.t+=dt;f.flame=Math.max(0,f.flame-dt*4);
+  const eng=S.ship.engine>=2?1.25:1,maxV=(f.boost>0?300:175)*(S.ship.engine>=2?1.1:1);
+  f.boost=Math.max(0,f.boost-dt);f.boostCd=Math.max(0,f.boostCd-dt);f.stunCd=Math.max(0,f.stunCd-dt);f.hitCd=Math.max(0,f.hitCd-dt);
+  let turn=(FK.d?1:0)-(FK.a?1:0),thrust=FK.w||f.boost>0,brake=FK.s;
+  if(f.auto){const p=planetXY(f.to),d=Math.hypot(p.x-f.x,p.y-f.y);
+    // go round the sun: if the straight line passes too close, aim for a point beside it first
+    let tx=p.x,ty=p.y;{const lx=p.x-f.x,ly=p.y-f.y,L2=lx*lx+ly*ly,t=clamp(-(f.x*lx+f.y*ly)/L2,0,1),cxp=f.x+lx*t,cyp=f.y+ly*t,cd=Math.hypot(cxp,cyp);
+      if(cd<380&&t>0&&t<1){const nx=cd>1?cxp/cd:-ly/Math.sqrt(L2),ny=cd>1?cyp/cd:lx/Math.sqrt(L2);tx=nx*520;ty=ny*520}}
+    const dx=tx-f.x,dy=ty-f.y,want=Math.atan2(dy,dx);
+    let da=((want-f.ang+Math.PI*3)%(Math.PI*2))-Math.PI;turn=clamp(da*3,-1,1);
+    const sp=Math.hypot(f.vx,f.vy),near=d<PLANET_R[f.to]+260;
+    // dodge rocks ahead: steer away from the nearest one in a cone in front
+    let danger=null,dd=1e9;const hx=Math.cos(f.ang),hy=Math.sin(f.ang);
+    for(const r of ROCKS){const rx=Math.cos(r.a)*r.rr-f.x,ry=Math.sin(r.a)*r.rr-f.y,dist=Math.hypot(rx,ry)-r.s;if(dist>230||dist>=dd)continue;const fw=rx*hx+ry*hy;if(fw<0)continue;const lat=rx*hy-ry*hx;if(Math.abs(lat)<r.s+40){danger={lat};dd=dist}}
+    if(danger){turn=danger.lat>0?1:-1}
+    thrust=(Math.abs(da)<.5&&sp<(near?70:danger?90:150))||(!!danger&&sp<60);brake=(near&&sp>80)||(!!danger&&dd<80&&sp>110);
+    if(d<PLANET_R[f.to]+85&&sp<120){endFlight(f.to,null);return}}
+  f.ang+=turn*2.8*dt;
+  if(thrust){f.vx+=Math.cos(f.ang)*170*eng*dt;f.vy+=Math.sin(f.ang)*170*eng*dt;f.flame=1}
+  if(brake){const sp=Math.hypot(f.vx,f.vy);if(sp>0){const k=Math.max(0,sp-230*dt)/sp;f.vx*=k;f.vy*=k}}
+  const sp=Math.hypot(f.vx,f.vy);if(sp>maxV){f.vx*=maxV/sp;f.vy*=maxV/sp}
+  f.vx*=1-.12*dt;f.vy*=1-.12*dt;
+  f.x+=f.vx*dt;f.y+=f.vy*dt;f.dist=destDist();
+  // sun
+  const rs=Math.hypot(f.x,f.y);if(rs<260&&f.hitCd<=0){f.hitCd=1;hullHit(6,'Too close to the sun');if(!F)return}
+  // rocks
+  for(const r of ROCKS){r.a+=r.w*dt;r.rot+=r.spin*dt;const rx=Math.cos(r.a)*r.rr,ry=Math.sin(r.a)*r.rr;const d=Math.hypot(rx-f.x,ry-f.y);
+    if(d<r.s+14){const nx=(f.x-rx)/d,ny=(f.y-ry)/d;f.x=rx+nx*(r.s+15);f.y=ry+ny*(r.s+15);const vn=f.vx*nx+f.vy*ny;if(vn<0){f.vx-=1.6*vn*nx;f.vy-=1.6*vn*ny}
+      if(f.hitCd<=0&&Math.abs(vn)>25){f.hitCd=1.2;f.fx.push({k:'spark',x:f.x,y:f.y,t:0});hullHit(Math.round(4+Math.abs(vn)/30),'Rock strike');if(!F)return}}}
+  // enemies
+  for(const en of f.enemies){
+    if(!en.on){if(f.t>=en.spawnAt&&!en.done&&!f.cloak){en.on=true;const p=planetXY(f.to);
+      const base=en.kind==='patrol'?Math.atan2(-f.y,-f.x):f.ang+Math.PI;   // patrols come from sunward, raiders from behind
+      const a=base+(Math.random()-.5)*.8;en.x=f.x+Math.cos(a)*620;en.y=f.y+Math.sin(a)*620;}continue}
+    if(en.leave||en.flee){const a=Math.atan2(en.y-f.y,en.x-f.x);en.vx+=Math.cos(a)*200*dt;en.vy+=Math.sin(a)*200*dt;en.x+=en.vx*dt;en.y+=en.vy*dt;en.ang=Math.atan2(en.vy,en.vx);
+      if(Math.hypot(en.x-f.x,en.y-f.y)>1400)en.on=false;continue}
+    if(en.stun>0){en.stun-=dt;en.vx*=1-1.5*dt;en.vy*=1-1.5*dt;en.x+=en.vx*dt;en.y+=en.vy*dt;continue}
+    const dx=f.x-en.x,dy=f.y-en.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    const top=en.kind==='patrol'?(en.chase?160:130):165;
+    en.vx+=Math.cos(a)*190*dt;en.vy+=Math.sin(a)*190*dt;const es=Math.hypot(en.vx,en.vy);if(es>top){en.vx*=top/es;en.vy*=top/es}
+    en.x+=en.vx*dt;en.y+=en.vy*dt;en.ang=Math.atan2(en.vy,en.vx);
+    if(en.kind==='patrol'){
+      if(!en.hailed&&d<340){hail(en);return}
+      if(en.chase){en.chaseT+=dt;if(en.chaseT>14){en.chase=false;en.done=true;en.leave=true;toast('The cutter gives up the chase')}
+        else if(d<36){en.done=true;en.leave=true;S.heat=clamp(S.heat+5,0,100);const m=payTithe(20);
+          openModal(`<h2 class="h">Caught</h2><p>The cutter clamps on. Fine 20 credits plus tithe, and Heat +5. ${esc(m)}</p><div class="row"><button data-close>Fly on</button></div>`);return}}
+    }else if(d<34){en.done=true;en.flee=true;let took=0;for(let i=0;i<2;i++){const have=GOODS.filter(g=>S.cargo[g.id]>0);if(!have.length)break;S.cargo[have[(Math.random()*have.length)|0].id]--;took++}
+      toast(took?`Raiders grab ${took} crate${took>1?'s':''} and run`:'Raiders find an empty hold and run',1800);hullHit(10,'Raider ram');if(!F)return}
+  }
+  for(const x of f.fx)x.t+=dt;f.fx=f.fx.filter(x=>x.t<.6);
+  if(f.boost>0)f.flame=1.4;
+}
+function renderFlight(){
+  const f=F;if(!f)return;
+  const Z=clamp(Math.min(VW,VH)/720,.55,1.1);
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  const g=cx.createRadialGradient(VW*.3,VH*.3,10,VW*.5,VH*.5,Math.max(VW,VH));g.addColorStop(0,'#2a1438');g.addColorStop(.6,'#140c22');g.addColorStop(1,'#0a0712');cx.fillStyle=g;cx.fillRect(0,0,VW,VH);
+  if(ART.nebula){const w=Math.max(VW,VH*16/9)*1.3,h=w*9/16;cx.globalAlpha=.9;cx.drawImage(ART.nebula,(VW-w)/2-clamp(f.x*.045,-(w-VW)/2,(w-VW)/2),(VH-h)/2-clamp(f.y*.045,-(h-VH)/2,(h-VH)/2),w,h);cx.globalAlpha=1}
+  // parallax stars
+  for(const s of STARS){const x=((s.x-f.x*s.z*.25)%2000+2000)%2000,y=((s.y-f.y*s.z*.25)%2000+2000)%2000;if(x>VW||y>VH)continue;cx.globalAlpha=.3+s.z*.6;cx.fillStyle=s.c;cx.fillRect(x,y,1+s.z*1.5,1+s.z*1.5)}
+  cx.globalAlpha=1;
+  cx.setTransform(DPR*Z,0,0,DPR*Z,DPR*(VW/2-f.x*Z),DPR*(VH/2-f.y*Z));
+  // psychedelic nebula wash around the sun
+  const ng=cx.createRadialGradient(0,0,40,0,0,1600);ng.addColorStop(0,'rgba(242,193,78,.35)');ng.addColorStop(.25,'rgba(224,122,63,.12)');ng.addColorStop(.6,'rgba(142,59,142,.10)');ng.addColorStop(1,'rgba(28,139,142,0)');cx.fillStyle=ng;cx.beginPath();cx.arc(0,0,1600,0,7);cx.fill();
+  const sg=cx.createRadialGradient(0,0,20,0,0,240);sg.addColorStop(0,'#fff6c8');sg.addColorStop(.45,'#F2C14E');sg.addColorStop(1,'rgba(242,193,78,0)');cx.fillStyle=sg;cx.beginPath();cx.arc(0,0,240,0,7);cx.fill();
+  cx.fillStyle='#F2C14E';cx.strokeStyle='#18181B';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,110,0,7);cx.fill();cx.stroke();
+  // orbits
+  cx.strokeStyle='rgba(250,243,224,.12)';cx.lineWidth=2;for(const k in SYS){cx.beginPath();cx.arc(0,0,SYS[k].r*SPACE_R,0,7);cx.stroke()}
+  // planets
+  for(const k in SYS){const p=planetXY(k),R=PLANET_R[k],gl=ART['globe_'+k];if(gl)cx.drawImage(gl,p.x-R*1.04,p.y-R*1.04,R*2.08,R*2.08);else{cx.fillStyle='#18181B';cx.beginPath();cx.arc(p.x+8,p.y+8,R,0,7);cx.fill();
+    cx.fillStyle=SYS[k].col;cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.fill();cx.save();cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.clip();
+    cx.fillStyle='rgba(255,255,255,.18)';cx.beginPath();cx.arc(p.x-R*.35,p.y-R*.35,R*.7,0,7);cx.fill();cx.strokeStyle='rgba(24,24,27,.25)';cx.lineWidth=6;for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(p.x,p.y+i*R*.35,R*1.1,R*.12,.2,0,7);cx.stroke()}cx.restore();
+    cx.strokeStyle='#18181B';cx.lineWidth=4;cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.stroke()}
+    if(k===f.to){cx.strokeStyle='rgba(28,139,142,.8)';cx.setLineDash([10,10]);cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,R+90,0,7);cx.stroke();cx.setLineDash([])}
+    cx.font='bold 22px Impact,"Arial Black",sans-serif';cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.fillText(MARKETS[k].short.toUpperCase(),p.x,p.y+R+34);cx.textAlign='left'}
+  // rocks
+  for(const r of ROCKS){const rx=Math.cos(r.a)*r.rr,ry=Math.sin(r.a)*r.rr;if(Math.abs(rx-f.x)>VW/Z||Math.abs(ry-f.y)>VH/Z)continue;
+    cx.save();cx.translate(rx,ry);cx.rotate(r.rot);cx.fillStyle='#18181B';cx.beginPath();r.pts.forEach(([a,b],i)=>i?cx.lineTo(a+4,b+4):cx.moveTo(a+4,b+4));cx.fill();
+    cx.fillStyle='#7a5a48';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.beginPath();r.pts.forEach(([a,b],i)=>i?cx.lineTo(a,b):cx.moveTo(a,b));cx.closePath();cx.fill();cx.stroke();cx.restore()}
+  // enemies
+  for(const en of f.enemies){if(!en.on)continue;cx.save();cx.translate(en.x,en.y);cx.rotate(en.ang);
+    if(en.kind==='patrol'){cx.fillStyle='#FAF3E0';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.beginPath();cx.moveTo(26,0);cx.lineTo(-16,-16);cx.lineTo(-8,0);cx.lineTo(-16,16);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#D93829';cx.fillRect(-6,-4,14,8)}
+    else{cx.fillStyle='#5b2a6e';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.beginPath();cx.moveTo(22,0);cx.lineTo(4,-8);cx.lineTo(-14,-18);cx.lineTo(-8,0);cx.lineTo(-14,18);cx.lineTo(4,8);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#2fa39a';cx.beginPath();cx.arc(2,0,4,0,7);cx.fill()}
+    if(en.stun>0){cx.strokeStyle='#2fe0d6';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const a=i*.8+f.t*9;cx.lineTo(Math.cos(a)*(20+i%2*8),Math.sin(a)*(20+i%2*8))}cx.stroke()}
+    cx.restore()}
+  // fx
+  for(const x of f.fx){if(x.k==='ring'){cx.strokeStyle=`rgba(47,224,214,${1-x.t/.6})`;cx.lineWidth=4;cx.beginPath();cx.arc(x.x,x.y,40+x.t*400,0,7);cx.stroke()}
+    else{cx.fillStyle=`rgba(242,193,78,${1-x.t/.6})`;for(let i=0;i<6;i++){const a=i;cx.fillRect(x.x+Math.cos(a)*x.t*60,x.y+Math.sin(a)*x.t*60,4,4)}}}
+  // the Lark
+  cx.save();cx.translate(f.x,f.y);cx.rotate(f.ang+Math.PI/2);cx.scale(.3,.3);
+  if(f.flame>0){cx.fillStyle=f.boost>0?'#2fe0d6':'#E8742E';cx.beginPath();cx.moveTo(-14,92);cx.lineTo(0,92+50*f.flame+Math.random()*20);cx.lineTo(14,92);cx.closePath();cx.fill()}
+  if(f.cloak)cloakedLark(cx,f.t,.5);else drawLark(cx,0,0);cx.restore();
+  if(worn('scanner'))return;
+  // edge arrow to destination (an indicator, not a line)
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  const p=planetXY(f.to),sx=VW/2+(p.x-f.x)*Z,sy=VH/2+(p.y-f.y)*Z;
+  if(sx<20||sy<20||sx>VW-20||sy>VH-20){const a=Math.atan2(sy-VH/2,sx-VW/2),m=Math.min((VW/2-40)/Math.abs(Math.cos(a)||1e-6),(VH/2-90)/Math.abs(Math.sin(a)||1e-6));
+    const ax=VW/2+Math.cos(a)*m,ay=VH/2+Math.sin(a)*m;cx.save();cx.translate(ax,ay);cx.rotate(a);cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.beginPath();cx.moveTo(18,0);cx.lineTo(-10,-12);cx.lineTo(-4,0);cx.lineTo(-10,12);cx.closePath();cx.fill();cx.stroke();cx.restore();
+    cx.font='bold 12px "Trebuchet MS",sans-serif';cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.fillText(MARKETS[f.to].short,ax-Math.cos(a)*30,ay-Math.sin(a)*30+4);cx.textAlign='left'}
+}
+// touch flight controls
+document.querySelectorAll('#fc [data-h]').forEach(b=>{const k=b.dataset.h;
+  const on=e=>{e.preventDefault();unlockAudio();FK[k]=true;if(F){F.auto=false;$('fAuto').setAttribute('aria-pressed','false')}},off=()=>{FK[k]=false};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+$('fBoost').onclick=doBoost;$('fStun').onclick=doStun;$('fCloak').onclick=flightCloak;$('fDock').onclick=doDock;
+$('fAuto').onclick=()=>{if(!F)return;F.auto=!F.auto;$('fAuto').setAttribute('aria-pressed',String(F.auto))};
+
+/* ---------------- menu, save export/import ---------------- */
+function openMenu(){
+  openModal(`<h2 class="h">Menu</h2><p class="small">Seed ${S.seed} · Day ${S.day} · Schema v${SCHEMA}${S.savedAt?' · last saved '+new Date(S.savedAt).toLocaleTimeString():''}</p>
+  <div class="row"><button class="pri" id="mSave">Save now</button><button id="mExp">Export save</button><button id="mImp">Import save</button></div>
+  <div class="row"><button id="mSnd" aria-pressed="${SET.sound}">Sound: ${SET.sound?'on':'off'}</button><button id="mMus" aria-pressed="${SET.music}">Music: ${SET.music?'on':'off'}</button><button id="mEasy" aria-pressed="${SET.easyWiggle}">Easier mugger escapes: ${SET.easyWiggle?'on':'off'}</button><button id="mWalk" aria-pressed="${!SET.quick}">Walk inside buildings: ${SET.quick?'off':'on'}</button><button id="mWard">Wardrobe</button><button id="mBays">Ship bays and clues</button><button id="mCrew">The crew</button><button id="mCodex">Codex (${S.codex.length})</button></div>
+  <p class="small">Move: tap or click a spot or a building, or <span class="kbd">WASD</span>/arrows. Act: <span class="kbd">E</span>/<span class="kbd">Space</span> or the big button. <span class="kbd">Esc</span> closes windows.</p>
+  <div class="row"><button id="mTitle">Save and quit to title</button><button class="red" id="mReset">Delete save</button><button data-close>Back</button></div>`);
+  $('mSave').onclick=()=>save();
+  $('mExp').onclick=()=>{$('modal').classList.remove('on');openExport()};
+  $('mImp').onclick=()=>{$('modal').classList.remove('on');openImport()};
+  $('mSnd').onclick=()=>{SET.sound=!SET.sound;saveSet();syncMute();$('modal').classList.remove('on');openMenu()};
+  $('mMus').onclick=()=>{SET.music=!SET.music;saveSet();syncMute();$('modal').classList.remove('on');openMenu()};
+  $('mWalk').onclick=()=>{SET.quick=!SET.quick;saveSet();reopen(openMenu)};
+  $('mWard').onclick=()=>reopen(openWardrobe);
+  $('mBays').onclick=()=>reopen(S.cloak.seen?openCloakLog:()=>openModal('<h2 class="h">Ship bays</h2><p>Nothing to report yet. Something aboard the Merry Lark has started to hum.</p><div class="row"><button data-close>Close</button></div>'));
+  $('mCrew').onclick=()=>reopen(openCrew);
+  $('mCodex').onclick=()=>{$('modal').classList.remove('on');openCodex()};
+  $('mEasy').onclick=()=>{SET.easyWiggle=!SET.easyWiggle;saveSet();$('modal').classList.remove('on');openMenu()};
+  $('mTitle').onclick=()=>{save(true);$('modal').classList.remove('on');toTitle()};
+  $('mReset').onclick=()=>{$('modal').classList.remove('on');openModal(`<h2 class="h">Delete save?</h2><p>This removes the saved game from this browser. Export it first if you want a backup.</p><div class="row"><button class="red" id="rY">Delete and go to title</button><button data-close>Keep it</button></div>`);
+    $('rY').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=null;$('modal').classList.remove('on');toTitle()}};
+}
+function openExport(){
+  save(true);const raw=JSON.stringify(S);
+  openModal(`<h2 class="h">Export save</h2><p class="small">Keep this text somewhere safe. Paste it into Import save to restore the game on any browser.</p>
+  <textarea id="exT" readonly style="width:100%;height:150px;font:12px monospace;border:3px solid var(--ink);border-radius:6px">${esc(raw)}</textarea>
+  <div class="row"><button class="pri" id="exC">Copy save text</button><button id="exD">Download file</button><button data-close>Close</button></div>`);
+  $('exC').onclick=async()=>{try{await navigator.clipboard.writeText(raw);toast('Save copied')}catch(e){$('exT').select();toast('Select the text and copy it')}};
+  $('exD').onclick=()=>{try{exportSave()}catch(e){toast('Downloads are blocked here: use Copy')}};
+}
+function openImport(){
+  openModal(`<h2 class="h">Import save</h2><p class="small">Paste save text, or choose a save file. This replaces the save in this browser.</p>
+  <textarea id="imT" style="width:100%;height:130px;font:12px monospace;border:3px solid var(--ink);border-radius:6px" placeholder="Paste save text here"></textarea>
+  <div class="row"><button class="pri" id="imL">Load pasted save</button><button id="imF">Choose file…</button><button data-close>Cancel</button></div>`);
+  $('imL').onclick=()=>importText($('imT').value);
+  $('imF').onclick=()=>$('fileIn').click();
+}
+function importText(txt){
+  try{const o=migrate(JSON.parse(txt));const bad=validSave(o);if(bad)throw new Error(bad);
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}
+    $('modal').classList.remove('on');onClose=null;startGame(o);toast('Save imported')}
+  catch(err){toast('That is not a Nova Rogues save ('+err.message+')',3500)}
+}
+function exportSave(){
+  if(S)save(true);let raw;try{raw=localStorage.getItem(SAVE_KEY)}catch(e){}
+  raw=raw||JSON.stringify(S);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download=`nova-rogues-save-day${S?S.day:0}.json`;document.body.appendChild(a);a.click();a.remove();
+  toast('Save file downloaded');
+}
+$('fileIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  importText(await f.text());
+};
+$('impBtn').onclick=()=>openImport();
+{const b=$('songBtn');b.onpointerdown=()=>{unlockAudio();songDown()};b.onpointerup=songUp;b.onpointerleave=b.onpointercancel=()=>{clearTimeout(songHold);songHold=0};b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0&&songsNow())openSongs()}}
+$('mapBtn').onclick=()=>{if(!modalOpen()&&!(wig&&wig.live))openMap()};
+$('menuBtn').onclick=()=>{unlockAudio();if(!modalOpen())openMenu()};
+
+/* ---------------- audio: Web Audio after first gesture ---------------- */
+const AU={ctx:null,master:null,sfx:null,music:null,next:0,step:0,timer:null};
+function unlockAudio(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU.ctx=new C();}catch(e){AU.ctx=null;return}
+  const c=AU.ctx;AU.master=c.createGain();AU.master.connect(c.destination);AU.sfx=c.createGain();AU.sfx.gain.value=.5;AU.sfx.connect(AU.master);
+  AU.music=c.createGain();AU.music.gain.value=.16;AU.music.connect(AU.master);
+  syncMute();AU.next=c.currentTime+.1;AU.timer=setInterval(musicTick,120);
+}
+function syncMute(){$('muteBtn').textContent=SET.sound?'🔊':'🔇';if(!AU.ctx)return;AU.master.gain.value=SET.sound?1:0;AU.music.gain.cancelScheduledValues(AU.ctx.currentTime);AU.music.gain.value=SET.music?.16:0}
+function musicLevel(){if(!AU.ctx)return;const g=AU.music.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(SET.music?.16:0,t,.4)}
+$('muteBtn').onclick=()=>{unlockAudio();SET.sound=!SET.sound;saveSet();syncMute();toast(SET.sound?'Sound on':'Sound off',900)};
+function tone(type,f,t,dur,vol,dest,f2){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02)}
+function noise(t,dur,vol,freq){const c=AU.ctx,n=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;const g=c.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(AU.sfx);s.start(t)}
+function sfx(k,v){
+  if(!AU.ctx||!SET.sound||AU.ctx.state!=='running')return;const t=AU.ctx.currentTime,d=AU.sfx;
+  switch(k){
+    case 'step':noise(t,.07,.35,380+Math.random()*120);break;
+    case 'wind':noise(t,3.4,.32,400);break;
+    case 'tap':tone('triangle',880,t,.06,.12,d);break;
+    case 'open':tone('square',520,t,.05,.05,d);tone('square',780,t+.05,.07,.05,d);break;
+    case 'close':tone('triangle',600,t,.05,.07,d,380);break;
+    case 'coin':tone('square',1320,t,.05,.05,d);tone('square',1760,t+.05,.09,.05,d);break;
+    case 'reward':[523,659,784].forEach((f,i)=>tone('triangle',f,t+i*.07,.16,.12,d));break;
+    case 'discover':[392,523,659,784,1047].forEach((f,i)=>tone('sine',f,t+i*.09,.5,.12,d));break;
+    case 'alarm':tone('sawtooth',300,t,.25,.08,d,600);tone('sawtooth',300,t+.25,.25,.08,d,600);break;
+    case 'wig':tone('square',220+Math.random()*80,t,.04,.05,d);break;
+    case 'lose':tone('sawtooth',300,t,.5,.08,d,90);break;
+    case 'fork':tone('sine',330+(v||2)*110,t,.7,.06,d);tone('sine',(330+(v||2)*110)*1.503,t+.04,.6,.03,d);break;
+    case 'bell':tone('sine',v,t,.6,.14,d);tone('sine',v*2.76,t,.25,.04,d);break;
+    case 'cloak':[880,659,523,392,262].forEach((f,i)=>tone('sine',f,t+i*.16,.9,.07,d,f*.6));break;
+    case 'engine':noise(t,1.4,.5,140);tone('sawtooth',70,t,1.4,.05,d,160);break;
+  }
+}
+// Default Music loop: soft synth pad + strummed arpeggio (an original progression)
+const CHORDS=[[50,57,60,64,69],[55,59,62,65,71],[48,55,59,64,67],[45,52,57,61,64]];
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function musicTick(){
+  const c=AU.ctx;if(!c||c.state!=='running')return;
+  const beat=60/76/2;   // eighth notes at 76 bpm
+  while(AU.next<c.currentTime+.4){
+    const t=AU.next,s=AU.step,ch=CHORDS[Math.floor(s/16)%4];
+    if(SET.music&&SET.sound){
+      if(s%16===0)for(const n of ch.slice(0,3)){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o2.type='sawtooth';o.frequency.value=mf(n);o2.frequency.value=mf(n)*1.004;
+        f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+1.2);g.gain.setValueAtTime(.05,t+beat*16-1);g.gain.linearRampToValueAtTime(0,t+beat*16+.3);
+        o.connect(f);o2.connect(f);f.connect(g);g.connect(AU.music);o.start(t);o2.start(t);o.stop(t+beat*16+.4);o2.stop(t+beat*16+.4)}
+      if(false){const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=mf(n);f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(500,t+.4);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+.6);o.connect(f);f.connect(g);g.connect(AU.music);o.start(t);o.stop(t+.65)}
+      if(s%4===0){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=mf(ch[0]-12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+beat*3);o.connect(g);g.connect(AU.music);o.start(t);o.stop(t+beat*3+.05)}
+    }
+    AU.next+=beat;AU.step++;
+  }
+}
+
+/* ---------------- flow: title, new game, continue ---------------- */
+let pendingSeed=newSeed();
+function toTitle(){
+  dropRoom();BOAT=null;SKI=null;
+  scene='title';showHUD(false);$('title').style.display='flex';
+  $('fc').style.display='none';pendingSeed=newSeed();$('seedLine').textContent=`New game seed: ${pendingSeed}`;
+  $('newBtn').disabled=$('impBtn').disabled=false;const r=readSave();$('contBtn').disabled=!r;
+  $('contBtn').textContent=r&&r.ok?`Continue (Day ${r.ok.day})`:'Continue';
+}
+function startGame(state){
+  S=state;if(S.flight){S.tank=Math.min(TANK_MAX,S.tank+S.flight.paid);S.loc=S.flight.from;if(S.flight.tune)S.zev.fuel=true;if(S.flight.cloak){S.cloak.ready=S.day;S.cloak.used--}S.flight=null;S.pos=null}
+  setLayout(CITY[S.loc]?S.loc:CUR||'hollow');if(!S.pos)S.pos={x:BLD[0].door.x,y:BLD[0].door.y+4};
+  $('fc').style.display='none';$('title').style.display='none';P.x=S.pos.x;P.y=S.pos.y;P.path=null;P.sector=2;P.idleT=0;FX=[];hideEsc();spawnMuggers();
+  if(blockedPx(P.x,P.y)){const f=nearestFree(P.x,P.y);if(f){P.x=f[0]*CELL+5;P.y=f[1]*CELL+5}}
+  showHUD(true);
+  if(S.loc==='brass'){scene='brass';openBrass()}else showCity(S.loc);
+  if(!S.flags.intro){S.flags.intro=true;save(true);
+    openModal(`<h2 class="h">Hollow Rock Starport</h2><div class="bubble">Nova: "The Lark flies again, just about. We owe fifty credits, the hold has four crates of Medicine, and the folk at Hollow Rock are going hungry. Let's sell, trade, and get them Food and Fuel."</div>
+    <p class="small">Tap or click to walk (or use <span class="kbd">WASD</span>). Tap a building to go to its door. Colony gifts never pay credits.</p><div class="row"><button class="pri" data-close>Let's go</button></div>`)}
+  else heatNote();
+}
+$('newBtn').onclick=()=>{unlockAudio();
+  const r=readSave();
+  const go=()=>{const s=freshState(pendingSeed);startGame(s);save(true)};
+  if(r&&r.ok){openModal(`<h2 class="h">Start over?</h2><p>A saved game exists (Day ${r.ok.day}). A new game replaces it.</p><div class="row"><button class="red" id="ngY">New game</button><button data-close>Cancel</button></div>`);$('ngY').onclick=()=>{$('modal').classList.remove('on');go()}}
+  else go();
+};
+$('contBtn').onclick=()=>{unlockAudio();
+  const r=readSave();if(!r)return;
+  if(r.ok)return startGame(r.ok);
+  openModal(`<h2 class="h">Save can't be read</h2><p>The saved game is damaged (${esc(r.err)}). You can download the broken file for a backup, or start fresh.</p>
+  <div class="row"><button class="pri" id="cbNew">Start a new game</button><button id="cbDl" ${r.raw?'':'disabled'}>Download broken save</button><button data-close>Cancel</button></div>`);
+  $('cbNew').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}$('modal').classList.remove('on');startGame(freshState(pendingSeed));save(true)};
+  if(r.raw)$('cbDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.raw],{type:'text/plain'}));a.download='nova-rogues-broken-save.txt';document.body.appendChild(a);a.click();a.remove()};
+};
+addEventListener('pagehide',()=>{if(S&&(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'))save(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene==='city'||scene==='brass'||scene==='room'))save(true)});
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  const sv=readSave(),k0=sv&&sv.ok&&CITY[sv.ok.loc]?sv.ok.loc:'hollow';
+  const [,art0]=await Promise.all([loadImages(),loadCityArt(k0)]);$('bootMsg').textContent='';
+  try{paintCity(k0,art0)}catch(e){$('bootMsg').textContent='Background failed to paint: '+e.message;console.error(e)}
+  if(ART.sky)$('title').style.background=`#2a1830 url(${ART.sky.src}) center/cover`;
+  if(imgFail)$('bootMsg').textContent='Nova\'s sprites did not load; a stand-in shape is used. Reload to retry.';
+  syncMute();toTitle();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
+})();
+$('guC').onclick=()=>{if(!modalOpen()&&scene==='city'&&!(wig&&wig.live)){P.path=null;keys.clear();openWardrobe()}};
+window.__nr={get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
+</script>
+</body>
+</html>

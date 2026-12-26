@@ -1,0 +1,4 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage();
+  await p.addInitScript(() => { try { const k = 'novaRogues.slice.settings', s = JSON.parse(localStorage.getItem(k) || '{}'); s.quick = true; localStorage.setItem(k, JSON.stringify(s)) } catch (e) { } });   // these tests open the plain windows
+await p.goto('file:///tmp/w/site/index.html');await p.waitForFunction(()=>!document.getElementById('newBtn').disabled,null,{timeout:40000});await p.click('#newBtn');
+for(const c of ['hollow','moss','rime','cinder','vesper','halfway'])console.log(await p.evaluate(c=>{setLayout(c);return c+' '+W.w+'x'+W.h+' '+BLD.map(b=>`${b.id}:${b.name}@${b.door.x|0},${b.door.y|0}`).join(' | ')+(c==='hollow'?' D '+CITY[c].districts.map(d=>[d.n,d.x,d.y,d.w,d.h]).join(' ; '):'')},c));await b.close()})()
