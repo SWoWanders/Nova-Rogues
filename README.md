@@ -257,6 +257,9 @@ Playwright's throwaway browser profile sometimes loses all of its storage for `f
 An artifact version holds at most 512 files. `build_game.py` puts every picture under 15 KB (`SMALL`) inside the page and leaves the rest as files, 459 in all with Rimefall. It ignores the origin label that the shared folder adds to pictures (about 6 KB each), so a build from this folder gives the same result as one from a clean copy. The small pictures stay in `art/` and `sprites/` as sources.
 
 ## Repainted cast (2026-12-26)
-- The crew, story characters, Tithe clerk (every city), trooper and three muggers use AI-repainted sheets at twice the old detail. Sources, scripts and method: `characters/repaint/README.md`. `scripts/togame.py` there puts the sheets and their numbers into this folder. Ordinary townspeople, shopkeepers and Gimbal are still straight 3D renders.
+- The crew, story characters, Tithe clerk (every city), trooper and three muggers use AI-repainted sheets at twice the old detail. Sources, scripts and method: `characters/repaint/README.md`. `scripts/togame.py` there puts the sheets and their numbers into this folder. Townspeople, shopkeepers in all six cities, the four recoloured story people and Gimbal are repainted too: `characters/repaint/town/`.
+- Do not run the people part of `art/prep/moss_art.py` or `src/thaw_art.py` again: it was made for the old sheets. Use `characters/repaint/town/scripts/extras.py`.
+- The idle sheets are now too big to sit inside the page, so a build has 487 files; an artifact version holds at most 512.
 - A mugger's idle sheet holds each different drawing once. `idleMap` in `sprites/<name>_meta.json` says which column each of the 72 frames shows.
 - Passed on this build: full game, muggers, disguises, Jon, Benny, Will, Zev (songs and phone meeting), Maren, townspeople, loyalty and rooms. Not tried on a real phone.
+- Passed after the townspeople were added: full game, townspeople in all cities, rooms (ship, Hollow Rock, Rimefall), and the Mosswater, river and Rimefall stories.
