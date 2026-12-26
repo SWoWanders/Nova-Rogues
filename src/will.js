@@ -11,7 +11,7 @@ const WILL_SAY={
   new:['Act natural. No. More natural than that.','I am not breaking in. I am un-breaking out.'],
   done:['Best locker I ever met. Terrible conversationalist.','So. Ship. Yes?'],
   crew:['I walked the whole place already. Twice. It is on the map.','Two ways in, five ways out. I like this town.','If anyone asks, I have been here all day.']};
-const willNPC=()=>NPC.find(n=>n.who==='will'),willAboard=()=>S.will.st==='crew';
+const willNPC=()=>NPC.find(n=>n.who==='will'),willAboard=()=>S.will.st==='crew'&&!domeHasWill();
 const makeWill=()=>({img:null,who:'will',far:90,x:WILL_AT.x,y:WILL_AT.y,hx:WILL_AT.x,hy:WILL_AT.y,h:FOLK_META.will.top*NOVA_SCALE,say:WILL_SAY.new,st:'stand',t:0,wait:4,path:null,sector:2,moving:false,ph:0,idleT:0,speed:44});
 function willHere(){const n=willNPC(),want=CUR==='vesper'||willAboard();if(want&&!n)NPC.push(makeWill());else if(!want&&n)NPC=NPC.filter(o=>o!==n)}
 const willPost=()=>{const a=padPost(1),b=padPost(-1);return padPost(1,[a,b])};

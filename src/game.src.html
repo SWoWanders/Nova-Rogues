@@ -202,6 +202,8 @@ const MARKETS={
     rumours:['Dockhands say Parts fetch more than double at Brasshaven.','A pilot grumbles that Food and Fuel cost half as much at Brasshaven.','The clinic will pay well for Medicine: nobody here can make it.']},
   brass:{name:'Brasshaven',short:'Brasshaven',base:{food:7,fuel:6,parts:18,medicine:16},
     rumours:['Brasshaven brokers pay well for salvage Parts from the Rim.','Medicine is cheap here; the Rim pays double for it.','Food and Fuel are cheap in the domes. Out on the Rim they are worth far more.']},
+  corrow:{name:'Vesperhold, on Corrow',short:'Corrow',base:{food:20,fuel:15,parts:15,medicine:24},   // sealed: no Exchange opens here yet
+    rumours:['Vesperhold has been sealed for two months.','Nobody trades with a sealed dome.','The Governor thanks you for not knocking.']},
   moss:{name:'Mosswater',short:'Mosswater',base:{food:5,fuel:16,parts:13,medicine:17},
     rumours:['River moss makes good Medicine. Hollow Rock pays double for it.','Every drop of Fuel in Mosswater comes from Brasshaven, and it is priced like it.','The boatyard always needs salvage Parts. Hollow Rock has them cheap.']}};
 const FLAVOUR={   // the same kind of building, told differently in each city
@@ -216,7 +218,7 @@ const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_C
 const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
 const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
 const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
-const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=18;
+const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=19;
 const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
 const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
 
@@ -233,11 +235,11 @@ function freshState(seed){
   const idx=[...crates.keys()].sort(()=>r()-.5);
   crates[idx[0]].c='pod';for(let k=1;k<=3;k++){crates[idx[k]].c='parts';crates[idx[k]].n=1+Math.floor(r()*2)}
   const mult={};for(const m in MARKETS){mult[m]={};for(const g of GOODS)mult[m][g.id]=+(0.92+r()*0.16).toFixed(3)}
-  return addV18(addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
+  return addV19(addV18(addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
     loc:'hollow',pos:{x:240,y:322},mult,folk:0,heat:0,
     colony:{phase:1,given:{food:0,fuel:0,parts:0,medicine:0}},
     warehouse:{crates,opened:[]},pod:{found:false,choice:null},crew:[],shipParts:[],
-    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null})))))))))))))))));
+    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null}))))))))))))))))));
 }
 // schema 2 (expanded slice): bank, ship slots, hull, gear, Warehouse B, codex, flight
 function addV2(o){
@@ -273,7 +275,7 @@ function addV4(o){
     o.local[k]={wh:{crates:cr,opened:[]},given:Object.fromEntries(Object.keys(L.need).map(g=>[g,0])),done:false}}
   o.schema=4;return o;
 }
-function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o);if(o.schema===17)addV18(o)}return o}
+function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o);if(o.schema===17)addV18(o);if(o.schema===18)addV19(o)}return o}
 function validSave(o){
   if(!o||typeof o!=='object'||o.schema!==SCHEMA)return 'unknown save version';
   const num=v=>typeof v==='number'&&isFinite(v);
@@ -296,6 +298,7 @@ function validSave(o){
   if(badForge(o.forge))return 'bad forge';
   if(badDark(o.dark))return 'bad dark';
   if(badAway(o.away))return 'bad away';
+  if(badDome(o.dome))return 'bad dome';
   if(!o.pos||!num(o.pos.x)||!num(o.pos.y))return 'bad position';
   if(!num(o.bank)||!num(o.hull)||!o.ship||!o.gear||!Array.isArray(o.whB?.crates)||!Array.isArray(o.codex))return 'bad ship or bank';
   for(const k in LOCAL){const l=o.local?.[k];if(!Array.isArray(l?.wh?.crates)||!Array.isArray(l.wh.opened)||Object.keys(LOCAL[k].need).some(g=>!num(l.given?.[g])))return 'bad local jobs'}
@@ -331,6 +334,7 @@ function readSave(){
 /*__FORGE__*/
 /*__DARK__*/
 /*__AWAY__*/
+/*__DOME__*/
 /*__ROOMS__*/
 /*__GUIDE__*/
 /* ---------------- economy ---------------- */
@@ -715,9 +719,10 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(wig&&wig.live){if(k==='arrowleft'||k==='a'){wigPress(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){wigPress(1);e.preventDefault()}return}
   if(wig&&!wig.live&&k==='escape'&&!modalOpen()){hideEsc();e.preventDefault();return}
-  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge'||scene==='sky'||scene==='moth'||scene==='hull'||scene==='away')openMenu();e.preventDefault();return}
+  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge'||scene==='sky'||scene==='moth'||scene==='hull'||scene==='away'||scene==='drain'||scene==='apron')openMenu();e.preventDefault();return}
   if(scene==='moth'){if(!modalOpen()){if(/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='x'){if(!e.repeat)moDust();e.preventDefault()}}return}
   if(scene==='away'){if(!modalOpen()&&/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}return}
+  if(scene==='drain'){if(!modalOpen()){if(/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(!e.repeat&&(k==='e'||k===' '||k==='enter')){drAct();e.preventDefault()}else if(!e.repeat&&k==='m'&&DR?.party.includes('maren')){DR.map=!DR.map}}return}
   if(scene==='hull'){if(!modalOpen()){const d=['w','d','s','a','arrowup','arrowright','arrowdown','arrowleft'].indexOf(k);if(d>=0){if(!e.repeat)hullPush(d%4);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))hullUndo();else if(!e.repeat&&k==='h')hullHint()}return}
   if(scene==='sky'){if(!modalOpen()){if(/^([wasd ]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))skyUndo();else if(!e.repeat&&k==='h')skyHint()}return}
   if(scene==='forge'){if(!modalOpen()&&/^([adfj ]|arrow(left|right))$/.test(k)){if(!e.repeat)forgeHit(k==='a'||k==='f'||k==='arrowleft'?'b':'h');e.preventDefault()}return}
@@ -741,6 +746,7 @@ cv.addEventListener('pointerdown',e=>{
   if(scene==='away'){if(!modalOpen())flDown(e);e.preventDefault();return}
   if(scene==='hull'){hullTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='sky'){skyTap(e.clientX,e.clientY);e.preventDefault();return}
+  if(scene==='drain'){drTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='forge'){forgeTouch(e);e.preventDefault();return}
   if(scene==='dig'){digTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='ski'){if(SKI&&!modalOpen()){SKI.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
@@ -773,6 +779,7 @@ function step(dt){
   if(scene==='sky'){if(!modalOpen())stepSky(dt);return}
   if(scene==='hull'){if(!modalOpen())stepHull(dt);return}
   if(scene==='away'){if(!modalOpen())stepAway(dt);return}
+  if(scene==='drain'){if(!modalOpen())stepDrain(dt);return}
   if(scene==='moth'){if(!modalOpen())stepMoth(dt);return}
   if(sparkle){sparkle.t+=dt;if(sparkle.t>.22)sparkle=null}
   if(scene==='room'){stepRoom(dt);return}
@@ -809,7 +816,7 @@ function walk(dt){
 
 /* ---------------- render ---------------- */
 function render(){
-  cx.setTransform(DPR,0,0,DPR,0,0);document.body.classList.toggle('topmenu',['dig','forge','sky','moth','hull','away'].includes(scene));   // the foot of the screen is for thumbs
+  cx.setTransform(DPR,0,0,DPR,0,0);document.body.classList.toggle('topmenu',['dig','forge','sky','moth','hull','away','drain'].includes(scene));   // the foot of the screen is for thumbs
   if(scene==='flight'){renderFlight();return}
   if(scene==='slip'){renderSlip();return}
   if(scene==='boat'){renderBoat();return}
@@ -819,9 +826,10 @@ function render(){
   if(scene==='sky'){renderSky();return}
   if(scene==='hull'){renderHull();return}
   if(scene==='away'){renderAway();return}
+  if(scene==='drain'){renderDrain();return}
   if(scene==='moth'){renderMoth();return}
   if(scene==='room'){renderRoom();return}
-  if(scene!=='city'){cx.fillStyle='#1a1420';cx.fillRect(0,0,VW,VH);if(scene==='brass')drawBrassBG();else if(scene==='landing')drawLanding();return}
+  if(scene!=='city'){cx.fillStyle='#1a1420';cx.fillRect(0,0,VW,VH);if(scene==='brass')drawBrassBG();else if(scene==='apron')drawApronBG();else if(scene==='landing')drawLanding();return}
   const hw=VW/2/ZOOM,hh=VH/2/ZOOM;
   cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw,W.w-hw);cam.y=W.h<=hh*2?W.h/2:clamp(P.y-20,hh-60,W.h-hh+20);
   if(wig){const eh=$('esc').offsetHeight;if(eh)cam.y=Math.max(cam.y,P.y-(VH/2-eh-24)/ZOOM)}   // keep Nova above the escape panel
@@ -1039,7 +1047,7 @@ function openLark(){LANE='open';
   <div class="row"><button class="pri" id="flyB" ${S.tank<hopFuel()?'disabled':''}>Open the system map</button><button class="teal" id="bayB">${S.cloak.seen?'Ship bays':'Something is humming behind a panel'}</button>${S.crew.length?'<button class="teal" id="crewB">The crew</button>':''}${S.jon.st==='crew'?`<button id="jonB">Talk to Big Jon</button>`:''}${bennyAboard()?'<button id="benB">Talk to Brother Benny</button>':''}${willAboard()?'<button id="wilB">Talk to Will</button>':''}${zevAboard()?'<button id="zevB">Talk to Zev</button>':''}${marenAboard()?'<button id="marB">Talk to Lady Maren</button>':''}
   <button id="topB" ${S.cargo.fuel<=0||S.tank>=TANK_MAX?'disabled':''}>Top up tank from cargo Fuel (1 Fuel = ${FUEL_PER_UNIT})</button>
   ${stuck?`<button class="red" id="emB">Emergency fuel (+${hopFuel()} tank, debt +${EMERGENCY_DEBT})</button>`:''}
-  ${ROOM?'<button data-close>Leave the controls</button>':S.loc==='brass'?'':'<button data-close>Stay in the city</button>'}</div>
+  ${ROOM?'<button data-close>Leave the controls</button>':S.loc==='brass'||S.loc==='corrow'?'':'<button data-close>Stay in the city</button>'}</div>
   ${S.tank<hopFuel()&&!stuck?'<p class="small">Not enough fuel to fly. Buy Fuel at the Exchange, then top up the tank here.</p>':''}`);
   $('flyB').onclick=()=>{$('modal').classList.remove('on');onClose=null;openSysMap()};
   $('bayB').onclick=()=>reopen(openBays);if($('crewB'))$('crewB').onclick=()=>{openCrew.lark=true;reopen(openCrew)};if($('jonB'))$('jonB').onclick=()=>reopen(jonChat);if($('benB'))$('benB').onclick=()=>reopen(bennyCrewChat);if($('wilB'))$('wilB').onclick=()=>reopen(willCrewChat);if($('zevB'))$('zevB').onclick=()=>reopen(zevCrewChat);if($('marB'))$('marB').onclick=()=>reopen(marenCrewChat);
@@ -1048,34 +1056,36 @@ function openLark(){LANE='open';
 }
 
 /* ---------------- system map ---------------- */
-const SYS={hollow:{r:.62,a:2.0,col:'#c2652f',ring:'#E07A3F'},brass:{r:.33,a:-.2,col:'#E5A93B',ring:'#F2C14E'},moss:{r:.80,a:3.35,col:'#3f7d4a',ring:'#8fbf3a'},...NEW_SYS};
+const SYS={hollow:{r:.62,a:2.0,col:'#c2652f',ring:'#E07A3F'},brass:{r:.33,a:-.2,col:'#E5A93B',ring:'#F2C14E'},moss:{r:.80,a:3.35,col:'#3f7d4a',ring:'#8fbf3a'},...NEW_SYS,corrow:{r:.6,a:4.72,col:'#5a4a8a',ring:'#f07ab0'}};
+const sysShown=k=>k!=='corrow'||domeOnMap()||S?.loc==='corrow';   // Corrow is on the map once Vesperhold's call has come in
 function openSysMap(){
   openModal(`<h2 class="h">Tallow System</h2><div id="sysmap"><canvas id="smc" aria-label="System map: tap a world"></canvas></div>
   ${worn('scanner')?'<p class="small"><b>Scanner:</b> nothing but static until its worn part is replaced.</p>':S.ship.scanner>=2?`<p class="small"><b>Scanner:</b> ${scanLine()}</p>`:''}<p class="small">Tap a world to fly there: ${hopFuel()} fuel and one day. Tank ${S.tank}/${TANK_MAX}. The dashed ring is the system edge: warp comes in a later build.</p>${laneRow()}
-  <div class="row">${Object.keys(SYS).map(k=>`<button data-dest="${k}" ${nextStep()?.dest===k?'class="pri"':''} ${S.loc===k?'disabled':''}>${MARKETS[k].name}</button>`).join('')}<button data-close>Cancel</button></div>`);
+  <div class="row">${Object.keys(SYS).filter(sysShown).map(k=>`<button data-dest="${k}" ${nextStep()?.dest===k?'class="pri"':''} ${S.loc===k?'disabled':''}>${MARKETS[k].name}</button>`).join('')}<button data-close>Cancel</button></div>`);
   wireLanes();const c=$('smc'),rect=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=rect.width*d;c.height=rect.height*d;
   const x=c.getContext('2d');x.scale(d,d);const w=rect.width,h=rect.height,cxm=w/2,cym=h/2,R=Math.min(w,h)*.46;
   const pos=k=>({x:cxm+Math.cos(SYS[k].a)*SYS[k].r*R,y:cym+Math.sin(SYS[k].a)*SYS[k].r*R});
   const drawMap=(ship)=>{x.clearRect(0,0,w,h);
     const r=mulberry(77);for(let i=0;i<120;i++){x.fillStyle=`rgba(250,243,224,${.2+r()*.6})`;x.fillRect(r()*w,r()*h,1.5,1.5)}
     x.strokeStyle='rgba(28,139,142,.7)';x.setLineDash([6,6]);x.lineWidth=2;x.beginPath();x.arc(cxm,cym,R*.95,0,7);x.stroke();x.setLineDash([]);
-    x.strokeStyle='rgba(250,243,224,.15)';for(const k in SYS){x.beginPath();x.arc(cxm,cym,SYS[k].r*R,0,7);x.stroke()}
+    x.strokeStyle='rgba(250,243,224,.15)';for(const k in SYS){if(!sysShown(k))continue;x.beginPath();x.arc(cxm,cym,SYS[k].r*R,0,7);x.stroke()}
     const g=x.createRadialGradient(cxm,cym,2,cxm,cym,30);g.addColorStop(0,'#fff6c8');g.addColorStop(.5,'#F2C14E');g.addColorStop(1,'rgba(242,193,78,0)');x.fillStyle=g;x.beginPath();x.arc(cxm,cym,30,0,7);x.fill();
-    for(const k in SYS){const p=pos(k);x.fillStyle='#18181B';x.beginPath();x.arc(p.x+3,p.y+3,15,0,7);x.fill();x.fillStyle=SYS[k].col;x.beginPath();x.arc(p.x,p.y,15,0,7);x.fill();x.strokeStyle='#18181B';x.lineWidth=3;x.stroke();
+    for(const k in SYS){if(!sysShown(k))continue;const p=pos(k);x.fillStyle='#18181B';x.beginPath();x.arc(p.x+3,p.y+3,15,0,7);x.fill();x.fillStyle=SYS[k].col;x.beginPath();x.arc(p.x,p.y,15,0,7);x.fill();x.strokeStyle='#18181B';x.lineWidth=3;x.stroke();
       x.font='bold 13px Impact,"Arial Black",sans-serif';x.fillStyle='#FAF3E0';x.textAlign='center';x.fillText(MARKETS[k].short.toUpperCase(),p.x,k==='brass'||p.y>h-52?p.y-24:p.y+34);x.textAlign='left';
       if(k===S.loc&&!ship){x.strokeStyle='#1C8B8E';x.lineWidth=2;x.beginPath();x.arc(p.x,p.y,21,0,7);x.stroke()}}
     const sp=ship||pos(S.loc);x.save();x.translate(sp.x,sp.y-(ship?0:24));x.rotate(ship?ship.ang:0);x.fillStyle='#d9dde3';x.strokeStyle='#18181B';x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(5,6);x.lineTo(-5,6);x.closePath();x.fill();x.stroke();x.fillStyle='#E8742E';x.fillRect(-2,6,4,3);x.restore();
   };
   drawMap();
   const go=k=>{if(k===S.loc||S.tank<hopFuel())return;$('modal').classList.remove('on');onClose=null;cloakReady()?askCloak(k):launchFlight(k)};
-  c.addEventListener('pointerdown',e=>{const r2=c.getBoundingClientRect();for(const k in SYS){const p=pos(k);if(Math.hypot(e.clientX-r2.left-p.x,e.clientY-r2.top-p.y)<30)go(k)}});
+  c.addEventListener('pointerdown',e=>{const r2=c.getBoundingClientRect();for(const k in SYS){if(!sysShown(k))continue;const p=pos(k);if(Math.hypot(e.clientX-r2.left-p.x,e.clientY-r2.top-p.y)<30)go(k)}});
   $('mp').querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>go(b.dataset.dest));
 }
 function arrive(k){
   if(!SLIP_IN)S.cloak.unlisted=false;SLIP_IN=false;landFeel();S.loc=k;S.flight=null;newDay();const meal=bennyCooks(),broke=wearTick();$('modal').classList.remove('on');onClose=null;
   if(CITY[k]){setLayout(k);P.x=BLD[0].door.x;P.y=BLD[0].door.y+4;P.sector=2;P.path=null;hideEsc();spawnMuggers();const chalk=newFind()?'. Will has marked the map':'';save(true);showCity(k);toast(`Day ${S.day}: landed at ${MARKETS[k].name}${meal}${chalk}`,meal||chalk?3200:undefined)}
+  else if(k==='corrow'){save(true);domeApron();toast(`Day ${S.day}: landed outside Vesperhold${meal}`)}
   else{scene='brass';save(true);openBrass();toast(`Day ${S.day}: docked at Brasshaven${meal}`)}
-  hudKey='';if(broke&&scene!=='brass')wearNote();else if(broke)WEAR_DUE=true;else heatNote();
+  hudKey='';if(k==='corrow'){if(broke)WEAR_DUE=true}else if(broke&&scene!=='brass')wearNote();else if(broke)WEAR_DUE=true;else if(!heatNote())setTimeout(()=>{if(S&&!modalOpen()&&scene==='city')domeCall()},2600);
 }
 let SLIP_IN=false,WEAR_DUE=false;
 function openBrass(){
@@ -1446,7 +1456,7 @@ function openLocalSchool(){
 /* ================= flight: thrust, turn, brake, boost, stun, dock ================= */
 const SPACE_R=2600;
 const planetXY=k=>({x:Math.cos(SYS[k].a)*SYS[k].r*SPACE_R,y:Math.sin(SYS[k].a)*SYS[k].r*SPACE_R});
-const PLANET_R={hollow:90,brass:110,moss:100,...NEW_R};
+const PLANET_R={hollow:90,brass:110,moss:100,...NEW_R,corrow:96};
 let F=null;const FK={a:false,d:false,w:false,s:false};
 let STARS=null,ROCKS=null;
 function buildSpace(){
@@ -1590,9 +1600,9 @@ function renderFlight(){
   const sg=cx.createRadialGradient(0,0,20,0,0,240);sg.addColorStop(0,'#fff6c8');sg.addColorStop(.45,'#F2C14E');sg.addColorStop(1,'rgba(242,193,78,0)');cx.fillStyle=sg;cx.beginPath();cx.arc(0,0,240,0,7);cx.fill();
   cx.fillStyle='#F2C14E';cx.strokeStyle='#18181B';cx.lineWidth=4;cx.beginPath();cx.arc(0,0,110,0,7);cx.fill();cx.stroke();
   // orbits
-  cx.strokeStyle='rgba(250,243,224,.12)';cx.lineWidth=2;for(const k in SYS){cx.beginPath();cx.arc(0,0,SYS[k].r*SPACE_R,0,7);cx.stroke()}
+  cx.strokeStyle='rgba(250,243,224,.12)';cx.lineWidth=2;for(const k in SYS){if(!sysShown(k))continue;cx.beginPath();cx.arc(0,0,SYS[k].r*SPACE_R,0,7);cx.stroke()}
   // planets
-  for(const k in SYS){const p=planetXY(k),R=PLANET_R[k],gl=ART['globe_'+k];if(gl)cx.drawImage(gl,p.x-R*1.04,p.y-R*1.04,R*2.08,R*2.08);else{cx.fillStyle='#18181B';cx.beginPath();cx.arc(p.x+8,p.y+8,R,0,7);cx.fill();
+  for(const k in SYS){if(!sysShown(k))continue;const p=planetXY(k),R=PLANET_R[k],gl=ART['globe_'+k];if(gl)cx.drawImage(gl,p.x-R*1.04,p.y-R*1.04,R*2.08,R*2.08);else{cx.fillStyle='#18181B';cx.beginPath();cx.arc(p.x+8,p.y+8,R,0,7);cx.fill();
     cx.fillStyle=SYS[k].col;cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.fill();cx.save();cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.clip();
     cx.fillStyle='rgba(255,255,255,.18)';cx.beginPath();cx.arc(p.x-R*.35,p.y-R*.35,R*.7,0,7);cx.fill();cx.strokeStyle='rgba(24,24,27,.25)';cx.lineWidth=6;for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(p.x,p.y+i*R*.35,R*1.1,R*.12,.2,0,7);cx.stroke()}cx.restore();
     cx.strokeStyle='#18181B';cx.lineWidth=4;cx.beginPath();cx.arc(p.x,p.y,R,0,7);cx.stroke()}
@@ -1759,7 +1769,7 @@ function startGame(state){
   $('fc').style.display='none';$('title').style.display='none';P.x=S.pos.x;P.y=S.pos.y;P.path=null;P.sector=2;P.idleT=0;FX=[];hideEsc();spawnMuggers();
   if(blockedPx(P.x,P.y)){const f=nearestFree(P.x,P.y);if(f){P.x=f[0]*CELL+5;P.y=f[1]*CELL+5}}
   showHUD(true);
-  if(S.loc==='brass'){scene='brass';openBrass()}else showCity(S.loc);
+  if(S.loc==='brass'){scene='brass';openBrass()}else if(S.loc==='corrow')domeApron();else showCity(S.loc);
   if(!S.flags.intro){S.flags.intro=true;save(true);
     openModal(`<h2 class="h">Hollow Rock Starport</h2><div class="bubble">Nova: "The Lark flies again, just about. We owe fifty credits, the hold has four crates of Medicine, and the folk at Hollow Rock are going hungry. Let's sell, trade, and get them Food and Fuel."</div>
     <p>${HOWTO()}</p><p>The note at the top says what to do next. ${TOUCH?'Tap it':'Click it, or press <span class="kbd">G</span>,'} and Nova walks there.</p><div class="row"><button class="pri" data-close>Let's go</button></div>`)}
@@ -1779,7 +1789,7 @@ $('contBtn').onclick=()=>{unlockAudio();
   $('cbNew').onclick=()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){}$('modal').classList.remove('on');startGame(freshState(pendingSeed));save(true)};
   if(r.raw)$('cbDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.raw],{type:'text/plain'}));a.download='nova-rogues-broken-save.txt';document.body.appendChild(a);a.click();a.remove()};
 };
-addEventListener('pagehide',()=>{if(S&&(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'))save(true)});
+addEventListener('pagehide',()=>{if(S&&(scene==='city'||scene==='brass'||scene==='apron'||scene==='drain'||scene==='flight'||scene==='room'))save(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene==='city'||scene==='brass'||scene==='room'))save(true)});
 
 /* ---------------- boot ---------------- */
@@ -1793,7 +1803,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene=
   syncMute();toTitle();loadMuggers();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 })();
 $('guC').onclick=()=>{if(!modalOpen()&&scene==='city'&&!(wig&&wig.live)){P.path=null;keys.clear();openWardrobe()}};
-window.__nr={nextStep,stepGo,jobs,openJobs,mugRest,get HULL(){return HULL},get FLY(){return FLY},awKitchen,diverPage,registrarPage,pinPage,helmPage,outPage,ridePage,hullStart,hullPush,hullUndo,hullHint,hullView,stepHull,huLoad,huPush,huSolve,HULLS,flyStart,stepAway,flGate,flJaw,flAt,FL_LEG,awMeters,awPaper,get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
+window.__nr={get DR(){return DR},domeApron,domeCall,dmParty,drainStart,drAct,drTap,drNear,drView,stepDrain,drLoad,DR_MAP,DR_I,dmHall,nextStep,stepGo,jobs,openJobs,mugRest,get HULL(){return HULL},get FLY(){return FLY},awKitchen,diverPage,registrarPage,pinPage,helmPage,outPage,ridePage,hullStart,hullPush,hullUndo,hullHint,hullView,stepHull,huLoad,huPush,huSolve,HULLS,flyStart,stepAway,flGate,flJaw,flAt,FL_LEG,awMeters,awPaper,get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
 </script>
 </body>
 </html>

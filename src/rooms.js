@@ -94,7 +94,7 @@ function openRoom(key,b){const type=roomType(key),pl=ROOM_PLAN[type],ship=type==
   const L=ship?SHIP_LOOK:{...LOOK[type],...LOOK_AS[key]};
   for(const [n,x,y,pw,ph] of pl.p)if(L[n])R.spots.push({id:n,x:x*k,y:y*k,w:pw*k,h:ph*k,t:L[n][0],go:roomDo(key,n,L[n][1])});
   for(const n of R.npc)if(n.go)R.spots.push({id:'npc_'+n.who,n,x:n.x-12,y:n.y-10,w:24,h:12,t:n.label,go:n.go});
-  if(ship)R.spots.push({id:'out',x:570*k,y:915*k,w:100*k,h:84*k,t:S.loc==='brass'?'Climb down to the docks':'Climb down to the city',go:()=>leaveRoom(),sx:620*k,sy:1010*k});
+  if(ship)R.spots.push({id:'out',x:570*k,y:915*k,w:100*k,h:84*k,t:S.loc==='brass'?'Climb down to the docks':S.loc==='corrow'?'Climb down to the landing apron':'Climb down to the city',go:()=>leaveRoom(),sx:620*k,sy:1010*k});
   else R.spots.push({id:'out',x:404*k,y:618*k,w:92*k,h:40*k,t:'Go back outside',go:()=>leaveRoom(),sx:450*k,sy:668*k});
   scene='room';hudKey='';resize();if(ship)R.g={x:P.x+34,y:P.y+8,sector:2,idle:0,ph:0};else P.path=[{x:450*k,y:566*k}];
   R.folk=.01;roomFolk()}
@@ -111,7 +111,7 @@ function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=
 // give the city back exactly as it was
 function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
-function leaveRoom(){if(!ROOM)return;const to=ROOM.ret.scene;dropRoom();sfx('close');scene=to;save(true);if(to==='brass')openBrass();else{calmTroopers(6);mugCalm=Math.max(mugCalm,3)}}
+function leaveRoom(){if(!ROOM)return;const to=ROOM.ret.scene;dropRoom();sfx('close');scene=to;save(true);if(to==='brass')openBrass();else if(to==='apron')domeApron();else{calmTroopers(6);mugCalm=Math.max(mugCalm,3)}}
 const roomSay=(text,who)=>{if(ROOM)ROOM.say={text,t:0,who}};
 function roomDo(key,id,a){
   if(Array.isArray(a))return()=>{const n=LOOK_I[key+id]=((LOOK_I[key+id]??-1)+1)%a.length;sfx('tap');roomSay(id==='records'&&n===1&&!zevAboard()?'Forty records. Nova knows every scratch on every one.':a[n])};

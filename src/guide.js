@@ -38,7 +38,7 @@ function nextStep(){
     return{t:ROOM?.ship?'Take the controls in the cockpit and fly home to Hollow Rock.':'Back to the Merry Lark, and home to Hollow Rock.',to:'lark',dest:'hollow'}}
   return has?{t:`Hollow Rock is waiting for the ${listOf(carry)}. Fly there from the Merry Lark.`,to:'lark',dest:'hollow'}:{t:`Hollow Rock needs ${listOf(need)}. Both are cheap at Brasshaven.`,to:'lark',dest:'brass'}}
 // the note: the first job in full, the rest counted
-function jobs(){const s=nextStep(),here={moss:rivTodo,rime:thTodo,cinder:fgTodo,vesper:dkTodo,halfway:awTodo}[S.loc],side=[shipTodo,s?.jon?null:jonTodo,bennyTodo,willTodo,zevTodo,marenTodo,rivTodo,thTodo,fgTodo,dkTodo,awTodo,loyalTodo].filter(f=>f&&f!==here).map(f=>(f()||'').trim()),
+function jobs(){const s=nextStep(),here={moss:rivTodo,rime:thTodo,cinder:fgTodo,vesper:dkTodo,halfway:awTodo,corrow:domeTodo}[S.loc],side=[shipTodo,s?.jon?null:jonTodo,bennyTodo,willTodo,zevTodo,marenTodo,rivTodo,thTodo,fgTodo,dkTodo,awTodo,domeTodo,loyalTodo].filter(f=>f&&f!==here).map(f=>(f()||'').trim()),
   own=((here&&here())||'').trim(),main=s?s.t:objective();return{step:s,list:(s?[main,own,...side]:[own,main,...side]).filter(Boolean)}}
 let jobsSeen=null;
 function drawJobs(){const j=jobs(),o=$('obj'),[a,...rest]=j.list,n=rest.length,k=rest.join('|');if(jobsSeen===null||!n)jobsSeen=k;
