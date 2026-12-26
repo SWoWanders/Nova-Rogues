@@ -1,6 +1,6 @@
 # Nova Rogues: Hollow Rock vertical slice (2026-12-19)
 
-`nova-rogues-slice.html` is the whole game: one static file, ~175 KB, no network calls, no paid or AI services.
+`index.html` is the whole game: one static file, ~175 KB, no network calls, no paid or AI services.
 Open it in any modern browser (double-click), or host it on GitHub Pages as-is.
 
 ## What is in it (built and tested)
@@ -43,7 +43,7 @@ Closed buildings (Parts Shop, Bank, Tavern, Tithe Office, Outfitter, Warehouse B
 
 ## Rebuild
 - Sprites: serve a copy of `studio/nova-cel-studio.html` (importmap pointed at local three@0.160) with the GLB, then `node src/render_nova.js sprites/` (Playwright + Chrome, SwiftShader). Output PNG -> lossless WebP.
-- Game: `python3 src/build_game.py src/game.src.html . nova-rogues-slice.html` (run in this folder; see "Seven worlds").
+- Game: `python3 src/build_game.py src/game.src.html . index.html` (run in this folder; see "Seven worlds").
 - Tests: `node src/test_game.js <abs path to html> <shot dir>`, `src/test2.js`, `src/test3.js` (full loop, pod once, phases, mugging, reload, corrupt save, phone, save import/export).
 
 ## Muggers (2026-12-22)
@@ -59,7 +59,7 @@ Closed buildings (Parts Shop, Bank, Tavern, Tithe Office, Outfitter, Warehouse B
 - **Scale rule (SWoWanders): doorways fit the characters.** Nova is about 75 px tall and doors are 85 px (`DOOR_H`). `DOOR_PX` holds each painted door's height, and the building's size follows from it. Bank and warehouse doors are bigger on purpose (vault and freight).
 - Streets still have three muggers. Walking speed is 1.55x the old speed because the city is bigger.
 - Art: `art/desert/*.webp` + `art_meta.json`, made by `art/prep/art.py` from the cut-out sprites (`cut.py` splits a painted sheet into single transparent PNGs). Full-size PNGs of every set are in the project's `art/sets/` folder.
-- Build: `python3 src/build_game.py src/game.src.html sprites nova-rogues-slice.html art/desert`. Previous source: `src/game.src.pre_city_art.html`.
+- Build: `python3 src/build_game.py src/game.src.html sprites index.html art/desert`. Previous source: `src/game.src.pre_city_art.html`.
 - Tests on this build (all passed): test_game, test_bld, test_fly, test_mig, test3, test_mug. `test_game.js` switches street muggers off for its scripted walks. Not checked: real touch devices, sound, memory use on older phones.
 - Superseded by the next section for build command and walkable cities.
 
@@ -85,7 +85,7 @@ Six walkable cities now: Hollow Rock, Mosswater and four new ones. Brasshaven is
 | `vesper` | Vesper City | neon | ring canal round a central island | Medicine, Parts | | Roof Garden Kitchen, Freight Vault |
 | `halfway` | Halfway Station | space station | decks joined by gangways over open space | Food, Medicine | Fuel | Hydro Galley, Salvage Bay |
 
-- **The game is now a page plus folders.** `nova-rogues-slice.html` loads `art/<set>/*.webp` and `sprites/*.webp` from beside it, so they must stay together. `nova-rogues-game.zip` holds everything needed for offline play. Adding `--single` to the build makes one big file (about 24 MB).
+- **The game is now a page plus folders.** `index.html` loads `art/<set>/*.webp` and `sprites/*.webp` from beside it, so they must stay together. `nova-rogues-game.zip` holds everything needed for offline play. Adding `--single` to the build makes one big file (about 24 MB).
 - City data lives in `src/cities.js` and is put into the page by `src/build_game.py`. Mosswater and Hollow Rock are in `src/game.src.html`. Source from before this change: `src/game.src.pre_seven_worlds.html`.
 - Save schema was 4 here (now 5, see Ship bays); schema 1 to 3 saves upgrade by themselves. Each city's aid and crate progress is in `S.local[city]`.
 - Only one city's painted backdrop is in memory. A landing screen shows while the next one is drawn (3 to 7 seconds in the test browser, which has no graphics card).
