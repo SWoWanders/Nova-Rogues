@@ -165,7 +165,7 @@ function rivTodo(){const r=S.river,here=S.loc==='moss';if(!r)return'';if(r.st===
   if(r.st==='gates'){const w=Object.keys(RIV_NEED).filter(g=>r.give[g]<RIV_NEED[g]).map(g=>`${RIV_NEED[g]-r.give[g]} ${g==='parts'?'Parts':'Medicine'}`);return ` Mosswater: ${w.length?`the Lock Keeper needs ${w.join(' and ')}.`:'turn the three wheels with the Lock Keeper.'}`}
   if(r.st==='seed')return' Mosswater: the Ferryman has a boat at the north pier.';return''}
 function rivMarks(M,k){if(k!=='moss'||!S.river||S.river.st==='free'||!S.local.moss.done)return;const w={none:null,gates:'lock_keeper',seed:'ferryman'}[S.river.st],b=BLD.find(b=>b.id==='food');if(w){const n=NPC.find(n=>n.riv===w);if(n)M.push({k:'≈',c:'#7fe0c8',x:n.x,y:n.y,t:w==='ferryman'?'The Ferryman':'The Lock Keeper'})}else if(b)M.push({k:'≈',c:'#7fe0c8',x:b.door.x,y:b.door.y,t:'The cook, with a bill'})}
-const rivLay=k=>k==='moss'&&riverFree()||k==='rime'&&thawFree()?1:0;   // the town without its Tithe Office
+const rivLay=k=>k==='moss'&&riverFree()||k==='rime'&&thawFree()||k==='cinder'&&forgeFree()?1:0;   // the town without its Tithe Office
 const rivBld=L=>riverFree()?L.filter(b=>b.id!=='tithe'):L,rivDecor=D=>riverFree()?D.filter(([,x,y])=>!(Math.abs(x-RAFT.x)<190&&y>RAFT.y-300&&y<RAFT.y+110)):D;
 function rivDraw(act){if(!S||CUR!=='moss')return;const hw=VW/2/ZOOM,hh=VH/2/ZOOM,t=performance.now()/1000,v=RIVERS[0],on=(x,y,m)=>Math.abs(x-cam.x)<hw+m&&Math.abs(y-cam.y)<hh+m;
   if(riverLow()&&on(v.at(GATE_Y),GATE_Y,260)){const i=rivImg('sluice');if(i)act.push({base:GATE_Y,go:()=>{const w=v.hw*2+74,h=w*i.height/i.width;cx.drawImage(i,v.at(GATE_Y-20)-w/2,GATE_Y-h,w,h)}})}

@@ -4,8 +4,9 @@ const log = (...a) => console.log(...a);
 // the title buttons come on once the pictures have loaded; anything over 30 s is a real stall
 const ready = async (pg, n) => { const t = Date.now(); await pg.waitForFunction(() => !document.getElementById('newBtn').disabled, null, { timeout: 30000 }); log('title ready', n, Date.now() - t, 'ms, save', await pg.evaluate(() => (localStorage.getItem('novaRogues.slice.save') || '').length)) };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const ctx = await b.newContext({ viewport: { width: 1100, height: 720 } });
+  // a real profile folder: the throwaway kind sometimes loses all file:// storage on a reload, which looks like a lost save
+  const dir = require('fs').mkdtempSync(require('os').tmpdir() + '/nr-');
+  const ctx = await chromium.launchPersistentContext(dir, { executablePath: '/usr/bin/google-chrome', viewport: { width: 1100, height: 720 } }), b = ctx;
   ctx.setDefaultTimeout(8000);
   const p = await ctx.newPage();
   await p.addInitScript(() => { try { const k = 'novaRogues.slice.settings', s = JSON.parse(localStorage.getItem(k) || '{}'); s.quick = true; localStorage.setItem(k, JSON.stringify(s)) } catch (e) { } });   // these tests open the plain windows
@@ -113,5 +114,5 @@ const ready = async (pg, n) => { const t = Date.now(); await pg.waitForFunction(
   await ph.evaluate(() => { const N = window.__nr, b = N.BLD[1]; N.P.x = b.door.x; N.P.y = b.door.y }); await ph.waitForTimeout(200);
   await ph.click('#act'); await ph.waitForTimeout(200); await ph.screenshot({ path: shots + '/17_phone_ex.png' });
   log('ERRORS', errs);
-  await b.close();
+  await b.close(); require('fs').rmSync(dir, { recursive: true, force: true });
 })();

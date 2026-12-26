@@ -26,6 +26,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #loc{flex:1 1 160px;white-space:normal}
 #obj{margin-top:6px;display:inline-block;max-width:min(640px,100%);background:#fffbe9;border:3px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 var(--ink);padding:5px 9px;font-size:13px}
 #menuBtn{pointer-events:auto;position:fixed;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:none}
+@media (max-width:700px){.topmenu #menuBtn{top:max(16px,env(safe-area-inset-top));bottom:auto;right:6px;width:48px;height:48px;padding:0;overflow:hidden;font-size:0}.topmenu #menuBtn::before{content:'☰';font-size:22px}}
 #act{pointer-events:auto;position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:none;min-height:56px;font-size:17px;padding:10px 22px;background:var(--mustard)}
 @media (max-width:560px){#act{bottom:max(68px,calc(env(safe-area-inset-bottom) + 62px));width:max-content;max-width:92vw}}
 #act:active{transform:translate(calc(-50% + 2px),2px)}
@@ -98,6 +99,7 @@ table.ex button{padding:4px 9px;font-size:13px}
 .rvw{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;border:3px solid var(--ink);border-radius:6px;margin:0 0 10px}
 .rvp{display:flex;gap:10px;justify-content:center;margin:8px 0}.rvp>div{flex:1;max-width:120px;text-align:center;font-size:12.5px;line-height:1.3}.rvp b{display:block;font-size:13.5px;margin-top:4px}.tk{position:relative;height:112px;border:3px solid var(--ink);border-top:0;border-radius:0 0 12px 12px;background:#2b2036;overflow:hidden}.tk i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8effdc,#1C8B8E 40%,#14585f);transition:height .45s ease-out}.tk u{position:absolute;left:0;width:55%;height:4px;background:var(--mustard);box-shadow:0 0 0 1.5px var(--ink);transform:translateY(2px)}.tk u.rd{left:0;width:100%;height:3px;background:var(--tomato)}.rvp .ok .tk{box-shadow:0 0 0 4px #8fbf3a}
 .rvh{display:flex;align-items:center;gap:8px;margin:6px 0;padding:4px 6px;border-radius:8px;font-size:13px;line-height:1.25}.rvh svg{flex:none}.rvh span{flex:1}.rvh button{min-height:44px;padding:6px 10px}.rvh.hum{background:#fbe7a8;box-shadow:0 0 0 2px var(--mustard)}.hpg{display:grid;grid-template-columns:minmax(42px,.8fr) repeat(5,minmax(0,1fr)) minmax(42px,.8fr);gap:2px;max-width:470px;margin:4px auto}.hpt{padding:0;min-width:0;min-height:0;aspect-ratio:1;border:2px solid #6b7fa8;border-radius:5px;background:#dbe6fa;box-shadow:none;overflow:hidden}.hpt svg{display:block;width:100%;height:100%}.hpt.hum{background:#fbe7a8;border-color:var(--mustard)}.hpr{transform-origin:30px 30px;transition:transform .16s}.hpr path{fill:none;stroke-width:21;stroke:#18181B}.hpr .c{stroke-width:13;stroke:#7d8fb5}.hpr .h{fill:#5f6f95;stroke:#18181B;stroke-width:3}.hpt.hot .c{stroke:#f08a2c}.hpt.hot .h{fill:#ffd35a}.hpi{display:none;fill:#fff;stroke:#7fa8d8;stroke-width:2;opacity:.93}.hpt.frz .hpi{display:block}.hpt.frz{background:#c3d5f3}.hpf{display:none;fill:#fff;stroke:#8a93ab;stroke-width:1.5}.hpf.on{display:block}.hpo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.05;opacity:.75;overflow:hidden}.hpo img{width:38px;height:27px;object-fit:contain;filter:grayscale(.7)}.hpo.hot{opacity:1}.hpo.hot img{filter:drop-shadow(0 0 6px #ff9a2c)}.hpo.hot b{color:#b84c00}.hpo.b{grid-column:3/6!important;flex-direction:row;gap:5px}.hpo.src{font-size:12px;opacity:1}
+#dgb{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:none;gap:8px;width:max-content;max-width:96vw;justify-content:center}#dgb button{min-height:50px;padding:6px 10px;font-size:14px}#dgb .hum{background:var(--mustard)}
 .rvm{min-height:38px;margin:6px 0;font-size:14px}
 .gim{display:flex;gap:8px;align-items:flex-start}.gim>img{flex:none;border:3px solid var(--ink);border-radius:8px;object-fit:cover;background:#fbeed6}.gim .bubble{flex:1;margin:0 0 12px;padding:8px 10px;font-size:14px;line-height:1.35}.gim .bubble:after{display:none}
 .bay{background:#1b1730 center/100% 100%;border:3px solid var(--ink);border-radius:8px;padding:clamp(34px,10%,52px) 12px;display:flex;justify-content:center}
@@ -213,7 +215,7 @@ const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_C
 const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
 const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
 const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
-const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=15;
+const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=16;
 const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
 const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
 
@@ -230,11 +232,11 @@ function freshState(seed){
   const idx=[...crates.keys()].sort(()=>r()-.5);
   crates[idx[0]].c='pod';for(let k=1;k<=3;k++){crates[idx[k]].c='parts';crates[idx[k]].n=1+Math.floor(r()*2)}
   const mult={};for(const m in MARKETS){mult[m]={};for(const g of GOODS)mult[m][g.id]=+(0.92+r()*0.16).toFixed(3)}
-  return addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
+  return addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
     loc:'hollow',pos:{x:240,y:322},mult,folk:0,heat:0,
     colony:{phase:1,given:{food:0,fuel:0,parts:0,medicine:0}},
     warehouse:{crates,opened:[]},pod:{found:false,choice:null},crew:[],shipParts:[],
-    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null}))))))))))))));
+    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null})))))))))))))));
 }
 // schema 2 (expanded slice): bank, ship slots, hull, gear, Warehouse B, codex, flight
 function addV2(o){
@@ -270,7 +272,7 @@ function addV4(o){
     o.local[k]={wh:{crates:cr,opened:[]},given:Object.fromEntries(Object.keys(L.need).map(g=>[g,0])),done:false}}
   o.schema=4;return o;
 }
-function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o)}return o}
+function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o)}return o}
 function validSave(o){
   if(!o||typeof o!=='object'||o.schema!==SCHEMA)return 'unknown save version';
   const num=v=>typeof v==='number'&&isFinite(v);
@@ -290,6 +292,7 @@ function validSave(o){
   if(badLib(o.lib))return 'bad charter';
   if(badRiver(o.river))return 'bad river';
   if(badThaw(o.thaw))return 'bad thaw';
+  if(badForge(o.forge))return 'bad forge';
   if(!o.pos||!num(o.pos.x)||!num(o.pos.y))return 'bad position';
   if(!num(o.bank)||!num(o.hull)||!o.ship||!o.gear||!Array.isArray(o.whB?.crates)||!Array.isArray(o.codex))return 'bad ship or bank';
   for(const k in LOCAL){const l=o.local?.[k];if(!Array.isArray(l?.wh?.crates)||!Array.isArray(l.wh.opened)||Object.keys(LOCAL[k].need).some(g=>!num(l.given?.[g])))return 'bad local jobs'}
@@ -322,6 +325,7 @@ function readSave(){
 /*__LIBERTY__*/
 /*__MOSS__*/
 /*__THAW__*/
+/*__FORGE__*/
 /*__ROOMS__*/
 /* ---------------- economy ---------------- */
 const curMarket=()=>MARKETS[S.loc];
@@ -457,10 +461,10 @@ const THIN={lamp:14,palm:22,totem:20,stack:44,mast:22,holo:36,vent:44};
 let LAY=0,PLAY=0;   // which version of the town is laid out, and which is painted
 function setLayout(k){dropRoom();
   if(CUR===k&&LAY===rivLay(k))return;CUR=k;LAY=rivLay(k);const C=CITY[k];W=C.W;RIVERS=C.rivers;BRIDGES=C.bridges.map(asRect);SHIP={...C.ship,w:124,h:540};
-  BLD=[{id:'lark',name:'Merry Lark',x:SHIP.x,y:SHIP.y,w:SHIP.w,h:SHIP.h,open:true,pad:true},...(k==='moss'?rivBld(C.bld(B0)):k==='rime'?thBld(C.bld(B0)):C.bld(B0))];
+  BLD=[{id:'lark',name:'Merry Lark',x:SHIP.x,y:SHIP.y,w:SHIP.w,h:SHIP.h,open:true,pad:true},...(k==='moss'?rivBld(C.bld(B0)):k==='rime'?thBld(C.bld(B0)):k==='cinder'?fgBld(C.bld(B0)):C.bld(B0))];
   for(const b of BLD)b.door={x:b.x+b.w/2,y:b.y+b.h+(b.pad?44:24)};
-  DECOR=(k==='moss'?rivDecor(C.decor()):k==='rime'?thDecor(C.decor()):C.decor()).map(([img,cx,base,sw0,solid=1])=>{const m=ART_META[k][img]||[100,100,100],home=img.startsWith('home'),sw=home?sizeOf(img).sw:sw0,sh=sw*m[1]/m[0];
-    const w=THIN[img]||(img==='cactus'?sw*.4:img==='tree'?sw*(CITY[k].plantPots?.6:.3):sw*.9),h=home?sh*.76:img==='bath'?sh*.62:Math.min(sh*.42,34);return{img,cx,base,sw,sh,solid,home,x:cx-w/2,y:base-h,w,h}});
+  DECOR=(k==='moss'?rivDecor(C.decor()):k==='rime'?thDecor(C.decor()):k==='cinder'?fgDecor(C.decor()):C.decor()).map(([img,cx,base,sw0,solid=1])=>{const m=ART_META[k][img]||[100,100,100],home=img.startsWith('home'),sw=home?sizeOf(img).sw:sw0,sh=sw*m[1]/m[0];
+    const w=THIN[img]||(img==='cactus'?sw*.4:img==='tree'?sw*(CITY[k].plantPots?.6:.3):sw*.9),h=home?sh*.76:img==='bath'?sh*.62:img==='dayoff'?sh*.7:Math.min(sh*.42,34);return{img,cx,base,sw,sh,solid,home,x:cx-w/2,y:base-h,w,h}});
   NPC=makeFolk(C,k);
   GW=Math.ceil(W.w/CELL);GH=Math.ceil(W.h/CELL);BLOCK=new Uint8Array(GW*GH);
   for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)BLOCK[gy*GW+gx]=blockedPx(gx*CELL+CELL/2,gy*CELL+CELL/2)?1:0;
@@ -702,7 +706,9 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(wig&&wig.live){if(k==='arrowleft'||k==='a'){wigPress(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){wigPress(1);e.preventDefault()}return}
   if(wig&&!wig.live&&k==='escape'&&!modalOpen()){hideEsc();e.preventDefault();return}
-  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski')openMenu();e.preventDefault();return}
+  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge')openMenu();e.preventDefault();return}
+  if(scene==='forge'){if(!modalOpen()&&/^([adfj ]|arrow(left|right))$/.test(k)){if(!e.repeat)forgeHit(k==='a'||k==='f'||k==='arrowleft'?'b':'h');e.preventDefault()}return}
+  if(scene==='dig'){if(!modalOpen()){if(/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))digUndo();else if(!e.repeat&&k==='h')digHint()}return}
   if(scene==='ski'){if(!modalOpen()&&/^([wasdf]|arrow.*| )$/.test(k)){if(k==='f')skiFlare();else keys.add(k);e.preventDefault()}return}
   if(scene==='boat'){if(!modalOpen()&&/^([wasd]|arrow.*| )$/.test(k)){if(k===' ')boatHush();else keys.add(k);e.preventDefault()}return}
   if(scene==='flight'&&!modalOpen()){flightKey(k,true,e);return}
@@ -717,6 +723,8 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='
 addEventListener('blur',()=>keys.clear());
 cv.addEventListener('pointerdown',e=>{
   unlockAudio();
+  if(scene==='forge'){forgeTouch(e);e.preventDefault();return}
+  if(scene==='dig'){digTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='ski'){if(SKI&&!modalOpen()){SKI.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
   if(scene==='boat'){if(BOAT&&!modalOpen()){BOAT.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
   if(scene==='room'){if(!modalOpen())roomTap((e.clientX-VW/2)/ZOOM+cam.x,(e.clientY-VH/2)/ZOOM+cam.y);return}
@@ -742,6 +750,8 @@ function step(dt){
   if(scene==='slip'){stepSlip(dt);return}
   if(scene==='boat'){if(!modalOpen())stepBoat(dt);return}
   if(scene==='ski'){if(!modalOpen())stepSki(dt);return}
+  if(scene==='dig'){if(!modalOpen())stepDig(dt);return}
+  if(scene==='forge'){if(!modalOpen())stepForge(dt);return}
   if(sparkle){sparkle.t+=dt;if(sparkle.t>.22)sparkle=null}
   if(scene==='room'){stepRoom(dt);return}
   if(scene!=='city'||modalOpen()){loyalT=1.6;P.moving=false;return}
@@ -777,11 +787,13 @@ function walk(dt){
 
 /* ---------------- render ---------------- */
 function render(){
-  cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.setTransform(DPR,0,0,DPR,0,0);document.body.classList.toggle('topmenu',scene==='dig'||scene==='forge');   // the foot of the screen is for thumbs
   if(scene==='flight'){renderFlight();return}
   if(scene==='slip'){renderSlip();return}
   if(scene==='boat'){renderBoat();return}
   if(scene==='ski'){renderSki();return}
+  if(scene==='dig'){renderDig();return}
+  if(scene==='forge'){renderForge();return}
   if(scene==='room'){renderRoom();return}
   if(scene!=='city'){cx.fillStyle='#1a1420';cx.fillRect(0,0,VW,VH);if(scene==='brass')drawBrassBG();else if(scene==='landing')drawLanding();return}
   const hw=VW/2/ZOOM,hh=VH/2/ZOOM;
@@ -801,7 +813,7 @@ function render(){
     cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,an=i*Math.PI/4+k;cx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
   const vis=MUG.filter(m=>m.st!=='gone');
   // painter's order: everything stands on its ground line
-  const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
+  const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);fgDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
   let ai=0;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
   for(const d of SCENERY){while(ai<act.length&&act[ai].base<=d.base)act[ai++].go();
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
@@ -860,7 +872,7 @@ function updateHUD(){
   if(!S||(scene!=='city'&&scene!=='brass'&&scene!=='flight'&&scene!=='room'))return;
   const where=scene==='room'?roomPlace():scene==='flight'?`In flight to ${MARKETS[F.to].short} · ${Math.round(F.dist/10)/100}k`:scene==='brass'?'Brasshaven · Dome Docks':`${MARKETS[S.loc].name} · ${districtAt(P.x,P.y)}${S.bruised?' · Nova is bruised':''}`;
   const nd=scene==='city'&&!modalOpen()?nearDoor():null,sp=scene==='room'?roomNear():!nd&&scene==='city'&&!modalOpen()&&!wig?nearSpot():null,fk=scene==='city'?forkTick():-1;
-  const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+loyalTodo(),zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
+  const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+loyalTodo(),zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
   if(key===hudKey)return;hudKey=key;$('mapBtn').style.display=scene==='city'&&willAboard()?'block':'none';$('songBtn').style.display=scene==='city'&&zevAlong()?'block':'none';$('songBtn').style.left=willAboard()?'146px':'72px';
   $('locT').textContent=`${where} · Day ${S.day}`;
   $('crT').textContent=(S.credits<0?`${S.credits} (debt)`:S.credits)+(S.bank>0?` +${S.bank} banked`:'');
@@ -869,7 +881,7 @@ function updateHUD(){
   $('heT').textContent=S.heat;$('fhT').textContent=(S.folk>0?'+':'')+S.folk;
   $('foC').style.display=fk>=0?'':'none';if(fk>=0){$('foT').textContent=FORK[fk]+' '+'▮'.repeat(fk)+'▯'.repeat(4-fk);$('foC').className='chip fk'+fk}
   guiseChip();
-  $('obj').textContent=scene==='flight'?flightHint():objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+loyalTodo();
+  $('obj').textContent=scene==='flight'?flightHint():objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+loyalTodo();
   const a=$('act');
   if(nd){a.style.display='block';a.textContent=nd.pad?'Board the Merry Lark':nd.open?`Enter ${nd.name}`:`${nd.name} (closed)`;a.onclick=()=>enter(nd)}
   else if(sp){a.style.display='block';a.textContent=sp.t;a.onclick=()=>{sfx('open');P.path=null;sp.go()}}
@@ -1217,6 +1229,8 @@ const CODEX={
   flood:{t:'The night the river answered',b:'Six jars of old moss were rowed into Mosswater after dark. By four in the morning the river was awake, the gate was gone, and the Tithe Office had been declared a boat.'},
   heart:{t:"The ship's heart",b:'The survey ship that founded Rimefall froze into the lake ninety years ago. Her heart kept going, and heated every house in town. The Authority worked out what that would have cost, and took the heart as payment.'},
   whiteout:{t:'Two huts and a depot',b:'North of Rimefall there is nothing for a long way, and then a building full of hearts. A lamp is always lit in the huts. Nobody knows who lights them. The Sledge Driver says it is only polite not to ask.'},
+  sunday:{t:'Eleven years without a Sunday',b:'Cindergate used to stop once a week, when the big bell rang. The Citadel sent a bill for the lost hours, and took the clapper out of the bell as payment. Since then it goes Saturday, and then it goes Monday.'},
+  games:{t:'The Foundry Games',b:'Once a year the foundries of Cindergate compete in front of the whole city. The Citadel owns the hall, the hammer and the judge, and had never lost. In the third round you may make anything you like. The rule was there all along.'},
   river:{t:'The glowing river',b:'The moss under the river gives off its own light, brightest after rain. Dried, it makes a good fever medicine. The Authority taxes the jars, so the jars are often labelled "soup".'},
   ...CITY_CODEX,
   jon:{t:'Big Jon',b:'Loads freight on Hollow Rock, one-handed when nobody is counting. Calm, patient, and the reason several muggers have taken up other work. He says he is thinking about the Merry Lark.'},
@@ -1365,6 +1379,7 @@ function openLocalStore(){
 function openKitchen(){
   if(S.loc==='moss'&&S.local.moss.done)return rivKitchen();
   if(S.loc==='rime'&&S.local.rime.done)return thKitchen();
+  if(S.loc==='cinder'&&S.local.cinder.done)return fgKitchen();
   const L=LOCAL[S.loc],M=S.local[S.loc];let rows='';
   if(!M.done)for(const [g,n] of Object.entries(L.need)){const G=GOODS.find(x=>x.id===g),got=M.given[g];
     rows+=`<p><span class="gi" style="background:${G.col}"></span><b>${G.name}</b> ${got}/${n} · in hold ${S.cargo[g]}<div class="bar"><i style="width:${Math.min(100,got/n*100)}%"></i></div>
@@ -1671,7 +1686,7 @@ function musicTick(){
   const beat=60/76/2;   // eighth notes at 76 bpm
   while(AU.next<c.currentTime+.4){
     const t=AU.next,s=AU.step,ch=CHORDS[Math.floor(s/16)%4];
-    if(SET.music&&SET.sound){
+    if(SET.music&&SET.sound&&scene!=='forge'){
       if(s%16===0)for(const n of ch.slice(0,3)){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o2.type='sawtooth';o.frequency.value=mf(n);o2.frequency.value=mf(n)*1.004;
         f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+1.2);g.gain.setValueAtTime(.05,t+beat*16-1);g.gain.linearRampToValueAtTime(0,t+beat*16+.3);
         o.connect(f);o2.connect(f);f.connect(g);g.connect(AU.music);o.start(t);o2.start(t);o.stop(t+beat*16+.4);o2.stop(t+beat*16+.4)}
@@ -1686,7 +1701,7 @@ function musicTick(){
 /* ---------------- flow: title, new game, continue ---------------- */
 let pendingSeed=newSeed();
 function toTitle(){
-  dropRoom();BOAT=null;SKI=null;
+  dropRoom();BOAT=null;SKI=null;FORGE=null;if(DIG){DIG=null;digBar(false)}
   scene='title';showHUD(false);$('title').style.display='flex';
   $('fc').style.display='none';pendingSeed=newSeed();$('seedLine').textContent=`New game seed: ${pendingSeed}`;
   $('newBtn').disabled=$('impBtn').disabled=false;const r=readSave();$('contBtn').disabled=!r;
@@ -1731,7 +1746,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene=
   syncMute();toTitle();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 })();
 $('guC').onclick=()=>{if(!modalOpen()&&scene==='city'&&!(wig&&wig.live)){P.path=null;keys.clear();openWardrobe()}};
-window.__nr={get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
+window.__nr={get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
 </script>
 </body>
 </html>

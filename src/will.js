@@ -90,7 +90,7 @@ function scoutMarks(){const M=[],k=S.loc,at=id=>BLD.find(b=>b.id===id)?.door,q=s
   if(!bennyAboard()&&k==='cinder'){const n=bennyNPC();if(n)M.push({k:'☻',c:'#9fe07a',x:n.x,y:n.y,t:S.benny.met?'Brother Benny':'A cook with a noisy boiler'})}
   if(!zevAboard()&&k==='halfway'){const n=zevNPC();if(n)M.push({k:'☻',c:'#9fe07a',x:n.x,y:n.y,t:S.zev.met?'Zev':'A musician, mid-argument'})}
   if(!marenAboard()&&k==='rime'){const n=marenNPC();if(n)M.push({k:'☻',c:'#9fe07a',x:n.x,y:n.y,t:S.maren.met?'Lady Maren':'A woman with a wrench and an opinion'})}
-  libMarks(M,k);rivMarks(M,k);thMarks(M,k);return M}
+  libMarks(M,k);rivMarks(M,k);thMarks(M,k);fgMarks(M,k);return M}
 function openMap(){if(!willAboard()||scene!=='city'||CUR!==S.loc)return;const M=scoutMarks();
   openModal(`<h2 class="h">Will's map · ${MARKETS[S.loc].short}</h2><canvas id="mapC" role="img" aria-label="Map of ${MARKETS[S.loc].short}"></canvas><div class="mapl">${M.map((m,i)=>`<button data-m="${i}"><i style="background:${m.c}">${m.k}</i><span>${m.t}</span></button>`).join('')||'<p>"Nothing left worth chalking. We cleaned this place out."</p>'}</div>
   <p class="small">Tap the map, or a line above, and Nova sets off.</p><div class="row"><button data-m="ship">Back to the ship</button><button data-close>Fold it up</button></div>`);

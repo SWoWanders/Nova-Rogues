@@ -16,9 +16,10 @@ s=s.replace('/*__LOYAL__*/',open(os.path.join(os.path.dirname(os.path.abspath(sr
 s=s.replace('/*__LIBERTY__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'liberty.js')).read())
 s=s.replace('/*__MOSS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'moss.js')).read())
 s=s.replace('/*__THAW__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'thaw.js')).read())
+s=s.replace('/*__FORGE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'forge.js')).read())
 s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'rooms.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
-SMALL=15000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
+SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
 def bare(f):   # a WebP without the content-credentials label that the shared folder adds to it (about 6 KB)
     b=open(f,'rb').read();out=b'';i=12
     while i+8<=len(b):
@@ -61,6 +62,9 @@ put('__RIV_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f
 put('__RIV_ART__',json.dumps({k:url(f'art/story/{k}.webp') for k in ('river_low','river_high','sluice','raft','boat_nova','boat_launch','b_water','b_log','b_turtle','b_rock','b_sand','b_lily','b_lantern','b_jar','b_buoy')}))
 put('__TH_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'boiler_keeper':('laugh','squint','flat'),'sledge_driver':('smile','puzzled','shiver'),'tithe':('bored','smug','panic')}.items()}))
 put('__TH_ART__',json.dumps({k:url(f'art/story/{k}.webp') for k in ('rime_cold','rime_thaw','rime_depot','old_cold','old_warm',*('k_'+q for q in 'hut flag cairn rock beast crevasse drift wreck depot heart sign mobile snow'.split()))}))
+put('__FG_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'bell_founder':('tired','defiant','smile'),'tunneller':('sniff','cheer','alarm'),'tithe':('bored','smug','panic')}.items()}))
+put('__FG_ART__',json.dumps({**{k:url(f'art/story/{k}.webp') for k in ('cinder_tired','cinder_vault','cinder_sunday',*('f_'+q for q in 'hall anvil hearth press desk lump bar rivet sheet tongue'.split()),*('d_'+q for q in 'floor wall plate gate cart stones stairs lamp'.split()))},'clerk':url('sprites/folk/tithe_clerk_cinder_idle.webp')}))
+put('__FORGE_SPR__',url('sprites/nova_forge.webp'))
 put('__SKI_SPR__',url('sprites/nova_ski.webp'))
 put('__ROOM_ART__',json.dumps({f[:-5]:url('art/rooms/'+f) for f in sorted(os.listdir(os.path.join(root,'art/rooms'))) if f.endswith('.webp')}))
 put('__GIMBAL__',json.dumps(dict(src=url('sprites/gimbal_idle.webp'),meta=load('sprites/gimbal_meta.json'))))
