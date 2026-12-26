@@ -22,6 +22,7 @@ const folkName=(city,img)=>img==='npc_docker'?'colony_dockworker':FOLK_OF[city]?
 // sprites are fetched when Nova is a screen or so away and let go again further off, to stay light on phones
 let folkT=0;
 function loadFolk(){const near={};for(const n of NPC){const d=Math.hypot(P.x-n.x,P.y-n.y);near[n.who]=Math.min(near[n.who]??1e9,d)}
+  if(near.big_jon!=null&&S.jon.st!=='done')near.big_jon_crate=near.big_jon;   // his sheets with the crate in his arms
   for(const k in FOLK_IMG)if(!(near[k]<2000))delete FOLK_IMG[k];
   for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H).then(()=>o[a]=i);i.src=FOLK_META[k][a]}}}
 function keepersOf(city){return Object.entries(KEEPERS[city]||{}).flatMap(([id,[k,say]],i)=>{const b=BLD.find(b=>b.id===id);if(!b)return [];const role=KEEP_WHO[k],who=role?(city==='hollow'?role:role+'_'+city):k;

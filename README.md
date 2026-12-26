@@ -294,6 +294,8 @@ An artifact version holds at most 512 files. `build_game.py` puts every picture 
 
 **Old page, new pictures.** `build_game.py` writes the size of every sheet into the page (`__SHEETS__`), and `blitCell` cuts by that size. If a browser holds an older picture or page, the game asks for the picture once more with its size in the address; if it still differs, it cuts by the frame count it can work out and shows "This game has just been updated. Save, then refresh the page". Always rebuild the page after changing any sheet.
 
+**Big Jon's crate.** While he carries the flour he is drawn from `big_jon_crate_walk` and `big_jon_crate_idle`, painted with both arms round the crate; `crate_flour.webp` is the same crate on the ground. Sources: `characters/repaint/jon_crate/`.
+
 **Walks.** The far leg is shaded slightly cooler, using a render of the 3D model with each leg in its own flat colour, because two legs in the same grey seemed to swap when they crossed. Nova's feet are also held level when he walks toward us. Robes and long coats are left as painted. Scripts: `characters/repaint/walkfix/`.
 
 ## Speed on phones (2026-12-26)

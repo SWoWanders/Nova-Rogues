@@ -60,15 +60,12 @@ function followNova(n,dt,near,settle,hello){const start=near+JON_START-JON_NEAR;
   while(s>0&&TRAIL.length){const t=TRAIL[0],dx=t.x-n.x,dy=t.y-n.y,d=Math.hypot(dx,dy);if(d>.5)n.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
     if(d<=s){n.x=t.x;n.y=t.y;s-=d;went+=d;TRAIL.shift()}else{n.x+=dx/d*s;n.y+=dy/d*s;went+=s;s=0}}
   n.moving=true;n.hx=n.x;n.hy=n.y;n.ph+=went/(STRIDE_M*FOLK_META[n.who].leg/.86*SPR_META.ppu*NOVA_SCALE*(n.who==='big_jon'?1.25:1));return true}
-// the crate rides on his back, so both arms can swing: in front of him when he walks away from us, behind him otherwise. Before the meeting it sits at his feet.
-function jonCrate(x,y,k=1){cx.save();cx.translate(x,y);cx.scale(k,1);cx.lineJoin='round';cx.strokeStyle='#18181B';cx.lineWidth=2.5;cx.fillStyle='#b9803f';cx.fillRect(-15,-24,30,24);cx.fillStyle='#8a5a2a';cx.fillRect(-15,-8,30,8);
-  cx.strokeRect(-15,-24,30,24);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-15,-16);cx.lineTo(15,-16);cx.moveTo(-15,-8);cx.lineTo(15,-8);cx.stroke();
-  cx.fillStyle='#D93829';cx.beginPath();cx.arc(0,-12,5,0,7);cx.fill();cx.stroke();cx.restore()}
-function drawJon(n){const st=S.jon.st,away=n.sector>=5,side=n.sector===0||n.sector===1?-1:n.sector===3||n.sector===4?1:0,bob=n.moving?Math.abs(Math.sin(n.ph*Math.PI*2))*-1.6:0;
-  const pack=()=>jonCrate(n.x+side*(n.sector===1||n.sector===3?9:15),n.y-(n.sector===2?41:36)+bob,side&&n.sector!==1&&n.sector!==3?.62:n.sector===2?1.3:1);
+// With the crate he has sheets of his own (big_jon_crate), with both arms round it. Before the meeting the same crate stands on the ground beside him.
+const JON_CRATE=new Image();JON_CRATE.src=__JON_CRATE__;
+function jonCrate(x,y){const w=32*NOVA_SCALE,h=w*63/64;cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(x,y-6,17,7,0,0,7);cx.fill();if(JON_CRATE.width)cx.drawImage(JON_CRATE,x-w/2,y-h,w,h)}
+function drawJon(n){const st=S.jon.st;
   if(st==='new'&&n.forS===S){const f=n.crate||(n.crate={x:n.hx+34,y:n.hy+4});if(f.y<=n.y)jonCrate(f.x,f.y);drawFolk(n);if(f.y>n.y)jonCrate(f.x,f.y);return}
-  if(st==='walk'){if(away){drawFolk(n);pack()}else{pack();drawFolk(n)}return}
-  drawFolk(n)}
+  drawFolk(st==='walk'&&FOLK_IMG.big_jon_crate?.[n.moving?'walk':'idle']?{...n,who:'big_jon_crate'}:n)}
 const jonTodo=()=>S.loc!=='hollow'?(S.jon.st==='walk'?' Big Jon is waiting on Hollow Rock with a crate of flour.':''):S.jon.st==='walk'?' Walk with Big Jon to the Food Cupboard.':S.jon.st==='new'&&S.credits>=0?' A very tall man in the Starport is asking for help.':S.jon.st==='done'&&S.colony.phase>1?' Big Jon has packed his bag. He is near the Food Cupboard.':'';
 function jonSpot(){const n=jonNPC();if(!n||n.forS!==S||S.jon.st==='walk'||jonAlong()||Math.hypot(P.x-n.x,P.y-n.y)>64)return null;
   return S.jon.st==='new'?{t:S.jon.met?'Talk to Big Jon':'Talk to the tall man',go:jonMeet}:{t:'Talk to Big Jon',go:jonChat}}
@@ -84,7 +81,7 @@ function jonMeet(){if(S.jon.met)return jonAsk('steady',S.jon.joke?'"You came bac
      ['Nova, of the Merry Lark. Need a hand?',()=>{S.jon.met=true;jonAsk('laugh','"I know who you are. I heard you land. Everybody heard you land." He holds out a hand the size of a dinner plate. "Jon. People put a Big in front. I never asked them to."')}]])}
 function jonAsk(face,text){jonPage(face,text,[["I'll walk with you",jonGo],...(S.jon.joke?[]:[['I could sell that for you',()=>{S.jon.joke=true;jonAsk('stern','"No." He waits. The dust settles. "I am going to decide that was a joke. I like jokes."')}]]),['Not right now',null]],
     'He wants to take it to the Food Cupboard, south across the canal. "A man my size with a Tithe crate gets asked questions. Two men with a crate are just moving house."')}
-function jonGo(){const n=jonNPC();S.jon.st='walk';S.jon.x=Math.round(n.x);S.jon.y=Math.round(n.y);n.path=null;n.crate=null;n.lag=false;n.say=JON_SAY.walk;n.i=0;n.near=true;sfx('open');closeModal();toast('Big Jon shoulders the crate. Walk with him to the Food Cupboard')}
+function jonGo(){const n=jonNPC();S.jon.st='walk';S.jon.x=Math.round(n.x);S.jon.y=Math.round(n.y);n.path=null;n.crate=null;n.lag=false;n.say=JON_SAY.walk;n.i=0;n.near=true;sfx('open');closeModal();toast('Big Jon picks up the crate. Walk with him to the Food Cupboard')}
 function jonArrive(n){S.jon.st='done';n.hx=n.x;n.hy=n.y;n.path=null;n.st='stand';n.t=0;n.say=JON_SAY.done;n.i=0;n.near=true;P.path=null;P.moving=false;keys.clear();
   S.folk=clamp(S.folk+4,-100,100);const hurt=S.bruised;S.bruised=false;sfx('reward');save(true);
   jonPage('laugh',`He puts the crate down the way other people put down a hat. Mother Ansel looks at the flour, then at the two of you. "Bread by tonight. Sit. Eat. That was not a question." Big Jon is already sitting.`,

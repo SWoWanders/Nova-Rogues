@@ -53,6 +53,7 @@ for k in fm:
     for a in ('walk','idle','play'):
         if a!='play' or os.path.exists(f'{root}/sprites/folk/{k}_play.webp'):fm[k][a]=url(f'sprites/folk/{k}_{a}.webp')
 put('__FOLK_META__',json.dumps(fm))
+put('__JON_CRATE__',json.dumps(url('sprites/folk/crate_flour.webp')))
 put('__JON_FACE__',json.dumps({f:url(f'sprites/folk/face_big_jon_{f}.webp') for f in ('steady','laugh','stern')}))
 put('__BENNY_FACE__',json.dumps({f:url(f'sprites/folk/face_brother_benny_{f}.webp') for f in ('laugh','frown','gentle')}))
 put('__WILL_FACE__',json.dumps({f:url(f'sprites/folk/face_will_{f}.webp') for f in ('grin','alert','sheepish')}))
