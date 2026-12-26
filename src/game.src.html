@@ -913,8 +913,8 @@ function objective(){
 }
 function shipTodo(){const w=S.wear,c=S.cloak;if(w.sys)return w.found?` Fit the spare ${PART[w.part].t} aboard the Merry Lark.`:` ${BAYS[w.sys].name} trouble: find a ${PART[w.part].t} in ${MARKETS[w.city].short}.`;return c.seen&&!c.built?` Cloak: ${c.found.length} of 6 parts.`:''}
 function updateHUD(){
-  if(!S||(scene!=='city'&&scene!=='brass'&&scene!=='flight'&&scene!=='room'))return;
-  const where=scene==='room'?roomPlace():scene==='flight'?`In flight to ${MARKETS[F.to].short} · ${Math.round(F.dist/10)/100}k`:scene==='brass'?'Brasshaven · Dome Docks':`${MARKETS[S.loc].name} · ${districtAt(P.x,P.y)}${S.bruised?' · Nova is bruised':''}`;
+  if(!S||(scene!=='city'&&scene!=='brass'&&scene!=='flight'&&scene!=='room'&&scene!=='apron'))return;
+  const where=scene==='room'?roomPlace():scene==='flight'?`In flight to ${MARKETS[F.to].short} · ${Math.round(F.dist/10)/100}k`:scene==='brass'?'Brasshaven · Dome Docks':scene==='apron'?'Corrow · outside Vesperhold':`${MARKETS[S.loc].name} · ${districtAt(P.x,P.y)}${S.bruised?' · Nova is bruised':''}`;
   const nd=scene==='city'&&!modalOpen()?nearDoor():null,sp=scene==='room'?roomNear():!nd&&scene==='city'&&!modalOpen()&&!wig?nearSpot():null,fk=scene==='city'?forkTick():-1;
   const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,jobs().list.join('|'),scene==='flight'?flightHint():'',zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
   if(key===hudKey)return;hudKey=key;$('mapBtn').style.display=scene==='city'&&willAboard()?'block':'none';$('songBtn').style.display=scene==='city'&&zevAlong()?'block':'none';$('songBtn').style.left=willAboard()?'146px':'72px';
