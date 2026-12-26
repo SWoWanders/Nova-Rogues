@@ -99,7 +99,7 @@ table.ex button{padding:4px 9px;font-size:13px}
 .rvw{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;border:3px solid var(--ink);border-radius:6px;margin:0 0 10px}
 .rvp{display:flex;gap:10px;justify-content:center;margin:8px 0}.rvp>div{flex:1;max-width:120px;text-align:center;font-size:12.5px;line-height:1.3}.rvp b{display:block;font-size:13.5px;margin-top:4px}.tk{position:relative;height:112px;border:3px solid var(--ink);border-top:0;border-radius:0 0 12px 12px;background:#2b2036;overflow:hidden}.tk i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8effdc,#1C8B8E 40%,#14585f);transition:height .45s ease-out}.tk u{position:absolute;left:0;width:55%;height:4px;background:var(--mustard);box-shadow:0 0 0 1.5px var(--ink);transform:translateY(2px)}.tk u.rd{left:0;width:100%;height:3px;background:var(--tomato)}.rvp .ok .tk{box-shadow:0 0 0 4px #8fbf3a}
 .rvh{display:flex;align-items:center;gap:8px;margin:6px 0;padding:4px 6px;border-radius:8px;font-size:13px;line-height:1.25}.rvh svg{flex:none}.rvh span{flex:1}.rvh button{min-height:44px;padding:6px 10px}.rvh.hum{background:#fbe7a8;box-shadow:0 0 0 2px var(--mustard)}.hpg{display:grid;grid-template-columns:minmax(42px,.8fr) repeat(5,minmax(0,1fr)) minmax(42px,.8fr);gap:2px;max-width:470px;margin:4px auto}.hpt{padding:0;min-width:0;min-height:0;aspect-ratio:1;border:2px solid #6b7fa8;border-radius:5px;background:#dbe6fa;box-shadow:none;overflow:hidden}.hpt svg{display:block;width:100%;height:100%}.hpt.hum{background:#fbe7a8;border-color:var(--mustard)}.hpr{transform-origin:30px 30px;transition:transform .16s}.hpr path{fill:none;stroke-width:21;stroke:#18181B}.hpr .c{stroke-width:13;stroke:#7d8fb5}.hpr .h{fill:#5f6f95;stroke:#18181B;stroke-width:3}.hpt.hot .c{stroke:#f08a2c}.hpt.hot .h{fill:#ffd35a}.hpi{display:none;fill:#fff;stroke:#7fa8d8;stroke-width:2;opacity:.93}.hpt.frz .hpi{display:block}.hpt.frz{background:#c3d5f3}.hpf{display:none;fill:#fff;stroke:#8a93ab;stroke-width:1.5}.hpf.on{display:block}.hpo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.05;opacity:.75;overflow:hidden}.hpo img{width:38px;height:27px;object-fit:contain;filter:grayscale(.7)}.hpo.hot{opacity:1}.hpo.hot img{filter:drop-shadow(0 0 6px #ff9a2c)}.hpo.hot b{color:#b84c00}.hpo.b{grid-column:3/6!important;flex-direction:row;gap:5px}.hpo.src{font-size:12px;opacity:1}
-#dgb,.tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:none;gap:8px;width:max-content;max-width:96vw;justify-content:center}#dgb button,.tbar button{min-height:50px;padding:6px 10px;font-size:14px}#dst{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;display:none;min-width:128px;min-height:58px;font-size:17px;touch-action:none}#dgb .hum{background:var(--mustard)}
+#dgb,.tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:none;gap:8px;width:max-content;max-width:96vw;justify-content:center}#dgb button,.tbar button{min-height:50px;padding:6px 10px;font-size:14px}#dst{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;display:none;min-width:128px;min-height:58px;font-size:17px;touch-action:none}.awr{columns:2;column-gap:28px;margin:0 0 8px;padding:0 0 0 22px;font-size:15px;line-height:1.55;color:#8a8272}@media(max-width:480px){.awr{columns:1}}.awr li.on{color:var(--ink);font-weight:800}#dgb .hum{background:var(--mustard)}
 .rvm{min-height:38px;margin:6px 0;font-size:14px}
 .gim{display:flex;gap:8px;align-items:flex-start}.gim>img{flex:none;border:3px solid var(--ink);border-radius:8px;object-fit:cover;background:#fbeed6}.gim .bubble{flex:1;margin:0 0 12px;padding:8px 10px;font-size:14px;line-height:1.35}.gim .bubble:after{display:none}
 .bay{background:#1b1730 center/100% 100%;border:3px solid var(--ink);border-radius:8px;padding:clamp(34px,10%,52px) 12px;display:flex;justify-content:center}
@@ -215,7 +215,7 @@ const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_C
 const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
 const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
 const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
-const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=17;
+const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=18;
 const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
 const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
 
@@ -232,11 +232,11 @@ function freshState(seed){
   const idx=[...crates.keys()].sort(()=>r()-.5);
   crates[idx[0]].c='pod';for(let k=1;k<=3;k++){crates[idx[k]].c='parts';crates[idx[k]].n=1+Math.floor(r()*2)}
   const mult={};for(const m in MARKETS){mult[m]={};for(const g of GOODS)mult[m][g.id]=+(0.92+r()*0.16).toFixed(3)}
-  return addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
+  return addV18(addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
     loc:'hollow',pos:{x:240,y:322},mult,folk:0,heat:0,
     colony:{phase:1,given:{food:0,fuel:0,parts:0,medicine:0}},
     warehouse:{crates,opened:[]},pod:{found:false,choice:null},crew:[],shipParts:[],
-    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null}))))))))))))))));
+    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null})))))))))))))))));
 }
 // schema 2 (expanded slice): bank, ship slots, hull, gear, Warehouse B, codex, flight
 function addV2(o){
@@ -272,7 +272,7 @@ function addV4(o){
     o.local[k]={wh:{crates:cr,opened:[]},given:Object.fromEntries(Object.keys(L.need).map(g=>[g,0])),done:false}}
   o.schema=4;return o;
 }
-function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o)}return o}
+function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o);if(o.schema===17)addV18(o)}return o}
 function validSave(o){
   if(!o||typeof o!=='object'||o.schema!==SCHEMA)return 'unknown save version';
   const num=v=>typeof v==='number'&&isFinite(v);
@@ -294,6 +294,7 @@ function validSave(o){
   if(badThaw(o.thaw))return 'bad thaw';
   if(badForge(o.forge))return 'bad forge';
   if(badDark(o.dark))return 'bad dark';
+  if(badAway(o.away))return 'bad away';
   if(!o.pos||!num(o.pos.x)||!num(o.pos.y))return 'bad position';
   if(!num(o.bank)||!num(o.hull)||!o.ship||!o.gear||!Array.isArray(o.whB?.crates)||!Array.isArray(o.codex))return 'bad ship or bank';
   for(const k in LOCAL){const l=o.local?.[k];if(!Array.isArray(l?.wh?.crates)||!Array.isArray(l.wh.opened)||Object.keys(LOCAL[k].need).some(g=>!num(l.given?.[g])))return 'bad local jobs'}
@@ -328,6 +329,7 @@ function readSave(){
 /*__THAW__*/
 /*__FORGE__*/
 /*__DARK__*/
+/*__AWAY__*/
 /*__ROOMS__*/
 /* ---------------- economy ---------------- */
 const curMarket=()=>MARKETS[S.loc];
@@ -463,10 +465,10 @@ const THIN={lamp:14,palm:22,totem:20,stack:44,mast:22,holo:36,vent:44};
 let LAY=0,PLAY=0;   // which version of the town is laid out, and which is painted
 function setLayout(k){dropRoom();
   if(CUR===k&&LAY===rivLay(k))return;CUR=k;LAY=rivLay(k);const C=CITY[k];W=C.W;RIVERS=C.rivers;BRIDGES=C.bridges.map(asRect);SHIP={...C.ship,w:124,h:540};
-  BLD=[{id:'lark',name:'Merry Lark',x:SHIP.x,y:SHIP.y,w:SHIP.w,h:SHIP.h,open:true,pad:true},...(k==='moss'?rivBld(C.bld(B0)):k==='rime'?thBld(C.bld(B0)):k==='cinder'?fgBld(C.bld(B0)):k==='vesper'?dkBld(C.bld(B0)):C.bld(B0))];
+  BLD=[{id:'lark',name:'Merry Lark',x:SHIP.x,y:SHIP.y,w:SHIP.w,h:SHIP.h,open:true,pad:true},...(k==='moss'?rivBld(C.bld(B0)):k==='rime'?thBld(C.bld(B0)):k==='cinder'?fgBld(C.bld(B0)):k==='vesper'?dkBld(C.bld(B0)):k==='halfway'?awBld(C.bld(B0)):C.bld(B0))];
   for(const b of BLD)b.door={x:b.x+b.w/2,y:b.y+b.h+(b.pad?44:24)};
-  DECOR=(k==='moss'?rivDecor(C.decor()):k==='rime'?thDecor(C.decor()):k==='cinder'?fgDecor(C.decor()):k==='vesper'?dkDecor(C.decor()):C.decor()).map(([img,cx,base,sw0,solid=1])=>{const m=ART_META[k][img]||[100,100,100],home=img.startsWith('home'),sw=home?sizeOf(img).sw:sw0,sh=sw*m[1]/m[0];
-    const w=THIN[img]||(img==='cactus'?sw*.4:img==='tree'?sw*(CITY[k].plantPots?.6:.3):sw*.9),h=home?sh*.76:img==='bath'?sh*.62:img==='dayoff'||img==='planetarium'?sh*.7:Math.min(sh*.42,34);return{img,cx,base,sw,sh,solid,home,x:cx-w/2,y:base-h,w,h}});
+  DECOR=(k==='moss'?rivDecor(C.decor()):k==='rime'?thDecor(C.decor()):k==='cinder'?fgDecor(C.decor()):k==='vesper'?dkDecor(C.decor()):k==='halfway'?awDecor(C.decor()):C.decor()).map(([img,cx,base,sw0,solid=1])=>{const m=ART_META[k][img]||[100,100,100],home=img.startsWith('home'),sw=home?sizeOf(img).sw:sw0,sh=sw*m[1]/m[0];
+    const w=THIN[img]||(img==='cactus'?sw*.4:img==='tree'?sw*(CITY[k].plantPots?.6:.3):sw*.9),h=home?sh*.76:img==='bath'?sh*.62:img==='dayoff'||img==='planetarium'?sh*.7:img==='departures'?sh*.42:Math.min(sh*.42,34);return{img,cx,base,sw,sh,solid,home,x:cx-w/2,y:base-h,w,h}});
   NPC=makeFolk(C,k);
   GW=Math.ceil(W.w/CELL);GH=Math.ceil(W.h/CELL);BLOCK=new Uint8Array(GW*GH);
   for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)BLOCK[gy*GW+gx]=blockedPx(gx*CELL+CELL/2,gy*CELL+CELL/2)?1:0;
@@ -709,8 +711,10 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(wig&&wig.live){if(k==='arrowleft'||k==='a'){wigPress(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){wigPress(1);e.preventDefault()}return}
   if(wig&&!wig.live&&k==='escape'&&!modalOpen()){hideEsc();e.preventDefault();return}
-  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge'||scene==='sky'||scene==='moth')openMenu();e.preventDefault();return}
+  if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge'||scene==='sky'||scene==='moth'||scene==='hull'||scene==='away')openMenu();e.preventDefault();return}
   if(scene==='moth'){if(!modalOpen()){if(/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='x'){if(!e.repeat)moDust();e.preventDefault()}}return}
+  if(scene==='away'){if(!modalOpen()&&/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}return}
+  if(scene==='hull'){if(!modalOpen()){const d=['w','d','s','a','arrowup','arrowright','arrowdown','arrowleft'].indexOf(k);if(d>=0){if(!e.repeat)hullPush(d%4);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))hullUndo();else if(!e.repeat&&k==='h')hullHint()}return}
   if(scene==='sky'){if(!modalOpen()){if(/^([wasd ]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))skyUndo();else if(!e.repeat&&k==='h')skyHint()}return}
   if(scene==='forge'){if(!modalOpen()&&/^([adfj ]|arrow(left|right))$/.test(k)){if(!e.repeat)forgeHit(k==='a'||k==='f'||k==='arrowleft'?'b':'h');e.preventDefault()}return}
   if(scene==='dig'){if(!modalOpen()){if(/^([wasd]|arrow.*)$/.test(k)){keys.add(k);e.preventDefault()}else if(!e.repeat&&(k==='u'||k==='backspace'||k==='z'))digUndo();else if(!e.repeat&&k==='h')digHint()}return}
@@ -729,6 +733,8 @@ addEventListener('blur',()=>keys.clear());
 cv.addEventListener('pointerdown',e=>{
   unlockAudio();
   if(scene==='moth'){if(MOTH&&!modalOpen()){MOTH.hold={x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'};e.preventDefault()}return}
+  if(scene==='away'){if(!modalOpen())flDown(e);e.preventDefault();return}
+  if(scene==='hull'){hullTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='sky'){skyTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='forge'){forgeTouch(e);e.preventDefault();return}
   if(scene==='dig'){digTap(e.clientX,e.clientY);e.preventDefault();return}
@@ -760,6 +766,8 @@ function step(dt){
   if(scene==='dig'){if(!modalOpen())stepDig(dt);return}
   if(scene==='forge'){if(!modalOpen())stepForge(dt);return}
   if(scene==='sky'){if(!modalOpen())stepSky(dt);return}
+  if(scene==='hull'){if(!modalOpen())stepHull(dt);return}
+  if(scene==='away'){if(!modalOpen())stepAway(dt);return}
   if(scene==='moth'){if(!modalOpen())stepMoth(dt);return}
   if(sparkle){sparkle.t+=dt;if(sparkle.t>.22)sparkle=null}
   if(scene==='room'){stepRoom(dt);return}
@@ -796,7 +804,7 @@ function walk(dt){
 
 /* ---------------- render ---------------- */
 function render(){
-  cx.setTransform(DPR,0,0,DPR,0,0);document.body.classList.toggle('topmenu',['dig','forge','sky','moth'].includes(scene));   // the foot of the screen is for thumbs
+  cx.setTransform(DPR,0,0,DPR,0,0);document.body.classList.toggle('topmenu',['dig','forge','sky','moth','hull','away'].includes(scene));   // the foot of the screen is for thumbs
   if(scene==='flight'){renderFlight();return}
   if(scene==='slip'){renderSlip();return}
   if(scene==='boat'){renderBoat();return}
@@ -804,6 +812,8 @@ function render(){
   if(scene==='dig'){renderDig();return}
   if(scene==='forge'){renderForge();return}
   if(scene==='sky'){renderSky();return}
+  if(scene==='hull'){renderHull();return}
+  if(scene==='away'){renderAway();return}
   if(scene==='moth'){renderMoth();return}
   if(scene==='room'){renderRoom();return}
   if(scene!=='city'){cx.fillStyle='#1a1420';cx.fillRect(0,0,VW,VH);if(scene==='brass')drawBrassBG();else if(scene==='landing')drawLanding();return}
@@ -824,7 +834,7 @@ function render(){
     cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,an=i*Math.PI/4+k;cx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
   const vis=MUG.filter(m=>m.st!=='gone');
   // painter's order: everything stands on its ground line
-  const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);fgDraw(act);dkDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
+  const act=[{base:P.y,go:drawNova}];for(const m of vis)act.push({base:m.y+(m.y===P.y?.1:0),go:()=>drawHood(m)});for(const m of TRP)act.push({base:m.y,go:()=>drawTrooper(m)});if(CUR==='cinder')act.push({base:boilerBase(),go:drawBoiler});willDraw(act);zevDraw(act);marenDraw(act);libDraw(act);rivDraw(act);thDraw(act);fgDraw(act);dkDraw(act);awDraw(act);for(const n of NPC)act.push({base:n.y,go:()=>drawNPC(n)});act.sort((a,b)=>a.base-b.base);
   let ai=0;cx.imageSmoothingEnabled=true;
   for(const d of SCENERY){while(ai<act.length&&act[ai].base<=d.base)act[ai++].go();
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
@@ -893,7 +903,7 @@ function updateHUD(){
   if(!S||(scene!=='city'&&scene!=='brass'&&scene!=='flight'&&scene!=='room'))return;
   const where=scene==='room'?roomPlace():scene==='flight'?`In flight to ${MARKETS[F.to].short} · ${Math.round(F.dist/10)/100}k`:scene==='brass'?'Brasshaven · Dome Docks':`${MARKETS[S.loc].name} · ${districtAt(P.x,P.y)}${S.bruised?' · Nova is bruised':''}`;
   const nd=scene==='city'&&!modalOpen()?nearDoor():null,sp=scene==='room'?roomNear():!nd&&scene==='city'&&!modalOpen()&&!wig?nearSpot():null,fk=scene==='city'?forkTick():-1;
-  const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+dkTodo()+loyalTodo(),zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
+  const key=[where,S.credits,S.bank,S.hull,S.tank,cargoUsed(),S.heat,S.folk,S.day,objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+dkTodo()+awTodo()+loyalTodo(),zevAlong(),scene==='city'?fitNow(S.guise.on)+'/'+S.guise.on+passHere():'',nd?.id,sp?.t,fk,modalOpen()].join('|');
   if(key===hudKey)return;hudKey=key;$('mapBtn').style.display=scene==='city'&&willAboard()?'block':'none';$('songBtn').style.display=scene==='city'&&zevAlong()?'block':'none';$('songBtn').style.left=willAboard()?'146px':'72px';
   $('locT').textContent=`${where} · Day ${S.day}`;
   $('crT').textContent=(S.credits<0?`${S.credits} (debt)`:S.credits)+(S.bank>0?` +${S.bank} banked`:'');
@@ -902,7 +912,7 @@ function updateHUD(){
   $('heT').textContent=S.heat;$('fhT').textContent=(S.folk>0?'+':'')+S.folk;
   $('foC').style.display=fk>=0?'':'none';if(fk>=0){$('foT').textContent=FORK[fk]+' '+'▮'.repeat(fk)+'▯'.repeat(4-fk);$('foC').className='chip fk'+fk}
   guiseChip();
-  $('obj').textContent=scene==='flight'?flightHint():objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+dkTodo()+loyalTodo();
+  $('obj').textContent=scene==='flight'?flightHint():objective()+shipTodo()+jonTodo()+bennyTodo()+willTodo()+zevTodo()+marenTodo()+rivTodo()+thTodo()+fgTodo()+dkTodo()+awTodo()+loyalTodo();
   const a=$('act');
   if(nd){a.style.display='block';a.textContent=nd.pad?'Board the Merry Lark':nd.open?`Enter ${nd.name}`:`${nd.name} (closed)`;a.onclick=()=>enter(nd)}
   else if(sp){a.style.display='block';a.textContent=sp.t;a.onclick=()=>{sfx('open');P.path=null;sp.go()}}
@@ -1254,6 +1264,8 @@ const CODEX={
   games:{t:'The Foundry Games',b:'Once a year the foundries of Cindergate compete in front of the whole city. The Citadel owns the hall, the hammer and the judge, and had never lost. In the third round you may make anything you like. The rule was there all along.'},
   dark:{t:'SALE ENDS SOON',b:'Vesper City is named after the evening star, and has not seen it for forty years. The Tithe Office sent a bill for looking at the sky, nobody could pay, and the sky was rented out as an advert. It comes from one machine at the top of the Sky Office. Nobody ever fitted a switch.'},
   moth:{t:'The oldest machine in the arcade',b:'In it you are a moth, and you eat lights. It was plugged into the sky for one night only, on one coin. Nobody in Vesper City has turned the sign over their shop back on since, except the bakery, and only until ten.'},
+  ticket:{t:'Two credits',b:'Six ships stopped at Halfway for one night, to help the first of them. In the morning there was a parking ticket. Forty years of late fees later it comes to more than all the money there is, and a wheel clamp the size of a church holds the whole city still. Nobody has ever found the wheel.'},
+  names:{t:'Who is here?',b:'The flight recorder of Halfway Station ends with a calm voice reading out six ships and everybody who stopped to help. Read it aloud, and the engines answer. The whole city went out for one afternoon, and came home, and is parked across two bays.'},
   river:{t:'The glowing river',b:'The moss under the river gives off its own light, brightest after rain. Dried, it makes a good fever medicine. The Authority taxes the jars, so the jars are often labelled "soup".'},
   ...CITY_CODEX,
   jon:{t:'Big Jon',b:'Loads freight on Hollow Rock, one-handed when nobody is counting. Calm, patient, and the reason several muggers have taken up other work. He says he is thinking about the Merry Lark.'},
@@ -1404,6 +1416,7 @@ function openKitchen(){
   if(S.loc==='rime'&&S.local.rime.done)return thKitchen();
   if(S.loc==='cinder'&&S.local.cinder.done)return fgKitchen();
   if(S.loc==='vesper'&&S.local.vesper.done)return dkKitchen();
+  if(S.loc==='halfway'&&S.local.halfway.done)return awKitchen();
   const L=LOCAL[S.loc],M=S.local[S.loc];let rows='';
   if(!M.done)for(const [g,n] of Object.entries(L.need)){const G=GOODS.find(x=>x.id===g),got=M.given[g];
     rows+=`<p><span class="gi" style="background:${G.col}"></span><b>${G.name}</b> ${got}/${n} · in hold ${S.cargo[g]}<div class="bar"><i style="width:${Math.min(100,got/n*100)}%"></i></div>
@@ -1710,7 +1723,7 @@ function musicTick(){
   const beat=60/76/2;   // eighth notes at 76 bpm
   while(AU.next<c.currentTime+.4){
     const t=AU.next,s=AU.step,ch=CHORDS[Math.floor(s/16)%4];
-    if(SET.music&&SET.sound&&scene!=='forge'&&scene!=='moth'){
+    if(SET.music&&SET.sound&&scene!=='forge'&&scene!=='moth'&&scene!=='away'){
       if(s%16===0)for(const n of ch.slice(0,3)){const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='triangle';o2.type='sawtooth';o.frequency.value=mf(n);o2.frequency.value=mf(n)*1.004;
         f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+1.2);g.gain.setValueAtTime(.05,t+beat*16-1);g.gain.linearRampToValueAtTime(0,t+beat*16+.3);
         o.connect(f);o2.connect(f);f.connect(g);g.connect(AU.music);o.start(t);o2.start(t);o.stop(t+beat*16+.4);o2.stop(t+beat*16+.4)}
@@ -1725,7 +1738,7 @@ function musicTick(){
 /* ---------------- flow: title, new game, continue ---------------- */
 let pendingSeed=newSeed();
 function toTitle(){
-  dropRoom();BOAT=null;SKI=null;FORGE=null;if(DIG){DIG=null;digBar(false)}if(SKY){SKY=null;skyBar(false)}if(MOTH){MOTH=null;moPad(false)}
+  dropRoom();BOAT=null;SKI=null;FORGE=null;if(DIG){DIG=null;digBar(false)}if(SKY){SKY=null;skyBar(false)}if(MOTH){MOTH=null;moPad(false)}if(HULL){HULL=null;hullBar(false)}FLY=null;
   scene='title';showHUD(false);$('title').style.display='flex';
   $('fc').style.display='none';pendingSeed=newSeed();$('seedLine').textContent=`New game seed: ${pendingSeed}`;
   $('newBtn').disabled=$('impBtn').disabled=false;const r=readSave();$('contBtn').disabled=!r;
@@ -1770,7 +1783,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene=
   syncMute();toTitle();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 })();
 $('guC').onclick=()=>{if(!modalOpen()&&scene==='city'&&!(wig&&wig.live)){P.path=null;keys.clear();openWardrobe()}};
-window.__nr={get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
+window.__nr={get HULL(){return HULL},get FLY(){return FLY},awKitchen,diverPage,registrarPage,pinPage,helmPage,outPage,ridePage,hullStart,hullPush,hullUndo,hullHint,hullView,stepHull,huLoad,huPush,huSolve,HULLS,flyStart,stepAway,flGate,flJaw,flAt,FL_LEG,awMeters,awPaper,get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
 </script>
 </body>
 </html>

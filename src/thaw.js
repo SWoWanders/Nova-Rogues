@@ -14,8 +14,8 @@ function thMeters(){const r=S.thaw,L=LOCAL.rime.need,M=S.local.rime,k=M.done?1:O
   return [Math.round(15+20*k+15*g+15*w+25*f),Math.round(clamp(85-15*k-10*g-15*w-35*f,0,100))]}
 const thBig=(title,art,text,opts,note='',closable=false)=>{libPage(title,null,text,opts,note,closable);$('mp').querySelector('.gim').insertAdjacentHTML('beforebegin',`<img class="rvw" src="${TH_ART[art]}" alt="" width="900" height="600">`)};
 /* which colonies are free, for the foot of every newspaper */
-function freeLine(){const L=[['Hollow Rock',S.lib.st],['Mosswater',S.river.st],['Rimefall',S.thaw.st],['Cindergate',S.forge.st],['Vesper City',S.dark.st]],w=L.filter(q=>q[1]!=='free').map(q=>q[0]),n=5-w.length;
-  return `${['No colony is','One colony is','Two colonies are','Three colonies are','Four colonies are','Five colonies are'][n]} free now.${w.length?` ${w.length>2?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w.join(' and ')} ${w.length>1?'are':'is'} still waiting.`:''} The rest of the story comes in later builds.`}
+function freeLine(){const L=[['Hollow Rock',S.lib.st],['Mosswater',S.river.st],['Rimefall',S.thaw.st],['Cindergate',S.forge.st],['Vesper City',S.dark.st],['Halfway Station',S.away.st]],w=L.filter(q=>q[1]!=='free').map(q=>q[0]),n=6-w.length;
+  return `${['No colony is','One colony is','Two colonies are','Three colonies are','Four colonies are','Five colonies are','Six colonies are'][n]} free now.${w.length?` ${w.length>2?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w.join(' and ')} ${w.length>1?'are':'is'} still waiting.`:''} The rest of the story comes in later builds.`}
 /* ---- the bill ---- */
 function thBill(){libPage('Payment owed',null,'It is cold inside the Glasshouse. There is a blanket over the tomatoes, and another one over the gardener. "They came for the heart," says the gardener.',
   [['Whose heart?',()=>libPage('An old, kind machine',null,'"The ship\'s. You have seen her, out in the lake. She brought the first of us here, and then she froze, and so did the lake. But her heart never stopped. It has heated every house in Rimefall for ninety years. It never sent anybody a bill."',

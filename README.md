@@ -248,7 +248,7 @@ Rimefall is the third town that can be freed. It starts after the Glasshouse aid
 - Save schema 15 adds `S.thaw`; older saves upgrade by themselves.
 - Code is `src/thaw.js` (scene `ski` for the run). The painted originals are in `art/packs/rimefall_story.zip` of the project, cut by `src/thaw_art.py <originals> <game folder> <model sheets>`. The ski poses and packing scripts are in `characters/nova/ski/`.
 - Tests: `node src/test_thaw.js <html> <shots> <desk|phone> <story|look|sim>`. `sim` skis the whole run 24 times with a simple automatic skier and no drawing.
-- Not built: the archive's full 45 to 75 minute expedition (this is a short version), Stasis Pods in Rimefall, and a story for Halfway Station. Not checked: a real phone, sound by ear.
+- Not built: the archive's full 45 to 75 minute expedition (this is a short version), Stasis Pods in Rimefall. Not checked: a real phone, sound by ear.
 
 ## Cindergate's story: the town that lost its Sunday (2026-12-26)
 Cindergate is the fourth town that can be freed. It starts after the Soup Hall aid (6 Food, 5 Medicine) and does not depend on the other endings.
@@ -261,7 +261,7 @@ Cindergate is the fourth town that can be freed. It starts after the Soup Hall a
 - Save schema 16 adds `S.forge`; older saves upgrade by themselves.
 - Code is `src/forge.js` (scenes `dig` and `forge`). The painted originals are in `art/packs/cindergate_story.zip` of the project, cut by `src/forge_art.py <originals> <game folder> <model sheets>` with the face boxes in `src/forge_faces.json`.
 - Tests: `node src/test_forge.js <html> <shots> <desk|phone> <story|sim>`. `sim` plays the Games 720 times without drawing, with every helper and four kinds of player: careful and fair timing always win, a shaky beginner wins about 6 to 10 rounds in 10, and somebody pressing at random loses.
-- Not built: Stasis Pods in Cindergate, and a story for Halfway Station. Not checked: a real phone, sound by ear, how the timing feels with Bluetooth headphones (they delay sound).
+- Not built: Stasis Pods in Cindergate. Not checked: a real phone, sound by ear, how the timing feels with Bluetooth headphones (they delay sound).
 
 ## Vesper City's story: the town that lost its dark (2026-12-26)
 Vesper City is the fifth town that can be freed. It starts after the Roof Garden Kitchen aid (6 Food, 4 Fuel) and does not depend on the other endings.
@@ -274,7 +274,20 @@ Vesper City is the fifth town that can be freed. It starts after the Roof Garden
 - Save schema 17 adds `S.dark`; older saves upgrade by themselves.
 - Code is `src/dark.js` (scenes `sky` and `moth`). The painted originals are in `art/packs/vesper_story.zip` of the project, cut by `src/dark_art.py <originals> <game folder> <model sheets>` with the face boxes in `src/dark_faces.json`.
 - Tests: `node src/test_dark.js <html> <shots> <desk|phone> <story|sim>`. `sim` plays the arcade game without drawing, with every helper and four kinds of player: a careful one and a fair one always win, a slow beginner wins about 5 to 8 rounds in 8, and somebody steering at random loses.
-- Not built: Stasis Pods in Vesper City, and a story for Halfway Station. Not checked: a real phone, sound by ear.
+- Not built: Stasis Pods in Vesper City. Not checked: a real phone, sound by ear.
+
+## Halfway Station's story: the town with a parking ticket (2026-12-26)
+Halfway Station is the sixth and last town that can be freed. It starts after the Hydro Galley aid (6 Food, 5 Parts) and does not depend on the other endings.
+- **What happened.** Six ships stopped here for one night, forty years ago, each one to help the one before. In the morning there was a parking ticket for two credits, and a wheel clamp. Nobody has been allowed to leave since. The cook's daughter packs a suitcase every birthday.
+- **Phase 2, the outside.** The Salvage Diver, by the Salvage Bay, needs 4 Parts and 3 Fuel. Then come three decks of the outer hull without gravity: one push floats Nova in a straight line until a vent, a dish or a crate stops him. He has to float across three yellow clamp pins on each deck and get back to the hatch. Bumped crates float off too. Floating off the edge only means that the Diver fetches him. Every push can be taken back, and the Hint button works out the shortest way from wherever he is (8, 12 and 13 pushes from the start). Finished decks are saved.
+- **Phase 3, the names and the drive.** The engines only start when they are called by their old names. The Registrar, by the School, has a flight recorder on which a calm voice reads them out. Then the player flies the whole city out of the car park, in three stretches of about 30 to 35 seconds: rows of parked ships (and one backing out without looking), toll barriers whose lanes take turns (a barrier stays up while the city is under it), and open space with drifting rocks and clamps that snap from one side. The city is long and slow to turn, and there is soup on the stove: hard turns slop it, bumps slop a lot, and an empty pot ends the stretch. A or D, or hold the left or right side of the screen; both, or W, to go faster. A lost try restarts that stretch, and each of the first three makes bumps spill a little less. After two the Registrar offers to drive.
+- **Choices.** The helper changes the drive: Gimbal holds the lid on, Big Jon stops the first knock of each stretch, Benny tops the pot up halfway, Will gives earlier warnings, Zev slows the rocks, Lady Maren makes the city turn quicker. Then the keys need an owner on a form: Nova can write "whoever needs it" (Folk Hero +10, Heat +5), or sell the Authority one parking bay back, meter and all, for 900 credits. The newspaper changes.
+- **Free Halfway Station.** The city goes once round and comes home, on purpose, and parks across two bays. The Tithe Office was never a ship, so it is in the overflow car park with a ticket on its window. In its place there is a swing carousel called Departures. The clamps are flower beds, the parking meters have birds in them, and torn-up tickets are still coming down. No patrols or muggers, free hull repairs, 2 Fuel a day, a newspaper (The Halfway Drift, a provisional title) and two Codex pages.
+- People go by trade (the Salvage Diver, the Registrar, the cook). The two new street characters are recoloured from the painted station townspeople. The six old ships are called Second Thoughts, The Patient Goat, Aunt Philippa, Nobody's Fault, The Long Way Round and Soup of the Day (provisional).
+- Save schema 18 adds `S.away`; older saves upgrade by themselves.
+- Code is `src/away.js` (scenes `hull` and `away`). The painted originals are in `art/packs/halfway_story.zip` of the project, cut by `src/away_art.py <originals> <game folder> <model sheets>` with the face boxes in `src/away_faces.json`. `src/hull_gen.js` is the search that made the three decks.
+- Tests: `node src/test_away.js <http address> <shots> <desk|phone> <story|sim>`. `sim` drives the city without drawing, with every helper and four kinds of driver: a careful one won all of 24 stretches, a fair one 7 or 8 of 8, a slow beginner 2 to 7 of 8, and somebody steering at random none.
+- Not built: Stasis Pods on Halfway Station. The carousel does not turn. Not checked: a real phone, sound by ear.
 
 ### Saves in the automatic tests
 Chrome under Playwright often drops the whole storage of a page opened as a loose file (`file://`) on a reload, including keys the game never touched (4 of 6 long runs), which looks like a lost save. Over http, as the live link is, every save was kept (8 of 8). So the story tests take an http address: run `python3 -m http.server` in this folder and pass `http://127.0.0.1:8000/index.html`. It is not known whether an ordinary Chrome does the same to somebody who opens the downloaded page from disk; Copy text in the save menu is the safe way to keep a save there.
@@ -282,7 +295,7 @@ Chrome under Playwright often drops the whole storage of a page opened as a loos
 The rowing test (`test_river.js ... run`) steers in real time and misses about one run in three, on older builds too.
 
 ### File count
-An artifact version holds at most 512 files. `build_game.py` puts every picture under 24 KB (`SMALL`, raised from 15 KB with Cindergate) inside the page and leaves the rest as files, 453 in all with Vesper City. It ignores the origin label that the shared folder adds to pictures (about 6 KB each), so a build from this folder gives the same result as one from a clean copy. The small pictures stay in `art/` and `sprites/` as sources.
+An artifact version holds at most 512 files. `build_game.py` puts every picture under 24 KB (`SMALL`, raised from 15 KB with Cindergate) inside the page and leaves the rest as files, 469 in all with Halfway Station. It ignores the origin label that the shared folder adds to pictures (about 6 KB each), so a build from this folder gives the same result as one from a clean copy. The small pictures stay in `art/` and `sprites/` as sources.
 
 ## Repainted cast (2026-12-26)
 - The crew, story characters, Tithe clerk (every city), trooper and three muggers use AI-repainted sheets at twice the old detail. Sources, scripts and method: `characters/repaint/README.md`. `scripts/togame.py` there puts the sheets and their numbers into this folder. Townspeople, shopkeepers in all six cities, the four recoloured story people and Gimbal are repainted too: `characters/repaint/town/`.

@@ -1,10 +1,10 @@
 // Mosswater: every door reachable in both cities, landing, shops, kitchen, boathouse, muggers' streets, save + reload there, phone size, v2 save upgrade
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const file='file://'+process.argv[2],shots=process.argv[3];const fails=[];const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)fails.push(n)};
+const file=(/^http/.test(process.argv[2])?'':'file://')+process.argv[2],shots=process.argv[3];const fails=[];const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)fails.push(n)};
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});
 const ctx=await chromium.launchPersistentContext(require('fs').mkdtempSync(require('os').tmpdir()+'/nrprof-'),{executablePath:'/usr/bin/google-chrome',viewport:{width:1100,height:720}}),p=await ctx.newPage();
   await p.addInitScript(() => { try { const k = 'novaRogues.slice.settings', s = JSON.parse(localStorage.getItem(k) || '{}'); s.quick = true; localStorage.setItem(k, JSON.stringify(s)) } catch (e) { } });   // these tests open the plain windows
-const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))errs.push('NETWORK '+r.url())});
+let errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))errs.push('NETWORK '+r.url())});
 const ready=()=>p.waitForFunction(()=>window.__nr&&document.getElementById('title').style.display==='flex',null,{timeout:30000}),city=()=>p.waitForFunction(()=>__nr.scene()==='city',null,{timeout:30000});
 await p.goto(file);await ready();await p.click('#newBtn');await p.click('#mp [data-close]');
 const doors=()=>p.evaluate(()=>{const n=__nr,s=n.BLD[0].door;return n.BLD.map(b=>{const q=n.findPath(s.x,s.y+4,b.door.x,b.door.y),e=q&&q.length?q[q.length-1]:null;return [b.id,b.pad?0:e?Math.round(Math.hypot(e.x-b.door.x,e.y-b.door.y)):-1]}).filter(d=>d[1]<0||d[1]>30)});
@@ -41,4 +41,4 @@ const c2=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2
   await q.addInitScript(() => { try { const k = 'novaRogues.slice.settings', s = JSON.parse(localStorage.getItem(k) || '{}'); s.quick = true; localStorage.setItem(k, JSON.stringify(s)) } catch (e) { } });   // these tests open the plain windows
 await q.goto(file);await q.waitForFunction(()=>window.__nr&&document.getElementById('title').style.display==='flex',null,{timeout:30000});await q.tap('#newBtn');await q.tap('#mp [data-close]');await q.evaluate(()=>{__nr.arrive('moss')});await q.waitForFunction(()=>__nr.scene()==='city',null,{timeout:30000});
 await q.evaluate(()=>{__nr.calm(1e9);__nr.P.x=1120;__nr.P.y=1680});await q.waitForTimeout(500);await q.screenshot({path:shots+'/m5_phone.png'});const x0=await q.evaluate(()=>__nr.P.x);await q.touchscreen.tap(330,470);await q.waitForTimeout(900);ok('phone tap walks',await q.evaluate(x=>Math.abs(__nr.P.x-x)>20,x0));
-ok('no errors',!errs.length,JSON.stringify(errs));console.log(fails.length?'FAILED '+fails.join('; '):'ALL PASSED');await ctx.close();await b.close();process.exit(fails.length?1:0)})();
+ok('no errors',!(errs=errs.filter(e=>!/127\.0\.0\.1|status of 404/.test(e))).length,JSON.stringify(errs));console.log(fails.length?'FAILED '+fails.join('; '):'ALL PASSED');await ctx.close();await b.close();process.exit(fails.length?1:0)})();

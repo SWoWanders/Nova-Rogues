@@ -72,7 +72,7 @@ function inView(x,y){for(let r=0;r<=240;r+=30)for(let i=0;i<(r?12:1);i++){const 
   const f=nearestFree(x,y);return{x:f[0]*CELL+5,y:f[1]*CELL+5}}
 const SIGNS=Object.keys(SIGN),podAt=(k=S.loc)=>SIGN[k]&&(podAt[k]||(CUR===k&&(podAt[k]=inView(...SIGN[k].at))));
 const awake=()=>SIGNS.filter(k=>S.lib.pod[k]===2),podsAboard=()=>S?.lib?SIGNS.filter(k=>S.lib.pod[k]===1).length:0,podOut=k=>(S.lib.st==='pods'||S.lib.st==='free')&&S.lib.pod[k]===0;
-const gathering=()=>!!S&&S.lib.st==='gather'&&S.loc==='hollow',allIn=()=>S.lib.in.length>=POD_NEED,isFree=()=>!!S&&S.lib.st==='free',safeTown=()=>isFree()&&S.loc==='hollow'||riverFree()&&S.loc==='moss'||thawFree()&&S.loc==='rime'||forgeFree()&&S.loc==='cinder'||darkFree()&&S.loc==='vesper';
+const gathering=()=>!!S&&S.lib.st==='gather'&&S.loc==='hollow',allIn=()=>S.lib.in.length>=POD_NEED,isFree=()=>!!S&&S.lib.st==='free',safeTown=()=>isFree()&&S.loc==='hollow'||riverFree()&&S.loc==='moss'||thawFree()&&S.loc==='rime'||forgeFree()&&S.loc==='cinder'||darkFree()&&S.loc==='vesper'||awayFree()&&S.loc==='halfway';
 const guards=()=>gathering()?(allIn()?0:LIB_TROOPS):safeTown()?0:null;   // null: as usual
 const paradeSee=r=>gathering()&&S.lib.fol.length?Math.max(r,TROOP_SEE*.34)*(1+S.lib.fol.length*.07):r;   // a line of people is easier to notice, whatever Nova is wearing
 /* Prosperity and Oppression follow from what has been done, so they need no saving. Freed: at least 80 and under 20. */

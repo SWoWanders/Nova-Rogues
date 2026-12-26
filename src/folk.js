@@ -41,7 +41,7 @@ function folkGoal(n){for(let i=0;i<8;i++){const near=BLD.filter(b=>!b.pad&&Math.
     if(x<20||y<20||x>W.w-20||y>W.h-20||BLOCK[(y/CELL|0)*GW+(x/CELL|0)]||folkHid(x,y)||NPC.some(o=>o!==n&&Math.hypot(o.x-x,o.y-y)<46))continue;
     const p=findPath(n.x,n.y,x,y,5000);if(!p||!p.length)continue;let L=0,q=n;for(const g of p){L+=Math.hypot(g.x-q.x,g.y-q.y);q=g}if(L<n.far*2.4)return p}
   return null}
-function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk();fitAhead()}
+function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere();marenHere();libHere();rivHere();thHere();fgHere();dkHere();awHere();folkT-=dt;if(folkT<=0){folkT=.5;loadFolk();fitAhead()}
   for(const n of NPC){n.t+=dt;if(n.who==='big_jon'&&stepJon(n,dt))continue;if(n.who==='zev'&&stepZev(n,dt))continue;if(n.lib&&stepLib(n,dt))continue;if(n.who==='lady_maren'&&n.forS!==S)marenSettle(n);if(n.who==='brother_benny'&&n.forS!==S)bennySettle(n);if(n.who==='will'&&n.forS!==S)willSettle(n);const d=Math.hypot(P.x-n.x,P.y-n.y);
     if(d<FOLK_TALK){n.moving=false;n.idleT+=dt;folkFace(n,P.x,P.y);n.held=1.6;continue}
     if(n.held>0){n.held-=dt;n.idleT+=dt;continue}

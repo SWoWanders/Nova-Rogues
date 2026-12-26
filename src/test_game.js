@@ -1,5 +1,5 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
-const file = 'file://' + process.argv[2], shots = process.argv[3];
+const file = (/^http/.test(process.argv[2])?'':'file://')+process.argv[2], shots = process.argv[3];
 const log = (...a) => console.log(...a);
 // the title buttons come on once the pictures have loaded; anything over 30 s is a real stall
 const ready = async (pg, n) => { const t = Date.now(); await pg.waitForFunction(() => !document.getElementById('newBtn').disabled, null, { timeout: 30000 }); log('title ready', n, Date.now() - t, 'ms, save', await pg.evaluate(() => (localStorage.getItem('novaRogues.slice.save') || '').length)) };

@@ -19,6 +19,7 @@ s=s.replace('/*__MOSS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src
 s=s.replace('/*__THAW__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'thaw.js')).read())
 s=s.replace('/*__FORGE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'forge.js')).read())
 s=s.replace('/*__DARK__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'dark.js')).read())
+s=s.replace('/*__AWAY__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'away.js')).read())
 s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'rooms.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
 SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
@@ -65,6 +66,8 @@ put('__RIV_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f
 put('__RIV_ART__',json.dumps({k:url(f'art/story/{k}.webp') for k in ('river_low','river_high','sluice','raft','boat_nova','boat_launch','b_water','b_log','b_turtle','b_rock','b_sand','b_lily','b_lantern','b_jar','b_buoy')}))
 put('__TH_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'boiler_keeper':('laugh','squint','flat'),'sledge_driver':('smile','puzzled','shiver'),'tithe':('bored','smug','panic')}.items()}))
 put('__TH_ART__',json.dumps({k:url(f'art/story/{k}.webp') for k in ('rime_cold','rime_thaw','rime_depot','old_cold','old_warm',*('k_'+q for q in 'hut flag cairn rock beast crevasse drift wreck depot heart sign mobile snow'.split()))}))
+put('__AW_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'registrar':('calm','sly','startled'),'diver':('wry','doubt','proud')}.items()}))
+put('__AW_ART__',json.dumps({**{k:url(f'art/story/{k}.webp') for k in ('halfway_ticket','halfway_roll','halfway_away',*('h_'+q for q in 'plate plateB vent dish crate pin shut open nova'.split()),*('w_'+q for q in 'city ship1 ship2 ship3 booth jaw cone warden'.split()))},'rock':url('art/station/boulder.webp')}))
 put('__DK_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'astronomer':('disdain','amused','shocked'),'arcade_keeper':('attentive','flustered','delighted')}.items()}))
 put('__DK_ART__',json.dumps({**{k:url(f'art/story/{k}.webp') for k in ('vesper_lit','vesper_projector','vesper_dark',*('o_'+q for q in 'floor wall desk cabinet shut open switch lamp'.split()))},'sweeper':url('art/neon/sweeper.webp')}))
 put('__FG_FACE__',json.dumps({w:{f:url(f'sprites/folk/face_{w}_{f}.webp') for f in fs} for w,fs in {'bell_founder':('tired','defiant','smile'),'tunneller':('sniff','cheer','alarm'),'tithe':('bored','smug','panic')}.items()}))
