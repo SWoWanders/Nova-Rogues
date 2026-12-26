@@ -175,7 +175,7 @@ const roomZoom=()=>ROOM.ship?clamp(Math.min(VW/640,VH/520),.8,1.6):clamp(Math.mi
 const GIM_IMG=new Image();
 function drawGimbal(){const g=ROOM.g,M=GIMBAL.meta;if(!GIM_IMG.src)GIM_IMG.src=GIMBAL.src;const up=Math.sin(g.ph*2.1)*3-6;
   cx.fillStyle='rgba(24,24,27,.28)';cx.beginPath();cx.ellipse(g.x,g.y,10-up*.12,4,0,0,7);cx.fill();cx.fillStyle='rgba(143,240,232,.35)';cx.beginPath();cx.ellipse(g.x,g.y-1,7,2.6,0,0,7);cx.fill();
-  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);cx.drawImage(GIM_IMG,f*M.W,r*M.H,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s)}}
+  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);blitCell(GIM_IMG,f,r,8,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s)}}
 // the hold shows what is really in it: one crate each, up to five high, then a number
 function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard()),im=pods&&libImg('pod');
   if(im)for(let i=0;i<pods;i++){const h=78,w=h*im.width/im.height;act.push({base:706*k,go:()=>cx.drawImage(im,(838+i*46)*k-w/2,712*k-h,w,h)})}

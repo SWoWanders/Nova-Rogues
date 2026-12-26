@@ -157,7 +157,7 @@ function spots(){   // reachable points for this city, worked out once per layou
 const partHere=()=>{const a=CLOAK_AT[S.loc];return S.cloak.seen&&a&&!S.cloak.found.includes(a.part)?a:null};
 const spareHere=()=>S.wear.sys&&!S.wear.found&&S.wear.city===S.loc&&S.cloak.seen;
 function nearSpot(){
-  if(!S||scene!=='city'||CUR!==S.loc)return null;const mate=jonSpot()||bennySpot()||willSpot()||zevSpot()||marenSpot()||libSpot()||rivSpot()||thSpot()||fgSpot();if(mate)return mate;const q=spots(),at=(s,r=44)=>s&&Math.hypot(P.x-s.x,P.y-s.y)<r;
+  if(!S||scene!=='city'||CUR!==S.loc)return null;const mate=jonSpot()||bennySpot()||willSpot()||zevSpot()||marenSpot()||libSpot()||rivSpot()||thSpot()||fgSpot()||dkSpot();if(mate)return mate;const q=spots(),at=(s,r=44)=>s&&Math.hypot(P.x-s.x,P.y-s.y)<r;
   if(spareHere()&&at(q.spare[S.wear.at]))return {t:'Search for the spare',go:()=>digGame(S.wear.part,()=>{S.wear.found=true;S.wear.rot=Math.floor(Math.random()*4)})};
   const a=partHere();if(!a)return null;
   if(a.game==='tree'){const i=q.trees.findIndex(t=>at(t));return i<0?null:{t:a.act,go:()=>treeGame(i)}}
