@@ -12,10 +12,12 @@ function addV19(o){o.dome={st:'none',got:[],fixed:[],way:null,grate:false,will:f
   if(o.mult&&!o.mult.corrow){const r=mulberry((o.seed^0x2f6b1d3)>>>0);o.mult.corrow={};for(const g of GOODS)o.mult.corrow[g.id]=+(0.92+r()*0.16).toFixed(3)}o.schema=19;return o}
 function addV20(o){if(o.dome)o.dome.orch={st:'none',lamps:[false,false,false],seed:0,card:false,tune:false,fruit:false,caught:0};o.schema=20;return o}
 function addV21(o){if(o.dome)o.dome.pump={st:'none',valves:[false,false,false],fixed:[],tune:false,parts:false};o.schema=21;return o}
+function addV22(o){if(o.dome){o.dome.arch={st:'none',door:false,sw:[false,false,false],cab:[],tune:false,brann:null};o.dome.end=null}o.schema=22;return o}
+const badArch=o=>!o||!['none','in','verse','done'].includes(o.st)||typeof o.door!=='boolean'||!Array.isArray(o.sw)||o.sw.length!==3||o.sw.some(v=>typeof v!=='boolean')||!Array.isArray(o.cab)||o.cab.some(c=>!'abcdef'.includes(c)||c.length!==1)||typeof o.tune!=='boolean'||![null,'ally','foe'].includes(o.brann);
 const badPump=o=>!o||!['none','open','done'].includes(o.st)||!Array.isArray(o.valves)||o.valves.length!==3||o.valves.some(v=>typeof v!=='boolean')||!Array.isArray(o.fixed)||o.fixed.some(i=>!Number.isInteger(i)||i<0||i>1)||typeof o.tune!=='boolean'||typeof o.parts!=='boolean';
 const badOrch=o=>!o||!['none','told','done'].includes(o.st)||!Array.isArray(o.lamps)||o.lamps.length!==3||o.lamps.some(v=>typeof v!=='boolean')||![0,1,2].includes(o.seed)
   ||typeof o.card!=='boolean'||typeof o.tune!=='boolean'||typeof o.fruit!=='boolean'||!Number.isFinite(o.caught);
-const badDome=r=>!r||badOrch(r.orch)||badPump(r.pump)||!['none','heard','drain','hall'].includes(r.st)||!Array.isArray(r.got)||r.got.some(g=>!DM_GOT.includes(g))||!Array.isArray(r.fixed)||r.fixed.some(i=>!Number.isInteger(i)||i<0||i>2)||!DM_WAYS.includes(r.way)
+const badDome=r=>!r||badOrch(r.orch)||badPump(r.pump)||badArch(r.arch)||![null,'founders','city'].includes(r.end)||!['none','heard','drain','hall','free'].includes(r.st)||!Array.isArray(r.got)||r.got.some(g=>!DM_GOT.includes(g))||!Array.isArray(r.fixed)||r.fixed.some(i=>!Number.isInteger(i)||i<0||i>2)||!DM_WAYS.includes(r.way)
   ||typeof r.will!=='boolean'||typeof r.panel!=='boolean'||!Number.isFinite(r.shut)||!Number.isFinite(r.tries)||!Array.isArray(r.party);
 const domeOnMap=()=>!!S?.dome&&S.dome.st!=='none',domeHasWill=()=>!!S?.dome&&S.dome.will,dmGot=g=>S.dome.got.includes(g);
 const DM_CREW={will:{who:'will',name:'Will',on:()=>willAboard()},jon:{who:'big_jon',name:'Big Jon',on:()=>S.jon.st==='crew'},benny:{who:'brother_benny',name:'Brother Benny',on:()=>bennyAboard()},zev:{who:'zev',name:'Zev',on:()=>zevAboard()},maren:{who:'lady_maren',name:'Lady Maren',on:()=>marenAboard()}};
@@ -34,14 +36,15 @@ function domeCall(){const r=S?.dome;if(!r||r.st!=='none'||S.will.st!=='crew'||S.
 function domeTodo(){const r=S?.dome;if(!r)return'';const here=S.loc==='corrow';
   if(r.st==='heard')return here?' Vesperhold is sealed. Look around the landing apron.':' A call came in from Vesperhold, on Corrow: the dome is sealed. Fly there from the Merry Lark.';
   if(r.st==='drain')return here?' Will went into the storm drain and was taken. Follow his chalk through the Drain Lines.':' Will is held in Vesperhold, on Corrow. Go back through the Drain Lines.';
-  if(r.st==='hall')return orTodo()+pmTodo();return''}
+  if(r.st==='hall')return dmVerses()===3?' Vesperhold: all three verses of the Founding Hymn are found. Up the Lantern Spire, from Lamplight Hall.':orTodo()+pmTodo()+arTodo();return''}
 /* ---- the landing apron ---- */
 function domeApron(){scene='apron';showHUD(true);$('act').style.display='none';const r=S.dome;domeCodex();
   if(r.st==='heard'||r.st==='none')return dmSealed();
   if(r.st==='drain')return dmBig('Vesperhold · the landing apron','dome','The dome hums. Frost has grown another inch down the inside of the glass. The storm drain\'s grate hangs open, and a chalk arrow on the lip points in. It is Will\'s arrow.',
     [['Into the Drain Lines',dmParty],['Back to the Merry Lark',dmLark]],`${dmGot('satchel')?'You have Will\'s satchel.':'Will\'s satchel is somewhere in the drains.'} ${dmGot('valve')?'You carry the Valve Key.':''}`);
+  if(r.st==='free'){dmBig('Vesperhold · morning','dome','The sun has come up over Vesperhold for the first time in two months, and the dome stands open to it. People are out on the apron in their coats, just looking at the sky. Somebody has hung washing on the Wardens\' barriers.',[['Up to Lamplight Hall',dmHall],['Back to the Merry Lark',dmLark]],'Vesperhold is free. Its streets are not built as a town to walk, and it has no Exchange yet.');$('mp').querySelector('.rvw')?.style.setProperty('filter','brightness(1.3) saturate(1.25) hue-rotate(-12deg)');return}
   dmBig('Vesperhold · the landing apron','dome','The storm drain is the way in and out now. Hester Wick has chalked a lamp on the grate, which means: friends this way.',
-    [['Up to Lamplight Hall',dmHall],['Into the Drain Lines',()=>dmParty()],...(r.pump.st==='open'?[['Through the sluice to the Pump Cathedral',()=>dmParty('pump')]]:[]),['Back to the Merry Lark',dmLark]],'The rest of Vesperhold (the Glass Orchard, the Pump Cathedral, the Bell Archive and the Lantern Spire) comes in a later build.')}
+    [['Up to Lamplight Hall',dmHall],['Into the Drain Lines',()=>dmParty()],...(r.pump.st==='open'?[['Through the sluice to the Pump Cathedral',()=>dmParty('pump')]]:[]),['Back to the Merry Lark',dmLark]],`Verses of the Founding Hymn found: ${dmVerses()} of 3.`)}
 function dmLark(){$('modal').classList.remove('on');onClose=null;enter({id:'lark',open:true,name:'The Merry Lark'})}
 function dmSealed(){const r=S.dome;
   dmBig('Vesperhold, on Corrow','dome','The sun sits on the sea and does not move. Behind the glass the city is blue and mostly dark. Yellow and black barriers stand across the only door, and a loudspeaker on a pole clears its throat. "Vesperhold is closed for its own protection. Your concern has been noted. Governor Dray thanks you for not knocking."',
@@ -52,11 +55,11 @@ function dmSealed(){const r=S.dome;
 function dmParty(kind='drain'){const r=S.dome,orch=kind==='orch',ks=Object.keys(DM_CREW).filter(k=>DM_CREW[k].on()),pick=new Set(r.party.filter(k=>ks.includes(k)).slice(0,3));
   const help=orch?{will:'keeps to the shadows: Wardens see him coming one step later, and he can talk one of them round',jon:'keeps a seedling warm inside his coat',benny:'can mend an old machine that has stopped',zev:'can learn a tune by ear',maren:'draws a map of where you have been'}
     :{will:'chalks as he goes',jon:'lifts heavy things',benny:'mends drones in fewer steps and can wake a panel without a power cell',zev:'plays, and people stop to listen',maren:'reads the old pipe plans: a map of where you have been'};
-  const draw=()=>{openModal(`${orch?`<h2 class="h">Up to the Glass Orchard</h2><p>Up to three of the crew can come. The glasshouses are frozen and Dray's Wardens walk them. Wardens see through glass but not through trees, beds or ice: keep out of the yellow light they throw ahead of them. Gimbal stays with the ship.</p>`:kind==='pump'?`<h2 class="h">Down to the Pump Cathedral</h2><p>Up to three of the crew can come, through the drains and the sluice. The old pump halls are cold and half flooded. Three big valve wheels move the water from hall to hall. Two of the pump drones are still on guard.</p>`:`<h2 class="h">Into the Drain Lines</h2><p>Up to three of the crew can come. The drains are cold: Warmth runs down, faster in water, and a steam vent fills it up again. Gimbal stays with the ship.</p>`}
+  const draw=()=>{openModal(`${orch?`<h2 class="h">Up to the Glass Orchard</h2><p>Up to three of the crew can come. The glasshouses are frozen and Dray's Wardens walk them. Wardens see through glass but not through trees, beds or ice: keep out of the yellow light they throw ahead of them. Gimbal stays with the ship.</p>`:kind==='arch'?`<h2 class="h">Across to the Bell Archive</h2><p>Up to three of the crew can come. The Archive is warm and quiet, too quiet: Dray's Hush plays from loudspeakers in every room, and standing near one empties your Wits. Switch them off where you can. Zev can hum against it.</p>`:kind==='pump'?`<h2 class="h">Down to the Pump Cathedral</h2><p>Up to three of the crew can come, through the drains and the sluice. The old pump halls are cold and half flooded. Three big valve wheels move the water from hall to hall. Two of the pump drones are still on guard.</p>`:`<h2 class="h">Into the Drain Lines</h2><p>Up to three of the crew can come. The drains are cold: Warmth runs down, faster in water, and a steam vent fills it up again. Gimbal stays with the ship.</p>`}
     ${ks.length?`<div class="row">${ks.map(k=>`<button data-k="${k}" aria-pressed="${pick.has(k)}" class="${pick.has(k)?'teal':''}">${pick.has(k)?'✓ ':''}${DM_CREW[k].name}</button>`).join('')}</div><p class="small">${ks.map(k=>`<b>${DM_CREW[k].name}</b> ${help[k]}.`).join(' ')}</p>`:'<p class="small">Nobody else is aboard, so Nova goes alone.</p>'}
     <div class="row"><button class="pri" id="dmGo">${orch?'Up the stair':'Climb down'} (${pick.size?'Nova and '+pick.size:'Nova alone'})</button><button id="dmNo">Not yet</button></div>`,{closable:false});
     $('mp').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(pick.has(k))pick.delete(k);else if(pick.size<3)pick.add(k);else return toast('Three is the most the drains will take');draw()});
-    $('dmGo').onclick=()=>{r.party=[...pick];save(true);crawlStart(kind)};$('dmNo').onclick=()=>{closeModal();orch?dmHall():domeApron()}};draw()}
+    $('dmGo').onclick=()=>{r.party=[...pick];save(true);crawlStart(kind)};$('dmNo').onclick=()=>{closeModal();orch||kind==='arch'?dmHall():domeApron()}};draw()}
 /* ================= the Drain Lines: a top-down crawl =================
    # rock or brick, . floor, ~ cold water (walkable), S the outfall (the way out), V a warm steam vent, P the Speaking Panel, x the wall it opens,
    c the power cell, w Will's satchel, k the Valve Key, m a chalk mark, J the scavengers' barricade, g a loose grate, G the sluice to the Pump Cathedral, U the ladder up */
@@ -90,21 +93,21 @@ function drLoad(){const L={solid:[],water:[],vent:[],chalk:{},item:{},start:0,ex
 function drOpen(L,r){const s=[...L.solid];if(r.panel)s[L.wall6]=false;if(r.way&&r.way!=='grate')s[L.junk]=false;if(r.way==='grate'||r.grate)s[L.grate]=false;return s}
 const drainStart=()=>crawlStart('drain');
 function crawlStart(kind){closeModal();showHUD(false);$('menuBtn').style.display='block';$('act').style.display='none';P.path=null;keys.clear();hideEsc();
-  const r=S.dome,orch=kind==='orch',pump=kind==='pump',rows=orch?OR_MAP:pump?PM_MAP:DR_MAP;DR_W=rows[0].length;DR_H=rows.length;const L=orch?orLoad():pump?pmLoad():drLoad(),party=r.party.filter(k=>DM_CREW[k]?.on()).slice(0,3);
-  DR={kind,rows,L,solid:orch?orOpen(L):pump?pmOpen(L):drOpen(L,r),p:L.start,sec:0,q:[],mv:null,t:0,walkT:0,idleT:0,warm:100,seen:new Set(),msg:'',msgT:0,zap:0,leave:0,told:new Set(),map:false,party,
-    bots:orch?[]:(pump?PM_BOTS:DR_BOTS).map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:(pump?r.pump.fixed:r.fixed).includes(i),off:false})),
+  const r=S.dome,orch=kind==='orch',pump=kind==='pump',arch=kind==='arch',rows=orch?OR_MAP:pump?PM_MAP:arch?AR_MAP:DR_MAP;DR_W=rows[0].length;DR_H=rows.length;const L=orch?orLoad():pump?pmLoad():arch?arLoad():drLoad(),party=r.party.filter(k=>DM_CREW[k]?.on()).slice(0,3);
+  DR={kind,rows,L,solid:orch?orOpen(L):pump?pmOpen(L):arch?arOpen(L):drOpen(L,r),p:L.start,sec:0,q:[],mv:null,t:0,walkT:0,idleT:0,warm:100,seen:new Set(),msg:'',msgT:0,zap:0,leave:0,told:new Set(),map:false,party,
+    bots:orch||arch?[]:(pump?PM_BOTS:DR_BOTS).map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:(pump?r.pump.fixed:r.fixed).includes(i),off:false})),
     fol:party.map((k,j)=>({k,who:DM_CREW[k].who,p:L.start,from:L.start,sec:0,ph:0,idleT:j*.7}))};
   const fb=DR.bots.find(b=>b.ok);if(fb)fb.follow=true;
   for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[f.who].W,FOLK_META[f.who].H).then(()=>o[a]=i);i.src=FOLK_META[f.who][a]}}
-  scene='drain';drBar(true);sfx('open');if(orch)return orBegin();if(pump)return pmBegin();drSee();
+  scene='drain';drBar(true);sfx('open');if(orch)return orBegin();if(pump)return pmBegin();if(arch)return arBegin();drSee();
   drSay(r.tries?'Back in the Drain Lines. The cold is waiting where you left it.':party.includes('maren')?'"Old pipe plans," says Lady Maren, unrolling nothing at all. "In my head. I will draw as we go."':'It smells of rust and old rain. Somewhere ahead, water drips in threes.',5)}
 const drSay=(m,t=3.6)=>{DR.msg=m;DR.msgT=t};
 function drBar(on){let e=$('drb');if(!e){e=document.createElement('div');e.id='drb';e.className='tbar';e.innerHTML='<button id="drA" class="pri" style="display:none"></button><button id="drM" aria-pressed="false">Map</button><button id="drL">Leave</button>';document.body.append(e);
     $('drA').onclick=drAct;$('drM').onclick=()=>{if(DR){DR.map=!DR.map;$('drM').setAttribute('aria-pressed',DR.map)}};$('drL').onclick=()=>{if(DR&&!modalOpen()&&!DR.leave)drOut('You climb back out to the apron. Everything you found stays found.')}}
   e.style.display=on?'flex':'none';if(on)$('drM').style.display=DR?.party.includes('maren')?'':'none'}
-function drOut(note){const o=DR?.kind==='orch';if(DR?.kind==='pump')note='Back through the sluice and out through the Drain Lines. The valves stay as you left them.';DR=null;drBar(false);save(true);if(o){dmHall();toast('Back down the service stair to Lamplight Hall. The lamps you lit stay lit.',3600)}else{domeApron();if(note)toast(note,3600)}}
+function drOut(note){if(DR?.kind==='arch'){DR=null;drBar(false);save(true);dmHall();return toast('Back across the square to Lamplight Hall. The switches stay as you left them.',3600)}const o=DR?.kind==='orch';if(DR?.kind==='pump')note='Back through the sluice and out through the Drain Lines. The valves stay as you left them.';DR=null;drBar(false);save(true);if(o){dmHall();toast('Back down the service stair to Lamplight Hall. The lamps you lit stay lit.',3600)}else{domeApron();if(note)toast(note,3600)}}
 /* what Nova can do from where he stands */
-function drNear(){const b=DR;if(!b||b.mv)return null;if(b.kind==='orch')return orNear();if(b.kind==='pump')return pmNear();const L=b.L,r=S.dome,p=b.p,adj=i=>DR_D.some(([dx,dy])=>p+dx+dy*DR_W===i)&&Math.abs(i%DR_W-p%DR_W)<=1;
+function drNear(){const b=DR;if(!b||b.mv)return null;if(b.kind==='orch')return orNear();if(b.kind==='pump')return pmNear();if(b.kind==='arch')return arNear();const L=b.L,r=S.dome,p=b.p,adj=i=>DR_D.some(([dx,dy])=>p+dx+dy*DR_W===i)&&Math.abs(i%DR_W-p%DR_W)<=1;
   const bot=b.bots.find(q=>!q.ok&&!q.off&&adj(q.p));if(bot)return{t:'Mend the drone',go:()=>drRepair(bot)};
   if(adj(L.junk)&&b.solid[L.junk])return{t:'Talk to the scavengers',go:drJunk};
   if(adj(L.junk)&&!b.solid[L.junk]&&r.way&&r.way!=='grate'||p===L.junk)return{t:'Talk to Nell Culvert',go:drNell};
@@ -129,7 +132,9 @@ function stepDrain(dt){const b=DR;if(!b)return;b.t+=dt;b.msgT-=dt;b.idleT+=dt;b.
   if(b.leave){b.leave+=dt;if(b.leave>.8){b.leave=0;drHallUp()}return}
   const L=b.L,cold=(L.water[b.mv?b.mv.to:b.p]?DR_WET:DR_COLD)*(b.kind==='orch'&&S.dome.orch.seed===1&&!b.party.includes('jon')?1.5:1),px=b.p%DR_W,py=b.p/DR_W|0,warmNear=L.vent.some(v=>Math.abs(v%DR_W-px)<=1&&Math.abs((v/DR_W|0)-py)<=1);
   b.warm=clamp(b.warm+(warmNear?DR_WARM:-cold*(b.party.includes('benny')&&!L.water[b.p]?.85:1))*dt,0,100);
+  if(b.kind==='arch')b.warm=clamp(b.warm+DR_COLD*dt+arHush(dt),0,100);
   if(warmNear&&!b.told.has('vent')&&b.kind!=='orch'){b.told.add('vent');drSay('A steam vent. Everybody stands on it at once, which is not how vents are meant to be used. Warmth fills up.')}
+  if(b.warm<=0&&b.kind==='arch')return arDoze();
   if(b.warm<=0&&b.kind==='orch'){keys.clear();b.q=[];sfx('lose');DR=null;drBar(false);save(true);return dmBig('Too cold','hall','The frost gets into everybody\'s boots at once. You go back down the service stair and stand so close to Hester\'s stove that Big Jon\'s eyebrows smell of toast.',[['Warm again. Back up',()=>crawlStart('orch')],['Stay by the stove',()=>{closeModal();dmHall()}]],'Lit lamps stay lit, and they are warm to stand beside.')}
   if(b.warm<=0){S.dome.tries++;save(true);keys.clear();b.q=[];sfx('lose');DR=null;drBar(false);return dmBig('Too cold','dome','Nova\'s fingers will not bend any more, and somebody\'s teeth are chattering in Morse. You climb back out of the drain and sit in the Lark\'s engine wash until you can feel your ears.',[['Warm again. Back in',()=>crawlStart(b.kind)],['Later',()=>{closeModal();domeApron()}]],'What you found and fixed stays found and fixed. Steam vents fill Warmth; water empties it fast.')}
   for(const q of b.bots)drBotStep(q,dt);if(b.kind==='orch'){orStep(dt);if(DR!==b||modalOpen())return}
@@ -145,7 +150,7 @@ function drZapCheck(){const b=DR;if(b.zap>0)return;const me=b.mv?(b.mv.t/b.mv.du
   b.zap=1.6;b.warm=Math.max(0,b.warm-DR_ZAP);sfx('wig');b.q=[];keys.clear();const back=b.mv?b.mv.from:b.p;
   const away=DR_D.map(([dx,dy])=>me+dx+dy*DR_W).find(j=>!b.solid[j]&&j!==q.p&&j!==q.path[(q.k+1)%q.path.length]);if(b.mv)b.mv=null;b.p=me===q.p&&back!==q.p?back:away??back;drSee();
   drSay(['ZAP. The drone\'s lamp swings round and a fat blue spark jumps across. Warmth drops.','The drone is not angry, exactly. It is just very sure that Nova is a leak. ZAP.','"Get close from the side and mend it," says Nova, smoking slightly.'][S.dome.tries++%3],3)}
-function drArrive(){const b=DR,L=b.L,r=S.dome,p=b.p;if(b.kind==='orch')return orArrive();if(b.kind==='pump')return pmArrive();
+function drArrive(){const b=DR,L=b.L,r=S.dome,p=b.p;if(b.kind==='orch')return orArrive();if(b.kind==='pump')return pmArrive();if(b.kind==='arch')return arArrive();
   if(L.chalk[p]&&!b.told.has('c'+p)){b.told.add('c'+p);drSay(L.chalk[p],5)}
   const it=L.item[p];if(it&&!dmGot(it)){r.got.push(it);save(true);sfx('reward');
     if(it==='cell')drSay('A power cell, still humming, wedged in a drain cover. Somebody was saving it for something.',4);
@@ -195,7 +200,8 @@ function drSluice(){const r=S.dome;if(dmGot('valve')&&r.st==='hall')return libPa
 function drLadder(){const b=DR;if(!dmGot('satchel'))return libPage('The ladder',null,'It goes up to a hatch, and from the other side comes the smell of soup. Will\'s chalk arrow at the junction pointed this way too, but his satchel is still somewhere back in the drains.',[['Climb up anyway',()=>{closeModal();b.leave=.01;sfx('open')}],['Look for the satchel first',null]]);
   closeModal();b.leave=.01;sfx('open')}
 function drHallUp(){const k=DR?.kind;DR=null;drBar(false);k==='pump'?pmHester():dmHall()}
-function dmHall(){const r=S.dome,F=DM_FACE.hester,first=r.st!=='hall',crew=['Nova',...S.dome.party.map(k=>DM_CREW[k].name)].join(', ');scene='apron';
+function dmHall(){const r=S.dome,F=DM_FACE.hester;if(r.st==='free'){scene='apron';return dmBig('Lamplight Hall','hall','The Hall is full of daylight, which nobody here is used to. Somebody has opened every window. Hester Wick is outside on the step with her face turned up to the sun, and the soup is burning, and she does not care.',[['Talk to Hester',()=>libPage('Hester Wick',F,['"The founders asked for soup. Three hundred years asleep and the first thing they asked for was soup."','"The bell rang this morning. Somebody climbed up and rang it. We all knew what time it was."','"Come back any time. There is always soup. There was always soup."'][S.day%3],[['Back',dmHall]])],['Down to the apron',()=>{closeModal();domeApron()}]])}
+  const first=r.st!=='hall',crew=['Nova',...S.dome.party.map(k=>DM_CREW[k].name)].join(', ');scene='apron';
   if(!first)return dmBig('Lamplight Hall','hall','The heaters tick. Somebody is teaching a child to play cards, badly. Hester Wick waves her ladle without looking round. "Soup is on. It is always on. That is the one thing he cannot seal."',[...orHallOpts(),['Talk to Hester',()=>libPage('Hester Wick',F,['"The Hush is louder tonight. You get used to it, and then you notice you have got used to it."','"Will says the Lark\'s soup is better. He is wrong, and he knows he is wrong."','"When the bell rang, we knew what time it was. Now it is always the same time. That is the cruellest thing he did."'][S.day%3],[['Back',dmHall]])],['Down to the drains',()=>{closeModal();domeApron()}]]);
   dmBig('Lamplight Hall','hall',`The hatch comes up behind a stove the size of a car. ${esc(crew)} climb out into warm air, lanterns and the smell of onions. Forty people stop eating and stare. A tall woman in a patched green coat puts her ladle down. "If you are Wardens, you are very wet ones."`,
     [['We are looking for Will',()=>libPage('Hester Wick',F,'"The fair lad with the chalk." Hester Wick nods. "Nell said. They took him to the Lantern Spire, where the Governor keeps everybody he is being polite to." She pours four bowls before anybody asks. "Sit. Eat. Then I will tell you what Dray has done to us."',
@@ -214,7 +220,7 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
   cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#0b0812';cx.fillRect(0,0,VW,VH);cx.imageSmoothingEnabled=true;
   const put=(k,x,y,w,h)=>{const im=dmImg(k);if(im)cx.drawImage(im,x,y,w,h)},vis=i=>{const [x,y]=at(i);return x>-T*2&&y>-T*2&&x<VW+T&&y<VH+T*2};
   const x0=Math.max(0,Math.floor(-X0/T)-1),x1=Math.min(DR_W-1,Math.ceil((VW-X0)/T)+1),y0=Math.max(0,Math.floor(-Y0/T)-1),y1=Math.min(DR_H-1,Math.ceil((VH-Y0)/T)+1);
-  const act=[];if(b.kind==='orch')orDraw(act,{T,at,put,t,x0,x1,y0,y1,lerp});else{
+  const act=[];if(b.kind==='orch')orDraw(act,{T,at,put,t,x0,x1,y0,y1,lerp});else if(b.kind==='arch')arDraw(act,{T,at,t,x0,x1,y0,y1});else{
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),[sx,sy]=at(i),c=b.rows[y][x];if(b.solid[i]&&!'JgPG!@%KLNOc'.includes(c))continue;
     put(L.water[i]?'v_water':'v_floor',sx-.5,sy-.5,T+1,T+1);if(L.water[i]){cx.fillStyle=`rgba(80,255,230,${.05+.04*Math.sin(t*2+x+y)})`;cx.fillRect(sx,sy,T,T)}
     if('!@%'.includes(c)&&b.solid[i]){cx.fillStyle='rgba(10,40,70,.82)';cx.fillRect(sx-.5,sy-.5,T+1,T+1);cx.strokeStyle=`rgba(140,230,255,${.25+.15*Math.sin(t*3+x)})`;cx.lineWidth=2;for(let k=0;k<3;k++){cx.beginPath();cx.arc(sx+T*(.25+k*.25),sy+T*(.3+(k%2)*.35),T*.08+((t*.6+k*.3)%1)*T*.12,0,7);cx.stroke()}}
@@ -247,20 +253,20 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
     if(b.zap>1.2){cx.strokeStyle='#bfe8ff';cx.lineWidth=3;cx.beginPath();cx.arc(X,Y-T*.6,T*(.4+(1.6-b.zap)),0,7);cx.stroke()}}});
   act.sort((a,c)=>a.y-c.y);for(const a of act)a.go();
   // dark: what was never seen is black, what was seen is dim, and lights push the dark back
-  const lights=[[nx+T/2,ny+T*.4,(b.kind==='orch'?3.8:b.bots.some(q=>q.follow)?4.3:3.2)*T]];if(b.kind==='orch')orLights(lights,T,at);else{for(const q of b.bots)if(q.ok&&!q.follow){const [sx,sy]=at(q.p);lights.push([sx+T/2,sy+T*.3,2.2*T])}for(const v of L.vent){const [sx,sy]=at(v);lights.push([sx+T/2,sy+T/2,1.6*T])}for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));lights.push([sx+T/2,sy,2*T])}}
+  const lights=[[nx+T/2,ny+T*.4,(b.kind==='orch'?3.8:b.bots.some(q=>q.follow)?4.3:3.2)*T]];if(b.kind==='orch')orLights(lights,T,at);else if(b.kind==='arch')arLights(lights,T,at);else{for(const q of b.bots)if(q.ok&&!q.follow){const [sx,sy]=at(q.p);lights.push([sx+T/2,sy+T*.3,2.2*T])}for(const v of L.vent){const [sx,sy]=at(v);lights.push([sx+T/2,sy+T/2,1.6*T])}for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));lights.push([sx+T/2,sy,2*T])}}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),[sx,sy]=at(i);if(!b.seen.has(i)){cx.fillStyle='#07040c';cx.fillRect(sx-.5,sy-T*.25,T+1,T*1.25+.5);continue}
     let l=0;for(const [lx,ly,lr] of lights){const d=Math.hypot(sx+T/2-lx,sy+T/2-ly);l=Math.max(l,clamp(1.25-d/lr,0,1))}const a=(b.kind==='orch'?.5:.72)*(1-l);if(a>.02){cx.fillStyle=`rgba(10,6,20,${a})`;cx.fillRect(sx-.5,sy-.5,T+1,T+1)}}
-  if(b.kind==='orch')orCones(T,at);
+  if(b.kind==='orch')orCones(T,at);if(b.kind==='arch')arRings(T,at,t);
   cx.save();cx.globalCompositeOperation='lighter';for(const v of L.vent){const [sx,sy]=at(v);if(!vis(v))continue;const g=cx.createRadialGradient(sx+T/2,sy+T/2,1,sx+T/2,sy+T/2,T*1.3);g.addColorStop(0,`rgba(255,140,60,${.22+.05*Math.sin(t*3)})`);g.addColorStop(1,'rgba(255,140,60,0)');cx.fillStyle=g;cx.fillRect(sx-T,sy-T,T*3,T*3)}cx.restore();
   if(b.tap){const [sx,sy]=at(b.tap.i),k=b.tap.t/.35;cx.strokeStyle=`rgba(250,243,224,${1-k})`;cx.lineWidth=2;for(let j=0;j<6;j++){const a=j*1.047+k*2,r1=T*.1+k*T*.3;cx.beginPath();cx.moveTo(sx+T/2+Math.cos(a)*r1,sy+T/2+Math.sin(a)*r1);cx.lineTo(sx+T/2+Math.cos(a)*(r1+T*.12),sy+T/2+Math.sin(a)*(r1+T*.12));cx.stroke()}}
   drHud(T);if(b.map)drMap();cx.setTransform(DPR,0,0,DPR,0,-62*DPR);moTalk(b);cx.setTransform(DPR,0,0,DPR,0,0)}
-function drHud(){const b=DR,w=Math.min(220,VW*.42),x=12,y=VW<620?60:16;cx.fillStyle='rgba(24,24,27,.75)';cx.beginPath();cx.roundRect(x,y,w+16,40,8);cx.fill();cx.fillStyle='#FAF3E0';cx.font='600 13px "Trebuchet MS",sans-serif';cx.fillText('Warmth',x+8,y+16);
+function drHud(){const b=DR,w=Math.min(220,VW*.42),x=12,y=VW<620?60:16;cx.fillStyle='rgba(24,24,27,.75)';cx.beginPath();cx.roundRect(x,y,w+16,40,8);cx.fill();cx.fillStyle='#FAF3E0';cx.font='600 13px "Trebuchet MS",sans-serif';cx.fillText(b.kind==='arch'?'Wits':'Warmth',x+8,y+16);
   cx.fillStyle='#2a2236';cx.fillRect(x+8,y+22,w,10);const k=b.warm/100;cx.fillStyle=k>.5?'#f2a23a':k>.25?'#e06a3a':'#7fb8ff';cx.fillRect(x+8,y+22,w*k,10);cx.strokeStyle='#FAF3E0';cx.lineWidth=1;cx.strokeRect(x+8,y+22,w,10);
-  const got=b.kind==='orch'?orGot():['satchel','valve'].filter(dmGot).map(g=>({satchel:'satchel',valve:'Valve Key'}[g]));if(got.length){cx.fillStyle='#FAF3E0';cx.fillText(got.join(' · '),x+70,y+16)}}
+  const got=b.kind==='arch'?arGot():b.kind==='orch'?orGot():['satchel','valve'].filter(dmGot).map(g=>({satchel:'satchel',valve:'Valve Key'}[g]));if(got.length){cx.fillStyle='#FAF3E0';cx.fillText(got.join(' · '),x+70,y+16)}}
 function drMap(){const b=DR,s=Math.max(4,Math.min(9,(VW-40)/DR_W/2.2)),w=DR_W*s,h=DR_H*s,x=VW-w-14,y=VW<620?110:16;cx.fillStyle='rgba(250,243,224,.92)';cx.fillRect(x-6,y-6,w+12,h+24);cx.strokeStyle='#18181B';cx.lineWidth=2;cx.strokeRect(x-6,y-6,w+12,h+24);
   for(const i of b.seen){const X=i%DR_W,Y=i/DR_W|0,c=b.rows[Y][X];if(b.solid[i]&&c==='#')continue;cx.fillStyle=b.L.water[i]?'#7cc7c0':c==='V'?'#f2a23a':c==='U'?'#2b7f86':c==='S'?'#e06a3a':b.solid[i]?'#8a7a6a':'#c9bfb0';cx.fillRect(x+X*s,y+Y*s,s-.5,s-.5)}
   cx.fillStyle='#b3261a';cx.beginPath();cx.arc(x+(b.p%DR_W+.5)*s,y+((b.p/DR_W|0)+.5)*s,s*.6,0,7);cx.fill();cx.fillStyle='#18181B';cx.font='italic 11px "Trebuchet MS",sans-serif';cx.fillText('Lady Maren\'s map',x,y+h+13)}
-function drawApronBG(){const im=dmImg('dome');if(im)coverImg(cx,im,VW,VH);else{cx.fillStyle='#2a1838';cx.fillRect(0,0,VW,VH)}}
+function drawApronBG(){const im=dmImg('dome'),free=S?.dome?.st==='free';if(im){if(free)cx.filter='brightness(1.3) saturate(1.25) hue-rotate(-12deg)';coverImg(cx,im,VW,VH);cx.filter='none';if(free){const g=cx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'rgba(255,214,150,.28)');g.addColorStop(.6,'rgba(255,240,200,.08)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,VW,VH)}}else{cx.fillStyle='#2a1838';cx.fillRect(0,0,VW,VH)}}
 /* ================= Vesperhold, part 2: the Glass Orchard =================
    The glasshouses above Lamplight Hall fed the city. Dray had their heat lamps put out. Light the three lamps: each melts the ice that shuts the next house,
    and when all three burn the frost on the Mother Tree's glass melts and shows the first verse of the Founding Hymn. Dray's Wardens walk the paths:
@@ -350,7 +356,8 @@ function orHester(){const o=S.dome.orch,F=DM_FACE.hester;scene='apron';
 function orTell(){const r=S.dome,F=DM_FACE.hester;r.orch.st='told';dmLearn('glass_orchard');save(true);
   libPage('Hester Wick',F,'"The Glass Orchard. Up the service stair, behind the pantry. Forty glasshouses. They fed this city." She stirs. "When the sky stopped, Dray had the heat lamps put out, to save power, he said. The first verse of the Hymn was cut into the glass round the Mother Tree. The frost has covered it since." She lowers her voice. "His Wardens walk the paths up there. They are polite, and they can see straight through glass. They cannot see through a cabbage."',
     [['Up to the Glass Orchard',()=>dmParty('orch')],['Later',dmHall]],'Light the Orchard\'s three heat lamps. The Wardens walk you out if they see you; nothing you have done is lost.')}
-function orHallOpts(){const r=S.dome;if(r.st!=='hall')return[];return r.orch.st==='none'?[['Ask about the Glass Orchard',orTell]]:[['Up to the Glass Orchard',()=>dmParty('orch')]]}
+function orHallOpts(){const r=S.dome;if(r.st!=='hall')return[];const o=[r.orch.st==='none'?['Ask about the Glass Orchard',orTell]:['Up to the Glass Orchard',()=>dmParty('orch')]];
+  if(r.orch.card)o.push(['Across to the Bell Archive',()=>dmParty('arch')]);if(dmVerses()===3)o.unshift(['Up the Lantern Spire',spStart]);return o}
 function orTodo(){const o=S?.dome?.orch;if(!o||S.dome.st!=='hall')return'';if(o.st==='none')return' Lamplight Hall, in Vesperhold: Hester Wick knows where the first verse of the Founding Hymn is.';
   if(o.st==='told')return` The Glass Orchard, above Lamplight Hall: ${orLit().filter(Boolean).length} of 3 heat lamps lit. Then read the first verse of the Founding Hymn.`;
   if(!o.card)return' The Glass Orchard\'s Gardener has a keycard for whoever saves its last seedling.';return''}
@@ -447,3 +454,110 @@ function pmDraw(act,{T,at,t}){const b=DR,L=b.L,o=S.dome.pump;
   {const [sx,sy]=at(L.organ),on=o.st==='done';act.push({y:sy+T*.9,go:()=>{for(let j=0;j<5;j++){const h=T*(1.4+[0,.5,.9,.5,.2][j]),x=sx-T*.55+j*T*.36,g=cx.createLinearGradient(x,0,x+T*.3,0);g.addColorStop(0,'#7a5a22');g.addColorStop(.5,on?'#ffe08a':'#d9a441');g.addColorStop(1,'#7a5a22');cx.fillStyle=g;cx.fillRect(x,sy+T*.85-h,T*.3,h);cx.fillStyle='#18181B';cx.fillRect(x+T*.08,sy+T*.85-h+T*.25,T*.14,T*.07)}
     cx.fillStyle='#4a2f22';cx.fillRect(sx-T*.6,sy+T*.55,T*1.6,T*.35);if(on){cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle=`rgba(255,220,140,${.12+.08*Math.sin(t*3)})`;cx.fillRect(sx-T*.6,sy-T*1.4,T*1.6,T*2.3);cx.restore()}}})}
   if(!o.parts){const [sx,sy]=at(L.cup);act.push({y:sy+T*.85,go:()=>{cx.fillStyle='#5b6670';cx.fillRect(sx+T*.12,sy-T*.2,T*.76,T*1.05);cx.strokeStyle='#18181B';cx.lineWidth=2;cx.strokeRect(sx+T*.12,sy-T*.2,T*.76,T*1.05);cx.fillStyle='#d9a441';cx.fillRect(sx+T*.62,sy+T*.3,T*.08,T*.14)}})}}
+const dmVerses=()=>(S.dome.orch.st==='done')+(S.dome.pump.st==='done')+(['verse','done'].includes(S.dome.arch.st)),dmTunes=()=>S.dome.orch.tune+S.dome.pump.tune+S.dome.arch.tune;
+/* ================= Vesperhold, part 4: the Bell Archive =================
+   Across the square from Lamplight Hall. The Gardener's keycard opens its staff door. Loudspeakers play the Hush in every room: near one, Wits run down,
+   and at nothing Nova nods off and wakes by the door (Zev humming halves it). A wall switch silences each speaker. Three index cards on desks point to one of
+   six cabinets; inside it is the founders' wax cylinder of the Harbour Bell, and the player in the east room plays it: the third verse.
+   On the way out Marshal Brann is waiting. S.dome.arch: st 'none' -> 'in' -> 'verse' -> 'done' (Brann met). sw: speakers silenced. cab: cabinets opened.
+   brann: 'ally' (he heard the cylinder) or 'foe' (Nova ran). */
+const AR_MAP=[
+'########################',
+'#.a.b.c.d.e.f.#........#',
+'#.............#..x.....#',
+'#.....H.......#.....H..2',
+'#..D......D...#........#',
+'#............1.........#',
+'#...y.........#...D....#',
+'##.##########.###.######',
+'#......................#',
+'3..D......z........H...#',
+'#.....................P#',
+'#.###########.##########',
+'#E.K...................#',
+'########################'];
+const AR_CAB={a:'Anchor',b:'Wave',c:'Lamp',d:'Bell',e:'Fish',f:'Star'},AR_HUSH=3.2,AR_SW={'1':0,'2':1,'3':2};
+const AR_CARD={x:'An index card, in green ink: <i>"Nothing to do with the sea is to be filed in this room. The damp gets into it."</i> Somebody has written underneath: <i>"Except the Bell, which is not to do with the sea, it is to do with us."</i>',
+  y:'A typed memo: <i>"From the office of the Governor. The Lamp and Star cabinets hold Spire business and are to be left alone."</i> It has a coffee ring on it, and under the coffee ring, in pencil: <i>"Spire business is boring."</i>',
+  z:'An old catalogue card, nearly worn through: <i>"Founding Day cylinder, the Harbour Bell and the singing after. Filed under the thing it recorded."</i>'};
+const AR_CABTXT={a:'Shipping registers, in tight rows, and a dried starfish someone filed by mistake.',b:'Tide tables for the last eighty years. The newest pages are the same tide, every day, since the dusk.',c:'Dray\'s orders for the Spire lamps: "Fixed at sunset until further notice." Nova reads it twice.',e:'A drawer of fishing licences, and one actual fish, very old and very flat.',f:'Star charts with Corrow\'s sun pinned in place by a drawing pin. Somebody has a sense of humour, or does not.'};
+Object.assign(DM_CODEX,{bell_archive:{t:'The Bell Archive',b:'Vesperhold\'s record office, kept since before the dome. It holds the founders\' wax cylinder of the Harbour Bell on Founding Day, and the singing after it. The Hush plays in every room.'},
+  marshal_brann:{t:'Marshal Brann',b:'Head of Governor Dray\'s Wardens: a tidy, patient man who keeps the Governor\'s orders to the letter. Born in Vesperhold. His mother sang in the Hall.'},
+  cold_vault:{t:'The Cold Vault',b:'Under the Lantern Spire: Vesperhold\'s seed bank and the stasis pods of its founding engineers, asleep since the dome was raised. Dray wanted it signed over to the Meridian Combine.'}});
+function arLoad(){const L={solid:[],water:[],vent:[],chalk:{},item:{},start:0,exit:0,cab:{},card:{},hush:[],sw:{},door:0,play:0};
+  AR_MAP.forEach((row,y)=>{for(let x=0;x<DR_W;x++){const c=row[x],i=DR_I(x,y);L.solid[i]='#DHKP123abcdefxyz'.includes(c);L.water[i]=false;
+    if(c==='E')L.start=L.exit=i;if(c==='K')L.door=i;if(c==='P')L.play=i;if(c==='H')L.hush.push(i);if(c in AR_CAB)L.cab[i]=c;if(c in AR_CARD)L.card[i]=c;if(c in AR_SW)L.sw[i]=AR_SW[c]}});
+  L.hush.sort((a,c)=>a-c);return L}
+function arOpen(L){const s=[...L.solid];if(S.dome.arch.door)s[L.door]=false;return s}
+const arLive=()=>DR.L.hush.filter((_,k)=>!S.dome.arch.sw[k]);
+function arHush(dt){const b=DR,x=b.p%DR_W,y=b.p/DR_W|0,near=arLive().some(h=>Math.hypot(h%DR_W-x,(h/DR_W|0)-y)<=AR_HUSH);b.hushed=near;return(near?-9*(b.party.includes('zev')?.5:1):12)*dt}
+function arBegin(){const b=DR,a=S.dome.arch;if(a.st==='none'){a.st='in';dmLearn('bell_archive');save(true)}drSee();
+  drSay(a.door?'The Archive again. The Hush hums in the walls like a fridge you only notice when it stops.':'The Archive\'s staff door, with a card slot. Behind it, very faintly, a low steady tone: the Hush.',5)}
+function arDoze(){const b=DR;keys.clear();b.q=[];b.mv=null;b.p=b.L.start;for(const f of b.fol){f.p=f.from=b.p}b.warm=100;sfx('lose');drSee();
+  drSay(b.party.length?'Nova wakes up on the floor by the door with somebody\'s coat under his head. Nobody remembers lying down. The Hush does that.':'Nova wakes up on the floor by the door. He does not remember lying down. The Hush does that.',5)}
+function arNear(){const b=DR,L=b.L,a=S.dome.arch,p=b.p,ad=f=>DR_D.map(([dx,dy])=>p+dx+dy*DR_W).find(i=>Math.abs(i%DR_W-p%DR_W)<=1&&f(i));
+  if(ad(i=>i===L.door&&b.solid[i])!==undefined)return{t:'Use the keycard',go:arDoor};
+  const sw=ad(i=>L.sw[i]!==undefined&&!a.sw[L.sw[i]]);if(sw!==undefined)return{t:'Switch off the loudspeaker',go:()=>{a.sw[L.sw[sw]]=true;save(true);sfx('close');drSay(['The speaker in the cabinet room clicks and goes quiet. Somebody in the walls sighs.','The speaker in the east room cuts out. The silence rings.','The big speaker in the long room goes off. For a moment everybody can hear their own hearts.'][L.sw[sw]],4)}};
+  const c=ad(i=>L.card[i]!==undefined);if(c!==undefined)return{t:'Read the card on the desk',go:()=>libPage('An index card',null,AR_CARD[L.card[c]],[['Put it back',null]])};
+  const cb=ad(i=>L.cab[i]!==undefined);if(cb!==undefined)return{t:`Open the ${AR_CAB[L.cab[cb]]} cabinet`,go:()=>arCab(L.cab[cb])};
+  if(ad(i=>i===L.play)!==undefined)return{t:'Wind the cylinder player',go:arPlay};
+  if(p===L.start)return{t:'Back to Lamplight Hall',go:()=>drOut()};
+  return null}
+function arDoor(){const a=S.dome.arch,b=DR;if(!S.dome.orch.card)return libPage('The staff door',null,'A card slot, a little red light, and a sign: STAFF ONLY.',[['Keep going',null]],'The Gardener in the Glass Orchard has a keycard.');
+  a.door=true;b.solid=arOpen(b.L);save(true);sfx('open');drSay('The Gardener\'s card goes in. The light turns green. A recorded voice says "Good evening, window boxes," and the door opens.',4)}
+function arCab(k){const a=S.dome.arch;if(!a.cab.includes(k)){a.cab.push(k);save(true)}sfx('open');
+  if(k!=='d')return libPage(`The ${AR_CAB[k]} cabinet`,null,AR_CABTXT[k],[['Shut it',null]]);
+  libPage('The Bell cabinet',null,a.st==='in'?'Right at the back, in a cardboard tube padded with somebody\'s old jumper: a wax cylinder. The label says <i>FOUNDING DAY · THE BELL · AND THE SINGING AFTER</i>. Nova carries it like an egg.':'The cylinder\'s tube is still here, with the jumper.',[['Take it to the player',null]],'There is a cylinder player in the east end of the long room.')}
+function arPlay(){const b=DR,a=S.dome.arch;if(!a.cab.includes('d'))return libPage('A cylinder player',null,'A wind-up cylinder player with a brass horn, the kind that plays wax recordings. It is empty.',[['Keep looking',null]],'The cards on the desks say where the right cylinder is filed.');
+  if(arLive().includes(DR_I(19,9))&&!b.party.includes('zev'))return libPage('A cylinder player',null,'Nova winds it and lowers the needle. Out comes a bell, very faint, and then voices, and then the Hush from the big speaker right beside it swallows them whole.',[['Hm',null]],'Switch off the speaker in the long room first. Its switch is on the far west wall.');
+  const first=a.st==='in',zev=b.party.includes('zev');if(first){a.st='verse';if(zev)a.tune=true;S.folk=clamp(S.folk+3,-100,100);dmLearn('founding_hymn');feel('built');save(true)}
+  if(sfxOn()){tone('sine',196,AU.ctx.currentTime+.1,2.2,.12,AU.sfx);tone('sine',392,AU.ctx.currentTime+.1,1.6,.05,AU.sfx);[294,330,349,392,349,330,294,262].forEach((f,i)=>tone('triangle',f,AU.ctx.currentTime+1.6+i*.4,.36,.05,AU.sfx))}
+  sfx('discover');libPage('The third verse',null,`The needle crackles. Then the Harbour Bell rings, three hundred years ago, so clearly that Big Jon looks round. After it, a crowd starts to sing, out of time and very happy.<br><br><i>So we sang it out where the harbour lay,<br>and the bell rang once for the founding day.<br>Ring it in the morning, ring it at the end:<br>this is our home, and the home will mend.</i><br><br>${zev?first?'Zev has his hand flat on the horn. "That is the end of the tune. It comes back home." He has all of it now.':'Zev sings the last line with them.':'Nova copies the words down. It is the end of the Hymn.'}`,
+    [['Back to Lamplight Hall',()=>{closeModal();drSay('Now back to the door.',3)}],['Play it again',arPlay]],first?'The third and last verse of the Founding Hymn.':'')}
+function arArrive(){const b=DR,a=S.dome.arch;if(a.st==='verse'&&b.p/DR_W>=12&&b.p%DR_W<=8)arBrann()}
+function arBrann(){const b=DR,a=S.dome.arch,F=OUTFIT_ART.trooper;keys.clear();b.q=[];dmLearn('marshal_brann');sfx('alarm');
+  libPage('Marshal Brann',F,'A man in a perfect grey coat is waiting at the staff door, with four Wardens behind him and his hands folded. "Marshal Brann. Good evening. You have been in the Archive with a stolen key, playing a recording the Governor had removed from the catalogue." He does not raise his voice. "I would like it, please."',
+    [['Play it for him',()=>{a.brann='ally';a.st='done';S.folk=clamp(S.folk+2,-100,100);save(true);
+      libPage('Marshal Brann',F,'Nova puts the needle down. The Bell rings. Then the crowd sings, and halfway through the second line Marshal Brann\'s lips start moving. He stops them. He does not manage to stop them for long. When it ends he looks at the floor for a while. "My mother sang that," he says. "In the Hall. I told myself it was only a song." He straightens his coat. "The seal is at the top of the Spire. When you go up, I will be on the door."',[['Thank you, Marshal',()=>{closeModal();drOut()}]],'Marshal Brann will help in the Lantern Spire.')}],
+     ['Run for it',()=>{a.brann='foe';a.st='done';S.heat=clamp(S.heat+8,0,100);save(true);
+      libPage('Marshal Brann',F,'Nova goes through the Wardens like a cat through a hedge, the crew behind him, the cylinder under his coat. Nobody is hurt. Behind them Marshal Brann does not shout. He only says, quite clearly, "I will see you at the Spire, then."',[['Back to Lamplight Hall',()=>{closeModal();drOut()}]],'Heat +8. The Spire will be harder to get into.')}]],'')}
+function arTodo(){const a=S?.dome?.arch,o=S?.dome?.orch;if(!a||!o?.card||a.st==='done')return'';return a.st==='verse'?' The Bell Archive: take the cylinder back out past the staff door.':' The Bell Archive, across from Lamplight Hall: the Gardener\'s keycard opens its staff door, and the third verse is filed inside.'}
+const arGot=()=>{const a=S.dome.arch;return[`speakers off ${a.sw.filter(Boolean).length}/3`,a.cab.includes('d')?'cylinder':''].filter(Boolean)};
+function arLights(lights,T,at){const b=DR;for(const h of b.L.hush){const [sx,sy]=at(h);lights.push([sx+T/2,sy+T/2,1.4*T])}const [px,py]=at(b.L.play);lights.push([px+T/2,py,2*T])}
+function arRings(T,at,t){const b=DR,a=S.dome.arch;cx.save();b.L.hush.forEach((h,k)=>{if(a.sw[k])return;const [sx,sy]=at(h),X=sx+T/2,Y=sy+T/2;for(let j=0;j<3;j++){const q=((t*.5+j/3)%1);cx.strokeStyle=`rgba(190,120,255,${.4*(1-q)})`;cx.lineWidth=3;cx.beginPath();cx.arc(X,Y,T*(.4+q*AR_HUSH),0,7);cx.stroke()}});
+  if(b.hushed){cx.fillStyle=`rgba(90,40,140,${.12+.06*Math.sin(t*2)})`;cx.fillRect(0,0,VW,VH)}cx.restore()}
+function arDraw(act,{T,at,t,x0,x1,y0,y1}){const b=DR,L=b.L,a=S.dome.arch,P=(k,x,y,w,h)=>{const i=dkImg(k);if(i)cx.drawImage(i,x,y,w,h)},fl=dkImg('o_floor');
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),c=b.rows[y][x],[sx,sy]=at(i);
+    if(c==='#'){const open=y+1<DR_H&&!b.solid[DR_I(x,y+1)],edge=DR_D.some(([dx,dy])=>x+dx>=0&&x+dx<DR_W&&y+dy>=0&&y+dy<DR_H&&!b.solid[DR_I(x+dx,y+dy)])||open;
+      if(!edge){cx.fillStyle='#120c1c';cx.fillRect(sx,sy,T+.5,T+.5);continue}act.push({y:sy+T*.5,go:()=>P('o_wall',sx-.5,sy-T*.3,T+1,T*1.3)});continue}
+    if(fl)cx.drawImage(fl,2,2,fl.width-4,fl.height-4,sx-.5,sy-.5,T+1,T+1);
+    if(c==='E'){cx.fillStyle='rgba(255,170,90,.22)';cx.fillRect(sx,sy,T,T);cx.fillStyle='#FAF3E0';cx.font=`bold ${Math.round(T*.2)}px Impact,"Arial Black",sans-serif`;cx.textAlign='center';cx.fillText('HALL',sx+T/2,sy+T*.6);cx.textAlign='left'}
+    if(c==='K')act.push({y:sy+T*.5,go:()=>P(b.solid[i]?'o_shut':'o_open',sx-T*.06,sy-T*.24,T*1.12,T*1.24)});
+    if(c==='D'||c in AR_CARD)act.push({y:sy+T*.75,go:()=>{P('o_desk',sx-T*.1,sy-T*.1,T*1.2,T*.97);if(c in AR_CARD){cx.fillStyle='#FAF3E0';cx.fillRect(sx+T*.32,sy+T*.12,T*.34,T*.22);cx.strokeStyle=`rgba(255,230,140,${.5+.5*Math.sin(t*3)})`;cx.lineWidth=2;cx.strokeRect(sx+T*.3,sy+T*.1,T*.38,T*.26)}}});
+    if(c in AR_CAB)act.push({y:sy+T*.8,go:()=>{P('o_cabinet',sx+T*.2,sy-T*.6,T*.6,T*1.45);cx.fillStyle='#FAF3E0';cx.beginPath();cx.arc(sx+T/2,sy-T*.35,T*.17,0,7);cx.fill();cx.fillStyle='#18181B';cx.font=`bold ${Math.round(T*.2)}px "Trebuchet MS",sans-serif`;cx.textAlign='center';cx.fillText({a:'⚓',b:'≈',c:'☼',d:'🔔',e:'><>',f:'★'}[c],sx+T/2,sy-T*.28);cx.textAlign='left';if(a.cab.includes(c)){cx.fillStyle='rgba(43,181,168,.6)';cx.fillRect(sx+T*.25,sy+T*.7,T*.5,T*.06)}}});
+    if(c in AR_SW)act.push({y:sy+T*.5,go:()=>{P('o_switch',sx+T*.1,sy+T*.05,T*.8,T*.8);cx.fillStyle=a.sw[AR_SW[c]]?'#2bb5a8':'#e0473f';cx.beginPath();cx.arc(sx+T*.5,sy+T*.2,T*.08,0,7);cx.fill()}});
+    if(c==='H')act.push({y:sy+T*.7,go:()=>{const on=!a.sw[L.hush.indexOf(i)];cx.fillStyle='#3a2f52';cx.fillRect(sx+T*.44,sy+T*.2,T*.12,T*.65);cx.fillStyle=on?'#9b6bd6':'#5b5468';cx.beginPath();cx.moveTo(sx+T*.5,sy+T*.35);cx.lineTo(sx+T*.15,sy-T*.05);cx.lineTo(sx+T*.85,sy-T*.05);cx.closePath();cx.fill();cx.strokeStyle='#18181B';cx.lineWidth=2;cx.stroke()}});
+    if(c==='P')act.push({y:sy+T*.8,go:()=>{cx.fillStyle='#5a3a24';cx.fillRect(sx+T*.15,sy+T*.35,T*.7,T*.45);cx.fillStyle='#d9a441';cx.beginPath();cx.moveTo(sx+T*.5,sy+T*.35);cx.lineTo(sx+T*.1,sy-T*.35);cx.lineTo(sx+T*.6,sy-T*.45);cx.closePath();cx.fill();cx.strokeStyle='#18181B';cx.lineWidth=2;cx.stroke();if(['verse','done'].includes(a.st)){cx.fillStyle=`rgba(255,220,140,${.3+.2*Math.sin(t*4)})`;cx.beginPath();cx.arc(sx+T*.35,sy-T*.4,T*.2,0,7);cx.fill()}}})}}
+/* ================= Vesperhold, part 5: the Lantern Spire, the seal and the Cold Vault ================= */
+function spStart(){const r=S.dome,a=r.arch,F=DM_FACE.hester,ally=a.brann==='ally';
+  dmBig('The Lantern Spire','dome',`The Spire stands over Vesperhold with its great lamp fixed at sunset. ${ally?'Marshal Brann is on the door, as he said, in his perfect grey coat. He opens it without a word.':'Wardens on every door, and Marshal Brann on the steps, waiting, patient as a lamppost.'}`,
+    [...(ally?[['Walk in with Brann',()=>spTop('Brann walks the crew up two hundred steps as if they were very important prisoners. Wardens salute. Nobody asks.')]]:[]),
+     ['Go up in the laundry cart',()=>libPage('Hester Wick',F,'"The cart goes up empty at nine," says Hester, "and tonight it will not be empty." She tucks a sheet over Nova\'s head. "Breathe through your nose. Do not sneeze."',[['Into the cart',()=>spTop('The cart rattles up the service lift. At the top, a Warden lifts the corner of a sheet, looks straight at Big Jon\'s boots, and decides he did not see them. The crew climbs out in the lamp room.')]])],
+     ['Not yet',dmHall]],ally?'':'Marshal Brann is not on your side, so the front door is shut. Hester\'s laundry cart still goes up every night.')}
+function spTop(t){const r=S.dome,zev=zevAboard(),tunes=dmTunes();
+  libPage('The lamp room',null,`${t}<br><br>The top of the Spire is all brass and glass: the great lamp, stuck. Beside it, the Hush transmitter hums, and under it is the seal's console, with a grille marked <b>SING</b>.`,
+    [...(zev&&tunes?[['Zev plays the Founding Hymn',()=>spSing('Zev unslings the Veyra, finds the note, and plays all three verses straight into the Hush transmitter. Every speaker in Vesperhold plays the Founding Hymn instead of the Hush. In the street below, people stop. Then they sing.')]]:[]),
+     ['Radio the Hall: start the organ',()=>spSing('Nova calls Lamplight Hall on the Wardens\' own radio. Down in the Pump Cathedral the wheels are set right, I and II open and III shut, and the organ starts. Hester\'s whole Hall sings the words Nova brought them, and the transmitter carries it to every speaker in the city.')]],
+    zev&&tunes?'':zev?'Zev did not hear any verse played, so he does not know the tune. The pump organ does.':'Zev is not aboard. The pump organ in the Cathedral knows the tune.')}
+function spSing(t){const r=S.dome;dmLearn('cold_vault');sfx('discover');
+  if(sfxOn())[392,440,494,523,494,440,392,330,349,392,330,294,262].forEach((f,i)=>{tone('triangle',f,AU.ctx.currentTime+.2+i*.38,.36,.06,AU.sfx);tone('sine',f/2,AU.ctx.currentTime+.2+i*.38,.36,.04,AU.sfx)});
+  libPage('The seal',null,`${t}<br><br>On the last line the console clicks. Far overhead, something enormous unlocks. The dome's sky panels start, very slowly, to turn, and the great lamp on the Spire swings away from sunset for the first time in two months.<br><br>A door slams far below. "Dray," says Will. "Going down. To the Cold Vault."`,
+    [['After him',spVault]])}
+function spVault(){const r=S.dome,ally=r.arch.brann==='ally';
+  dmBig('The Cold Vault','hall',`Under the Spire it is very cold and very blue. Rows of stasis pods, and in them the founding engineers of Vesperhold, asleep since the dome was raised. Governor Selwyn Dray is at the master console with a pen and a long contract, and two Meridian Combine men are uncoupling the first pod. "It is signed," says Dray, pleasantly. "I signed it for the city. Somebody had to."${ally?' Behind the crew, Marshal Brann clears his throat.':''}`,
+    [['Wake the founders',()=>spEnd('founders')],['Bring the city down to see',()=>spEnd('city')]],'Either way, Dray loses. The choice is how Vesperhold remembers it.')}
+function spEnd(k){const r=S.dome,ally=r.arch.brann==='ally';r.end=k;r.st='free';S.folk=clamp(S.folk+(k==='founders'?12:10),-100,100);S.credits+=250;feel('free');sfx('reward');dmLearn('cold_vault');save(true);
+  const t=k==='founders'?'Nova pulls the master wake lever. Forty pods hiss open at once. The founding engineers of Vesperhold sit up, blinking, three hundred years late for breakfast, and the oldest of them reads the contract over Dray\'s shoulder. "This is not your vault to sign," she says. "It was never anybody\'s. That was the point." The Combine men put the pod back very carefully and leave.'
+    :'Nova props the Spire doors open and Will runs to the Hall. Twenty minutes later the Cold Vault is full of people in their coats, Hester at the front with her ladle, and Nell Culvert at the back with a bag of somebody\'s rubbish. Nobody says anything. They just look at Dray. Dray puts the pen down. The Combine men leave by the back stairs.';
+  libPage('Vesperhold is free',null,`${t}<br><br>${ally?'Marshal Brann takes the contract out of Dray\'s hands, folds it once and puts it in his own pocket. "I will keep this," he says. "As a record." ':''}By morning the sky panels have turned all the way, and for the first time in two months the sun comes up over Vesperhold.`,
+    [['Out into the morning',()=>{closeModal();domeApron();toast('Operation 08 complete: Vesperhold is free. Folk Hero and 250 credits',4800)}]],'Operation 08 is complete. Folk Hero +'+(k==='founders'?12:10)+', 250 credits from the city.')}

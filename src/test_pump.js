@@ -18,7 +18,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
     const at = await ev(() => { const b = __nr.DR, W = b && b.rows[0].length; return b && [b.p % W, b.p / W | 0] }); ok(at && at[0] === x && at[1] === y, `walked to ${x},${y}`, at) };
   await ev(() => { const N = __nr, S = N.S; N.calm && N.calm(true); for (const k of ['will', 'jon']) S[k].st = 'crew'; S.zev && (S.zev.st = 'crew');
     S.loc = 'corrow'; const d = S.dome; d.st = 'hall'; d.will = false; d.got = ['cell', 'satchel', 'valve']; d.way = 'jon'; d.panel = true; d.party = ['jon', 'zev']; S.cargo = { food: 0, fuel: 3, parts: 0, medicine: 0 }; N.domeApron() });
-  ok(await ev(() => __nr.S.schema) === 21, 'save version 21');
+  ok(await ev(() => __nr.S.schema) >= 21, 'save version 21 or later');
   ok((await ev(() => __nr.jobs().list.join(' '))).includes('Pump Cathedral'), 'the note mentions the Pump Cathedral');
   await press('Into the Drain Lines'); await p.click('#dmGo'); await p.waitForTimeout(800);
   await walk(28, 8); ok(await near() === 'Look at the sluice gate', 'at the sluice'); await act(); await fits('01_sluice'); await press('Down to the Pump Cathedral');
@@ -34,7 +34,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   ok(await ev(() => __nr.S.dome.pump.st === 'done' && __nr.S.dome.pump.tune), 'verse and tune kept', await ev(() => __nr.S.dome.pump));
   await press('Up the ladder'); await p.waitForTimeout(1300); await fits('06_hester'); await press('Talk to Hester'); await fits('07_hester2'); ok(await has('later builds'), 'says what is not built');
   await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { }); await p.click('#contBtn'); await p.waitForTimeout(900);
-  ok(await ev(() => { const o = __nr.S.dome.pump; return __nr.S.schema === 21 && o.st === 'done' && o.parts && o.valves.join() === 'true,true,false' }), 'the save kept the Cathedral', await ev(() => __nr.S.dome.pump));
+  ok(await ev(() => { const o = __nr.S.dome.pump; return __nr.S.schema >= 21 && o.st === 'done' && o.parts && o.valves.join() === 'true,true,false' }), 'the save kept the Cathedral', await ev(() => __nr.S.dome.pump));
   ok(!(await ev(() => __nr.jobs().list.join(' '))).includes('Pump'), 'no Pump step left');
   ok(!errs.length, 'no page errors', errs.slice(0, 5));
   await c.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0)

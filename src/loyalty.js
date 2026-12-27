@@ -7,7 +7,7 @@ const newLoyal=()=>({v:LOYAL_START,w:false,go:false,ask:false,gift:false,clue:''
 function addV12(o){o.loyal={late:0,p:Object.fromEntries(['jon','benny','will','zev','maren'].map(k=>[k,newLoyal()]))};o.schema=12;return o}
 const badLoyal=l=>!l||!Number.isFinite(l.late)||!l.p||Object.keys(CREW).some(k=>{const p=l.p[k];return !p||!Number.isFinite(p.v)||p.v<0||p.v>100||typeof p.clue!=='string'||!p.on||typeof p.on!=='object'||!Array.isArray(p.log)||p.log.some(e=>!Array.isArray(e)||!Number.isFinite(e[0])||!CREW[k].care[e[1]])});
 // what happened, as the notice on screen names it
-const FEEL={fed:'Gift delivered',built:'A job finished',turned:'Needed goods kept aboard',crash:'Crash landing',hurt:'Landed badly damaged',late:'Worn part left in',mend:'Worn part replaced',hull:'Hull repaired',ran:'Ran from the Tithe',paid:'Paid the Tithe',fooled:'Fooled the Tithe',find:"Will's find opened",song:'Zev played',dice:'Bet at the tavern',freed:'Somebody woke up',free:'Hollow Rock is free'};
+const FEEL={fed:'Gift delivered',built:'A job finished',turned:'Needed goods kept aboard',crash:'Crash landing',hurt:'Landed badly damaged',late:'Worn part left in',mend:'Worn part replaced',hull:'Hull repaired',ran:'Ran from the Tithe',paid:'Paid the Tithe',fooled:'Fooled the Tithe',find:"Will's find opened",song:'Zev played',dice:'Bet at the tavern',freed:'Somebody woke up',free:'A town set free'};
 const CREW={
   jon:{name:'Big Jon',home:'hollow',face:JON_FACE,ok:'steady',glad:'laugh',sad:'stern',npc:()=>jonNPC(),say:JON_SAY,post:()=>jonPost(),takes:'food',
     likes:'Feeding people and finishing what was started.',minds:'Leaving people short, and paying the Tithe.',job:()=>`Room for ${JON_CARGO} more cargo`,
