@@ -1,0 +1,10 @@
+{
+  "name": "Nova Rogues",
+  "appId": "io.github.swowanders.novarogues",
+  "background": "#1a1420",
+  "webOrigin": "https://swowanders.github.io",
+  "skip": [
+    "src",
+    "screenshots"
+  ]
+}

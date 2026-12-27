@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.swowanders.novarogues",
+  "appName": "Nova Rogues",
+  "webDir": "www",
+  "backgroundColor": "#1a1420",
+  "android": {
+    "allowMixedContent": false
+  }
+}

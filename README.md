@@ -3,6 +3,9 @@
 `index.html` is the whole game: one static file, ~175 KB, no network calls, no paid or AI services.
 Open it in any modern browser (double-click), or host it on GitHub Pages as-is.
 
+## Android and Windows apps
+Every update to the game builds an Android APK and a portable Windows .exe on GitHub's free servers and posts both under [Releases](https://github.com/SWoWanders/Nova-Rogues/releases/latest). The wrappers are in `android-app/` and `windows-app/` (README in each), and the build is `.github/workflows/android-apk.yml`. The game files need no changes for it. Each app keeps its own saves, so move one over with the menu's save export and import.
+
 ## What is in it (built and tested)
 - Title: New Game (seed shown), Continue (shows the day), Import save.
 - Hollow Rock Starport city, top-down, laid out after Art Bible plate 12: Starport, Market, Tithe/Citadel, Warehouse and Residential districts, canal with two bridges, Merry Lark on its pad. Painted Rim Dust ground, cut-paper buildings (cream/ink, hard offset shadows).
