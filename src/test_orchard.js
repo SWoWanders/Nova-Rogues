@@ -20,7 +20,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   const act = async () => { await ev(() => __nr.drAct()); await p.waitForTimeout(200) };
   await ev(() => { const N = __nr, S = N.S; N.calm && N.calm(true); for (const k of ['will', 'jon']) S[k].st = 'crew'; S.zev && (S.zev.st = 'crew');
     S.loc = 'corrow'; const d = S.dome; d.st = 'hall'; d.will = false; d.got = ['cell', 'satchel', 'valve']; d.way = 'jon'; d.panel = true; S.cargo = { food: 0, fuel: 3, parts: 0, medicine: 0 }; N.dmHall() });
-  ok(await ev(() => __nr.S.schema) === 20, 'save version 20');
+  ok(await ev(() => __nr.S.schema) >= 20, 'save version 20 or later');
   await p.waitForTimeout(300); await fits('01_hall'); ok(await has('Ask about the Glass Orchard'), 'Hester knows about the Orchard');
   ok((await ev(() => __nr.jobs().list.join(' '))).includes('first verse'), 'the note points to the Hall', await ev(() => __nr.jobs().list));
   await press('Ask about the Glass Orchard'); await fits('02_tell'); await press('Up to the Glass Orchard'); await fits('03_party');
@@ -32,7 +32,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   ok(await ev(() => { const b = __nr.DR, w = { p: 10 + 12 * 28, face: 3 }; return __nr.orSees(w, 7 + 12 * 28) && !__nr.orSees(w, 10 + 14 * 28) }), 'a Warden sees along the walk, not through a bed');
   ok(await ev(() => { const w = { p: 5 + 12 * 28, face: 0 }; return __nr.orSees(w, 5 + 10 * 28) }), 'a Warden sees through the glass wall');
   // caught: Will talks the first one round, the second walks Nova out
-  const catchMe = () => ev(() => { const b = __nr.DR, w = b.wd[0]; b.grace = 0; b.p = 20 + 14 * 28; b.mv = null; w.p = w.from = 22 + 14 * 28; w.face = 3; w.wait = 5; __nr.stepDrain(.016) });
+  const catchMe = () => ev(() => { const b = __nr.DR; if (!b) return; const w = b.wd[0]; b.grace = 0; b.p = 20 + 14 * 28; b.mv = null; w.p = w.from = 22 + 14 * 28; w.face = 3; w.wait = 5; __nr.stepDrain(.016) });
   await catchMe(); await p.waitForTimeout(200);
   if (party.includes('will')) { ok(await ev(() => !!__nr.DR && __nr.DR.passes === 0), 'Will talks the first Warden round'); await shot('05_will'); await ev(() => { __nr.DR.grace = 0 }); await catchMe(); await p.waitForTimeout(300) }
   ok(await has('Go quietly'), 'the next Warden walks Nova out'); await fits('06_caught'); await press('Go quietly'); ok(await ev(() => __nr.S.dome.orch.caught) === 1, 'counted'); await press('Up to the Glass Orchard'); await p.click('#dmGo'); await p.waitForTimeout(800);
@@ -51,7 +51,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await press('Thank you');
   // a reload keeps it all
   await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { }); await p.click('#contBtn'); await p.waitForTimeout(900);
-  ok(await ev(() => { const o = __nr.S.dome.orch; return __nr.S.schema === 20 && o.st === 'done' && o.card && o.fruit && o.lamps.every(Boolean) && o.seed === 2 }), 'the save kept the Orchard', await ev(() => __nr.S.dome.orch));
+  ok(await ev(() => { const o = __nr.S.dome.orch; return __nr.S.schema >= 20 && o.st === 'done' && o.card && o.fruit && o.lamps.every(Boolean) && o.seed === 2 }), 'the save kept the Orchard', await ev(() => __nr.S.dome.orch));
   ok(!(await ev(() => __nr.jobs().list.join(' '))).includes('Orchard'), 'no Orchard step left');
   ok(!errs.length, 'no page errors', errs.slice(0, 5));
   await c.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0)

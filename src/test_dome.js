@@ -59,7 +59,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   ok(await ev(() => [...document.querySelectorAll('#mp button')].find(b => b.textContent.startsWith('Pay')).disabled), 'cannot pay with 20 credits');
   await press('Have you seen Will'); await fits('14_nell_will'); await press('Back'); await press('Big Jon moves'); ok(await ev(() => __nr.S.dome.way) === 'jon', 'Jon moved it');
   await walk(25, 8); ok(await ev(() => __nr.S.dome.got.includes('valve')), 'Valve Key'); await shot('15_valve');
-  await walk(28, 8); ok((await ev(() => __nr.drNear()?.t)) === 'Look at the sluice gate', 'sluice in reach'); await ev(() => __nr.drAct()); await fits('16_sluice'); ok(await has('later build'), 'sluice says it is not built'); await close();
+  await walk(28, 8); ok((await ev(() => __nr.drNear()?.t)) === 'Look at the sluice gate', 'sluice in reach'); await ev(() => __nr.drAct()); await fits('16_sluice'); ok(await has('Get Will out first'), 'the sluice waits until Will is free'); await close();
   // save and reload in the drains
   await ev(() => __nr.S && 0); await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { });
   await p.click('#contBtn'); await p.waitForTimeout(900); ok(await ev(() => __nr.scene()) === 'apron', 'a reload in the drains comes back to the apron', await ev(() => __nr.scene()));
@@ -70,7 +70,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await ev(() => __nr.drAct()); await p.waitForTimeout(1300); await fits('18_hall'); await press('We are looking'); await fits('19_hester'); await press('What has he'); await press('How do we'); await fits('20_hymn'); await press('And Will'); await press('Get Will out');
   ok(await ev(() => __nr.S.dome.st === 'hall' && !__nr.S.dome.will && __nr.S.will.st === 'crew'), 'part 1 done, Will is back'); await fits('21_will'); ok(await has('later builds'), 'it says plainly what is not built');
   await press('Back to work'); await p.waitForTimeout(300); await fits('22_after'); ok(await has('Lamplight Hall'), 'the apron offers the Hall');
-  ok(await ev(() => !__nr.jobs().list.join(' ').includes('Drain')), 'no more drain step');
+  ok(await ev(() => !__nr.jobs().list.join(' ').includes('chalk')), 'no more drain step');
   ok(!errs.length, 'no page errors', errs.slice(0, 5));
   await c.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0)
 })().catch(e => { console.log('CRASH', e.message); process.exit(2) });

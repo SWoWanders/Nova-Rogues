@@ -218,7 +218,7 @@ const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_C
 const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
 const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
 const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
-const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=20;
+const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=21;
 const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
 const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
 
@@ -235,11 +235,11 @@ function freshState(seed){
   const idx=[...crates.keys()].sort(()=>r()-.5);
   crates[idx[0]].c='pod';for(let k=1;k<=3;k++){crates[idx[k]].c='parts';crates[idx[k]].n=1+Math.floor(r()*2)}
   const mult={};for(const m in MARKETS){mult[m]={};for(const g of GOODS)mult[m][g.id]=+(0.92+r()*0.16).toFixed(3)}
-  return addV20(addV19(addV18(addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
+  return addV21(addV20(addV19(addV18(addV17(addV16(addV15(addV14(addV13(addV12(addV11(addV10(addV9(addV8(addV7(addV6(addV5(addV4(addV3(addV2({schema:1,seed,day:1,credits:-50,tank:9,cargo:{food:0,fuel:0,parts:0,medicine:4},
     loc:'hollow',pos:{x:240,y:322},mult,folk:0,heat:0,
     colony:{phase:1,given:{food:0,fuel:0,parts:0,medicine:0}},
     warehouse:{crates,opened:[]},pod:{found:false,choice:null},crew:[],shipParts:[],
-    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null})))))))))))))))))));
+    flags:{intro:false},stats:{mugged:0,escaped:0},walked:0,lastMug:0,savedAt:null}))))))))))))))))))));
 }
 // schema 2 (expanded slice): bank, ship slots, hull, gear, Warehouse B, codex, flight
 function addV2(o){
@@ -275,7 +275,7 @@ function addV4(o){
     o.local[k]={wh:{crates:cr,opened:[]},given:Object.fromEntries(Object.keys(L.need).map(g=>[g,0])),done:false}}
   o.schema=4;return o;
 }
-function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o);if(o.schema===17)addV18(o);if(o.schema===18)addV19(o);if(o.schema===19)addV20(o)}return o}
+function migrate(o){if(o&&typeof o==='object'&&o.seed!==undefined){if(o.schema===1)addV2(o);if(o.schema===2)addV3(o);if(o.schema===3&&o.moss&&o.mult)addV4(o);if(o.schema===4)addV5(o);if(o.schema===5)addV6(o);if(o.schema===6)addV7(o);if(o.schema===7)addV8(o);if(o.schema===8)addV9(o);if(o.schema===9)addV10(o);if(o.schema===10)addV11(o);if(o.schema===11)addV12(o);if(o.schema===12)addV13(o);if(o.schema===13)addV14(o);if(o.schema===14)addV15(o);if(o.schema===15)addV16(o);if(o.schema===16)addV17(o);if(o.schema===17)addV18(o);if(o.schema===18)addV19(o);if(o.schema===19)addV20(o);if(o.schema===20)addV21(o)}return o}
 function validSave(o){
   if(!o||typeof o!=='object'||o.schema!==SCHEMA)return 'unknown save version';
   const num=v=>typeof v==='number'&&isFinite(v);
@@ -2793,9 +2793,11 @@ const DM_GOT=['cell','satchel','valve','cache'],DM_WAYS=[null,'jon','zev','paid'
 function addV19(o){o.dome={st:'none',got:[],fixed:[],way:null,grate:false,will:false,panel:false,shut:-1,tries:0,party:[]};
   if(o.mult&&!o.mult.corrow){const r=mulberry((o.seed^0x2f6b1d3)>>>0);o.mult.corrow={};for(const g of GOODS)o.mult.corrow[g.id]=+(0.92+r()*0.16).toFixed(3)}o.schema=19;return o}
 function addV20(o){if(o.dome)o.dome.orch={st:'none',lamps:[false,false,false],seed:0,card:false,tune:false,fruit:false,caught:0};o.schema=20;return o}
+function addV21(o){if(o.dome)o.dome.pump={st:'none',valves:[false,false,false],fixed:[],tune:false,parts:false};o.schema=21;return o}
+const badPump=o=>!o||!['none','open','done'].includes(o.st)||!Array.isArray(o.valves)||o.valves.length!==3||o.valves.some(v=>typeof v!=='boolean')||!Array.isArray(o.fixed)||o.fixed.some(i=>!Number.isInteger(i)||i<0||i>1)||typeof o.tune!=='boolean'||typeof o.parts!=='boolean';
 const badOrch=o=>!o||!['none','told','done'].includes(o.st)||!Array.isArray(o.lamps)||o.lamps.length!==3||o.lamps.some(v=>typeof v!=='boolean')||![0,1,2].includes(o.seed)
   ||typeof o.card!=='boolean'||typeof o.tune!=='boolean'||typeof o.fruit!=='boolean'||!Number.isFinite(o.caught);
-const badDome=r=>!r||badOrch(r.orch)||!['none','heard','drain','hall'].includes(r.st)||!Array.isArray(r.got)||r.got.some(g=>!DM_GOT.includes(g))||!Array.isArray(r.fixed)||r.fixed.some(i=>!Number.isInteger(i)||i<0||i>2)||!DM_WAYS.includes(r.way)
+const badDome=r=>!r||badOrch(r.orch)||badPump(r.pump)||!['none','heard','drain','hall'].includes(r.st)||!Array.isArray(r.got)||r.got.some(g=>!DM_GOT.includes(g))||!Array.isArray(r.fixed)||r.fixed.some(i=>!Number.isInteger(i)||i<0||i>2)||!DM_WAYS.includes(r.way)
   ||typeof r.will!=='boolean'||typeof r.panel!=='boolean'||!Number.isFinite(r.shut)||!Number.isFinite(r.tries)||!Array.isArray(r.party);
 const domeOnMap=()=>!!S?.dome&&S.dome.st!=='none',domeHasWill=()=>!!S?.dome&&S.dome.will,dmGot=g=>S.dome.got.includes(g);
 const DM_CREW={will:{who:'will',name:'Will',on:()=>willAboard()},jon:{who:'big_jon',name:'Big Jon',on:()=>S.jon.st==='crew'},benny:{who:'brother_benny',name:'Brother Benny',on:()=>bennyAboard()},zev:{who:'zev',name:'Zev',on:()=>zevAboard()},maren:{who:'lady_maren',name:'Lady Maren',on:()=>marenAboard()}};
@@ -2814,14 +2816,14 @@ function domeCall(){const r=S?.dome;if(!r||r.st!=='none'||S.will.st!=='crew'||S.
 function domeTodo(){const r=S?.dome;if(!r)return'';const here=S.loc==='corrow';
   if(r.st==='heard')return here?' Vesperhold is sealed. Look around the landing apron.':' A call came in from Vesperhold, on Corrow: the dome is sealed. Fly there from the Merry Lark.';
   if(r.st==='drain')return here?' Will went into the storm drain and was taken. Follow his chalk through the Drain Lines.':' Will is held in Vesperhold, on Corrow. Go back through the Drain Lines.';
-  if(r.st==='hall')return orTodo();return''}
+  if(r.st==='hall')return orTodo()+pmTodo();return''}
 /* ---- the landing apron ---- */
 function domeApron(){scene='apron';showHUD(true);$('act').style.display='none';const r=S.dome;domeCodex();
   if(r.st==='heard'||r.st==='none')return dmSealed();
   if(r.st==='drain')return dmBig('Vesperhold · the landing apron','dome','The dome hums. Frost has grown another inch down the inside of the glass. The storm drain\'s grate hangs open, and a chalk arrow on the lip points in. It is Will\'s arrow.',
     [['Into the Drain Lines',dmParty],['Back to the Merry Lark',dmLark]],`${dmGot('satchel')?'You have Will\'s satchel.':'Will\'s satchel is somewhere in the drains.'} ${dmGot('valve')?'You carry the Valve Key.':''}`);
   dmBig('Vesperhold · the landing apron','dome','The storm drain is the way in and out now. Hester Wick has chalked a lamp on the grate, which means: friends this way.',
-    [['Up to Lamplight Hall',dmHall],['Into the Drain Lines',dmParty],['Back to the Merry Lark',dmLark]],'The rest of Vesperhold (the Glass Orchard, the Pump Cathedral, the Bell Archive and the Lantern Spire) comes in a later build.')}
+    [['Up to Lamplight Hall',dmHall],['Into the Drain Lines',()=>dmParty()],...(r.pump.st==='open'?[['Through the sluice to the Pump Cathedral',()=>dmParty('pump')]]:[]),['Back to the Merry Lark',dmLark]],'The rest of Vesperhold (the Glass Orchard, the Pump Cathedral, the Bell Archive and the Lantern Spire) comes in a later build.')}
 function dmLark(){$('modal').classList.remove('on');onClose=null;enter({id:'lark',open:true,name:'The Merry Lark'})}
 function dmSealed(){const r=S.dome;
   dmBig('Vesperhold, on Corrow','dome','The sun sits on the sea and does not move. Behind the glass the city is blue and mostly dark. Yellow and black barriers stand across the only door, and a loudspeaker on a pole clears its throat. "Vesperhold is closed for its own protection. Your concern has been noted. Governor Dray thanks you for not knocking."',
@@ -2832,7 +2834,7 @@ function dmSealed(){const r=S.dome;
 function dmParty(kind='drain'){const r=S.dome,orch=kind==='orch',ks=Object.keys(DM_CREW).filter(k=>DM_CREW[k].on()),pick=new Set(r.party.filter(k=>ks.includes(k)).slice(0,3));
   const help=orch?{will:'keeps to the shadows: Wardens see him coming one step later, and he can talk one of them round',jon:'keeps a seedling warm inside his coat',benny:'can mend an old machine that has stopped',zev:'can learn a tune by ear',maren:'draws a map of where you have been'}
     :{will:'chalks as he goes',jon:'lifts heavy things',benny:'mends drones in fewer steps and can wake a panel without a power cell',zev:'plays, and people stop to listen',maren:'reads the old pipe plans: a map of where you have been'};
-  const draw=()=>{openModal(`${orch?`<h2 class="h">Up to the Glass Orchard</h2><p>Up to three of the crew can come. The glasshouses are frozen and Dray's Wardens walk them. Wardens see through glass but not through trees, beds or ice: keep out of the yellow light they throw ahead of them. Gimbal stays with the ship.</p>`:`<h2 class="h">Into the Drain Lines</h2><p>Up to three of the crew can come. The drains are cold: Warmth runs down, faster in water, and a steam vent fills it up again. Gimbal stays with the ship.</p>`}
+  const draw=()=>{openModal(`${orch?`<h2 class="h">Up to the Glass Orchard</h2><p>Up to three of the crew can come. The glasshouses are frozen and Dray's Wardens walk them. Wardens see through glass but not through trees, beds or ice: keep out of the yellow light they throw ahead of them. Gimbal stays with the ship.</p>`:kind==='pump'?`<h2 class="h">Down to the Pump Cathedral</h2><p>Up to three of the crew can come, through the drains and the sluice. The old pump halls are cold and half flooded. Three big valve wheels move the water from hall to hall. Two of the pump drones are still on guard.</p>`:`<h2 class="h">Into the Drain Lines</h2><p>Up to three of the crew can come. The drains are cold: Warmth runs down, faster in water, and a steam vent fills it up again. Gimbal stays with the ship.</p>`}
     ${ks.length?`<div class="row">${ks.map(k=>`<button data-k="${k}" aria-pressed="${pick.has(k)}" class="${pick.has(k)?'teal':''}">${pick.has(k)?'✓ ':''}${DM_CREW[k].name}</button>`).join('')}</div><p class="small">${ks.map(k=>`<b>${DM_CREW[k].name}</b> ${help[k]}.`).join(' ')}</p>`:'<p class="small">Nobody else is aboard, so Nova goes alone.</p>'}
     <div class="row"><button class="pri" id="dmGo">${orch?'Up the stair':'Climb down'} (${pick.size?'Nova and '+pick.size:'Nova alone'})</button><button id="dmNo">Not yet</button></div>`,{closable:false});
     $('mp').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(pick.has(k))pick.delete(k);else if(pick.size<3)pick.add(k);else return toast('Three is the most the drains will take');draw()});
@@ -2870,21 +2872,21 @@ function drLoad(){const L={solid:[],water:[],vent:[],chalk:{},item:{},start:0,ex
 function drOpen(L,r){const s=[...L.solid];if(r.panel)s[L.wall6]=false;if(r.way&&r.way!=='grate')s[L.junk]=false;if(r.way==='grate'||r.grate)s[L.grate]=false;return s}
 const drainStart=()=>crawlStart('drain');
 function crawlStart(kind){closeModal();showHUD(false);$('menuBtn').style.display='block';$('act').style.display='none';P.path=null;keys.clear();hideEsc();
-  const r=S.dome,orch=kind==='orch',rows=orch?OR_MAP:DR_MAP;DR_W=rows[0].length;DR_H=rows.length;const L=orch?orLoad():drLoad(),party=r.party.filter(k=>DM_CREW[k]?.on()).slice(0,3);
-  DR={kind,rows,L,solid:orch?orOpen(L):drOpen(L,r),p:L.start,sec:0,q:[],mv:null,t:0,walkT:0,idleT:0,warm:100,seen:new Set(),msg:'',msgT:0,zap:0,leave:0,told:new Set(),map:false,party,
-    bots:orch?[]:DR_BOTS.map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:r.fixed.includes(i),off:false})),
+  const r=S.dome,orch=kind==='orch',pump=kind==='pump',rows=orch?OR_MAP:pump?PM_MAP:DR_MAP;DR_W=rows[0].length;DR_H=rows.length;const L=orch?orLoad():pump?pmLoad():drLoad(),party=r.party.filter(k=>DM_CREW[k]?.on()).slice(0,3);
+  DR={kind,rows,L,solid:orch?orOpen(L):pump?pmOpen(L):drOpen(L,r),p:L.start,sec:0,q:[],mv:null,t:0,walkT:0,idleT:0,warm:100,seen:new Set(),msg:'',msgT:0,zap:0,leave:0,told:new Set(),map:false,party,
+    bots:orch?[]:(pump?PM_BOTS:DR_BOTS).map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:(pump?r.pump.fixed:r.fixed).includes(i),off:false})),
     fol:party.map((k,j)=>({k,who:DM_CREW[k].who,p:L.start,from:L.start,sec:0,ph:0,idleT:j*.7}))};
   const fb=DR.bots.find(b=>b.ok);if(fb)fb.follow=true;
   for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[f.who].W,FOLK_META[f.who].H).then(()=>o[a]=i);i.src=FOLK_META[f.who][a]}}
-  scene='drain';drBar(true);sfx('open');if(orch)return orBegin();drSee();
+  scene='drain';drBar(true);sfx('open');if(orch)return orBegin();if(pump)return pmBegin();drSee();
   drSay(r.tries?'Back in the Drain Lines. The cold is waiting where you left it.':party.includes('maren')?'"Old pipe plans," says Lady Maren, unrolling nothing at all. "In my head. I will draw as we go."':'It smells of rust and old rain. Somewhere ahead, water drips in threes.',5)}
 const drSay=(m,t=3.6)=>{DR.msg=m;DR.msgT=t};
 function drBar(on){let e=$('drb');if(!e){e=document.createElement('div');e.id='drb';e.className='tbar';e.innerHTML='<button id="drA" class="pri" style="display:none"></button><button id="drM" aria-pressed="false">Map</button><button id="drL">Leave</button>';document.body.append(e);
     $('drA').onclick=drAct;$('drM').onclick=()=>{if(DR){DR.map=!DR.map;$('drM').setAttribute('aria-pressed',DR.map)}};$('drL').onclick=()=>{if(DR&&!modalOpen()&&!DR.leave)drOut('You climb back out to the apron. Everything you found stays found.')}}
   e.style.display=on?'flex':'none';if(on)$('drM').style.display=DR?.party.includes('maren')?'':'none'}
-function drOut(note){const o=DR?.kind==='orch';DR=null;drBar(false);save(true);if(o){dmHall();toast('Back down the service stair to Lamplight Hall. The lamps you lit stay lit.',3600)}else{domeApron();if(note)toast(note,3600)}}
+function drOut(note){const o=DR?.kind==='orch';if(DR?.kind==='pump')note='Back through the sluice and out through the Drain Lines. The valves stay as you left them.';DR=null;drBar(false);save(true);if(o){dmHall();toast('Back down the service stair to Lamplight Hall. The lamps you lit stay lit.',3600)}else{domeApron();if(note)toast(note,3600)}}
 /* what Nova can do from where he stands */
-function drNear(){const b=DR;if(!b||b.mv)return null;if(b.kind==='orch')return orNear();const L=b.L,r=S.dome,p=b.p,adj=i=>DR_D.some(([dx,dy])=>p+dx+dy*DR_W===i)&&Math.abs(i%DR_W-p%DR_W)<=1;
+function drNear(){const b=DR;if(!b||b.mv)return null;if(b.kind==='orch')return orNear();if(b.kind==='pump')return pmNear();const L=b.L,r=S.dome,p=b.p,adj=i=>DR_D.some(([dx,dy])=>p+dx+dy*DR_W===i)&&Math.abs(i%DR_W-p%DR_W)<=1;
   const bot=b.bots.find(q=>!q.ok&&!q.off&&adj(q.p));if(bot)return{t:'Mend the drone',go:()=>drRepair(bot)};
   if(adj(L.junk)&&b.solid[L.junk])return{t:'Talk to the scavengers',go:drJunk};
   if(adj(L.junk)&&!b.solid[L.junk]&&r.way&&r.way!=='grate'||p===L.junk)return{t:'Talk to Nell Culvert',go:drNell};
@@ -2911,7 +2913,7 @@ function stepDrain(dt){const b=DR;if(!b)return;b.t+=dt;b.msgT-=dt;b.idleT+=dt;b.
   b.warm=clamp(b.warm+(warmNear?DR_WARM:-cold*(b.party.includes('benny')&&!L.water[b.p]?.85:1))*dt,0,100);
   if(warmNear&&!b.told.has('vent')&&b.kind!=='orch'){b.told.add('vent');drSay('A steam vent. Everybody stands on it at once, which is not how vents are meant to be used. Warmth fills up.')}
   if(b.warm<=0&&b.kind==='orch'){keys.clear();b.q=[];sfx('lose');DR=null;drBar(false);save(true);return dmBig('Too cold','hall','The frost gets into everybody\'s boots at once. You go back down the service stair and stand so close to Hester\'s stove that Big Jon\'s eyebrows smell of toast.',[['Warm again. Back up',()=>crawlStart('orch')],['Stay by the stove',()=>{closeModal();dmHall()}]],'Lit lamps stay lit, and they are warm to stand beside.')}
-  if(b.warm<=0){S.dome.tries++;save(true);keys.clear();b.q=[];sfx('lose');DR=null;drBar(false);return dmBig('Too cold','dome','Nova\'s fingers will not bend any more, and somebody\'s teeth are chattering in Morse. You climb back out of the drain and sit in the Lark\'s engine wash until you can feel your ears.',[['Warm again. Back in',drainStart],['Later',()=>{closeModal();domeApron()}]],'What you found and fixed stays found and fixed. Steam vents fill Warmth; water empties it fast.')}
+  if(b.warm<=0){S.dome.tries++;save(true);keys.clear();b.q=[];sfx('lose');DR=null;drBar(false);return dmBig('Too cold','dome','Nova\'s fingers will not bend any more, and somebody\'s teeth are chattering in Morse. You climb back out of the drain and sit in the Lark\'s engine wash until you can feel your ears.',[['Warm again. Back in',()=>crawlStart(b.kind)],['Later',()=>{closeModal();domeApron()}]],'What you found and fixed stays found and fixed. Steam vents fill Warmth; water empties it fast.')}
   for(const q of b.bots)drBotStep(q,dt);if(b.kind==='orch'){orStep(dt);if(DR!==b||modalOpen())return}
   for(const f of b.fol){f.idleT+=dt}
   if(!b.mv){const K=[['w','arrowup'],['d','arrowright'],['s','arrowdown'],['a','arrowleft']],h=K.findIndex(q=>q.some(c=>keys.has(c)));if(h>=0)b.q=[];const d=h>=0?h:b.q.shift();if(d!==undefined&&!drTry(d))b.q=[]}
@@ -2925,7 +2927,7 @@ function drZapCheck(){const b=DR;if(b.zap>0)return;const me=b.mv?(b.mv.t/b.mv.du
   b.zap=1.6;b.warm=Math.max(0,b.warm-DR_ZAP);sfx('wig');b.q=[];keys.clear();const back=b.mv?b.mv.from:b.p;
   const away=DR_D.map(([dx,dy])=>me+dx+dy*DR_W).find(j=>!b.solid[j]&&j!==q.p&&j!==q.path[(q.k+1)%q.path.length]);if(b.mv)b.mv=null;b.p=me===q.p&&back!==q.p?back:away??back;drSee();
   drSay(['ZAP. The drone\'s lamp swings round and a fat blue spark jumps across. Warmth drops.','The drone is not angry, exactly. It is just very sure that Nova is a leak. ZAP.','"Get close from the side and mend it," says Nova, smoking slightly.'][S.dome.tries++%3],3)}
-function drArrive(){const b=DR,L=b.L,r=S.dome,p=b.p;if(b.kind==='orch')return orArrive();
+function drArrive(){const b=DR,L=b.L,r=S.dome,p=b.p;if(b.kind==='orch')return orArrive();if(b.kind==='pump')return pmArrive();
   if(L.chalk[p]&&!b.told.has('c'+p)){b.told.add('c'+p);drSay(L.chalk[p],5)}
   const it=L.item[p];if(it&&!dmGot(it)){r.got.push(it);save(true);sfx('reward');
     if(it==='cell')drSay('A power cell, still humming, wedged in a drain cover. Somebody was saving it for something.',4);
@@ -2941,7 +2943,7 @@ function drRepair(q){const b=DR,n=b.party.includes('benny')?3:4,seq=b.wires=Arra
     ${b.party.includes('benny')?'<p class="small">Brother Benny holds the casing open, so the pattern is one wire shorter.</p>':''}<div class="row">${show?'':'<button id="dmAgain">Show me again</button>'}${miss>=2?'<button id="dmOff">Just switch it off</button>':''}<button data-close>Step back</button></div>`);
     if(show){let k=0;const el=$('dmSeq'),bt=[...$('mp').querySelectorAll('[data-w]')];const tick=()=>{if(!$('dmSeq'))return;bt.forEach(x=>x.style.outline='');if(k>=seq.length*2){show=false;return draw()}if(k%2===0){const w=seq[k/2];bt[w].style.outline='5px solid #FAF3E0';el.textContent=seq.slice(0,k/2+1).map(i=>DR_WIRES[i][1]).join(', ');if(sfxOn())tone('triangle',[262,330,392,523][w],AU.ctx.currentTime,.25,.08,AU.sfx)}k++;setTimeout(tick,k%2?520:220)};setTimeout(tick,500);return}
     $('mp').querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const w=+x.dataset.w;if(sfxOn())tone('triangle',[262,330,392,523][w],AU.ctx.currentTime,.2,.07,AU.sfx);
-      if(w===seq[at]){at++;if(at>=n){q.ok=true;S.dome.fixed=[...new Set([...S.dome.fixed,q.i])];if(!b.bots.some(z=>z.follow)){q.follow=true;q.from=q.p}feel('built');sfx('discover');save(true);closeModal();drSee();drSay(q.follow?'The drone\'s eye turns teal. It shakes itself, swivels its lamp, and falls in behind the crew. Everything ahead is brighter.':'The eye turns teal. The drone settles where it is and lights the tunnel, very proudly.',4.4)}else draw()}
+      if(w===seq[at]){at++;if(at>=n){q.ok=true;if(b.kind==='pump')S.dome.pump.fixed=[...new Set([...S.dome.pump.fixed,q.i])];else S.dome.fixed=[...new Set([...S.dome.fixed,q.i])];if(!b.bots.some(z=>z.follow)){q.follow=true;q.from=q.p}feel('built');sfx('discover');save(true);closeModal();drSee();drSay(q.follow?'The drone\'s eye turns teal. It shakes itself, swivels its lamp, and falls in behind the crew. Everything ahead is brighter.':'The eye turns teal. The drone settles where it is and lights the tunnel, very proudly.',4.4)}else draw()}
       else{miss++;at=0;b.warm=Math.max(0,b.warm-8);sfx('wig');for(let i=0;i<n;i++)seq[i]=Math.random()*4|0;show=true;draw();toast('A spark. Warmth -8. It shows a new pattern',2400)}});
     if($('dmAgain'))$('dmAgain').onclick=()=>{show=true;at=0;draw()};if($('dmOff'))$('dmOff').onclick=()=>{q.off=true;closeModal();sfx('close');drSay('Nova finds the off switch, which was on the bottom, which is where off switches always are. The drone sinks to the floor and sulks.',4)}};draw()}
 /* ---- the scavengers' barricade ---- */
@@ -2967,12 +2969,14 @@ function drPanel(){const b=DR,r=S.dome,L=b.L;
   const order=[2,0,3,1];
   libPage('A Speaking Panel',null,`${dmGot('cell')?'The power cell clicks into the back.':'Brother Benny licks two fingers, touches two wires and says a short prayer to the patron saint of fuses.'} The screen lights. "Good evening. This is a civic announcement. Answer the riddle for the emergency cupboard." A cough. "<i>I was poured before the glass was raised. I ring for births and burials. I have been silent since the dusk began.</i>"`,
     order.map(i=>[DR_RIDDLE[i],()=>{if(i===0){r.panel=true;b.solid[L.wall6]=false;dmLearn('harbour_bell');sfx('discover');save(true);closeModal();drSay('"Correct," says the panel, sounding moved. Something heavy unbolts in the wall beside it.',4)}else{r.shut=S.day;sfx('lose');save(true);closeModal();drSay('"Incorrect," says the panel. "This panel will now sulk until tomorrow."',3.6)}}]))}
-function drSluice(){libPage('The sluice gate',null,dmGot('valve')?'A great rusty sluice gate, and a socket the exact shape of the Valve Key. Beyond it the water runs down to the Pump Cathedral, where the city\'s old organ is. The key fits. It turns a quarter of the way, and the whole drain groans.':'A great rusty sluice gate with a round socket in the middle, the shape of a big T-handled key. Water runs under it, down towards somewhere that hums.',
-  [['Leave it for now',null]],'The Pump Cathedral comes in a later build of the game.')}
+function drSluice(){const r=S.dome;if(dmGot('valve')&&r.st==='hall')return libPage('The sluice gate',null,r.pump.st==='none'?'A great rusty sluice gate, and a socket the exact shape of the Valve Key. Nova fits the key and leans on it. Nothing. Big Jon would have helped, but the whole crew leans on it instead, and with a shriek like a cat in a lift it turns. The gate lifts. Beyond it, steps go down to a hall full of pipes.':'The sluice gate stands open, with the Valve Key still in its socket. The steps go down to the Pump Cathedral.',
+    [['Down to the Pump Cathedral',()=>{r.pump.st=r.pump.st==='none'?'open':r.pump.st;dmLearn('pump_cathedral');save(true);DR=null;drBar(false);crawlStart('pump')}],['Not yet',null]]);
+  libPage('The sluice gate',null,dmGot('valve')?'A great rusty sluice gate, and a socket the exact shape of the Valve Key. Beyond it the water runs down to the Pump Cathedral, where the city\'s old organ is. The key fits. It turns a quarter of the way, and the whole drain groans.':'A great rusty sluice gate with a round socket in the middle, the shape of a big T-handled key. Water runs under it, down towards somewhere that hums.',
+  [['Leave it for now',null]],dmGot('valve')?'Get Will out first: Lamplight Hall, up the ladder in the pump room.':'')}
 /* ---- up the ladder: Lamplight Hall ---- */
 function drLadder(){const b=DR;if(!dmGot('satchel'))return libPage('The ladder',null,'It goes up to a hatch, and from the other side comes the smell of soup. Will\'s chalk arrow at the junction pointed this way too, but his satchel is still somewhere back in the drains.',[['Climb up anyway',()=>{closeModal();b.leave=.01;sfx('open')}],['Look for the satchel first',null]]);
   closeModal();b.leave=.01;sfx('open')}
-function drHallUp(){DR=null;drBar(false);dmHall()}
+function drHallUp(){const k=DR?.kind;DR=null;drBar(false);k==='pump'?pmHester():dmHall()}
 function dmHall(){const r=S.dome,F=DM_FACE.hester,first=r.st!=='hall',crew=['Nova',...S.dome.party.map(k=>DM_CREW[k].name)].join(', ');scene='apron';
   if(!first)return dmBig('Lamplight Hall','hall','The heaters tick. Somebody is teaching a child to play cards, badly. Hester Wick waves her ladle without looking round. "Soup is on. It is always on. That is the one thing he cannot seal."',[...orHallOpts(),['Talk to Hester',()=>libPage('Hester Wick',F,['"The Hush is louder tonight. You get used to it, and then you notice you have got used to it."','"Will says the Lark\'s soup is better. He is wrong, and he knows he is wrong."','"When the bell rang, we knew what time it was. Now it is always the same time. That is the cruellest thing he did."'][S.day%3],[['Back',dmHall]])],['Down to the drains',()=>{closeModal();domeApron()}]]);
   dmBig('Lamplight Hall','hall',`The hatch comes up behind a stove the size of a car. ${esc(crew)} climb out into warm air, lanterns and the smell of onions. Forty people stop eating and stare. A tall woman in a patched green coat puts her ladle down. "If you are Wardens, you are very wet ones."`,
@@ -2993,8 +2997,9 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
   const put=(k,x,y,w,h)=>{const im=dmImg(k);if(im)cx.drawImage(im,x,y,w,h)},vis=i=>{const [x,y]=at(i);return x>-T*2&&y>-T*2&&x<VW+T&&y<VH+T*2};
   const x0=Math.max(0,Math.floor(-X0/T)-1),x1=Math.min(DR_W-1,Math.ceil((VW-X0)/T)+1),y0=Math.max(0,Math.floor(-Y0/T)-1),y1=Math.min(DR_H-1,Math.ceil((VH-Y0)/T)+1);
   const act=[];if(b.kind==='orch')orDraw(act,{T,at,put,t,x0,x1,y0,y1,lerp});else{
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),[sx,sy]=at(i),c=b.rows[y][x];if(b.solid[i]&&c!=='J'&&c!=='g'&&c!=='P'&&c!=='G')continue;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),[sx,sy]=at(i),c=b.rows[y][x];if(b.solid[i]&&!'JgPG!@%KLNOc'.includes(c))continue;
     put(L.water[i]?'v_water':'v_floor',sx-.5,sy-.5,T+1,T+1);if(L.water[i]){cx.fillStyle=`rgba(80,255,230,${.05+.04*Math.sin(t*2+x+y)})`;cx.fillRect(sx,sy,T,T)}
+    if('!@%'.includes(c)&&b.solid[i]){cx.fillStyle='rgba(10,40,70,.82)';cx.fillRect(sx-.5,sy-.5,T+1,T+1);cx.strokeStyle=`rgba(140,230,255,${.25+.15*Math.sin(t*3+x)})`;cx.lineWidth=2;for(let k=0;k<3;k++){cx.beginPath();cx.arc(sx+T*(.25+k*.25),sy+T*(.3+(k%2)*.35),T*.08+((t*.6+k*.3)%1)*T*.12,0,7);cx.stroke()}}
     if(c==='V')put('v_vent',sx+T*.04,sy+T*.04,T*.92,T*.92);if(c==='U')put('v_hatch',sx+T*.06,sy+T*.06,T*.88,T*.88);
     if(c==='S'){cx.fillStyle='rgba(255,150,90,.18)';cx.fillRect(sx,sy,T,T);cx.fillStyle='#FAF3E0';cx.font=`bold ${Math.round(T*.2)}px Impact,"Arial Black",sans-serif`;cx.textAlign='center';cx.fillText('OUT',sx+T/2,sy+T*.6);cx.textAlign='left'}
     if(L.chalk[i]){cx.globalAlpha=.75;put('v_chalk',sx+T*.18,sy+T*.15,T*.64,T*.7);cx.globalAlpha=1}}
@@ -3009,8 +3014,9 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
     if(c==='P')act.push({y:sy+T*.9,go:()=>{put('v_floor',sx-.5,sy-.5,T+1,T+1);put('v_panel',sx+T*.22,sy-T*.35,T*.56,T*1.2);if(S.dome.panel||dmGot('cell')||b.party.includes('benny')){cx.fillStyle=`rgba(120,255,220,${.25+.15*Math.sin(t*4)})`;cx.fillRect(sx+T*.38,sy+T*.25,T*.24,T*.12)}}});
     if(c==='G')act.push({y:sy+T*.9,go:()=>{put('v_floor',sx-.5,sy-.5,T+1,T+1);put('v_sluice',sx-T*.05,sy-T*.3,T*1.1,T*1.25)}})}
   // the scavenger boss stands just past her barricade
-  {const [sx,sy]=at(DR_I(23,7));act.push({y:sy+T*.8,go:()=>put('v_boss',sx+T*.1,sy-T*.75,T*.8,T*1.6)})}
-  for(const [x,y] of DR_LAMPS){const [sx,sy]=at(DR_I(x,y));act.push({y:sy+T*.05,go:()=>put('v_lantern',sx+T*.35,sy-T*.55,T*.3,T*.72)})}
+  if(b.kind==='drain'){const [sx,sy]=at(DR_I(23,7));act.push({y:sy+T*.8,go:()=>put('v_boss',sx+T*.1,sy-T*.75,T*.8,T*1.6)})}
+  if(b.kind==='pump')pmDraw(act,{T,at,t});
+  for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));act.push({y:sy+T*.05,go:()=>put('v_lantern',sx+T*.35,sy-T*.55,T*.3,T*.72)})}
   for(const q of b.bots){const k=q.ok||q.off?1:Math.min(1,q.t/.35),[sx,sy]=lerp(at(q.from),at(q.p),q.follow?Math.min(1,q.t/.3):k),bob=q.off?0:Math.sin(t*4+q.i)*T*.06;
     act.push({y:sy+T*.7,go:()=>{cx.fillStyle='rgba(8,4,14,.4)';cx.beginPath();cx.ellipse(sx+T/2,sy+T*.82,T*.22,T*.07,0,0,7);cx.fill();if(q.off)cx.globalAlpha=.6;put(q.ok?'v_drone_ok':'v_drone',sx+T*.15,sy-T*.38+bob+(q.off?T*.35:0),T*.7,T*.92);cx.globalAlpha=1;
       if(!q.ok&&!q.off&&Math.random()<.08){cx.strokeStyle='#9fd8ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(sx+T*.5,sy);for(let j=0;j<3;j++)cx.lineTo(sx+T*(.3+Math.random()*.4),sy+T*(.1+j*.2));cx.stroke()}}})}
@@ -3023,7 +3029,7 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
     if(b.zap>1.2){cx.strokeStyle='#bfe8ff';cx.lineWidth=3;cx.beginPath();cx.arc(X,Y-T*.6,T*(.4+(1.6-b.zap)),0,7);cx.stroke()}}});
   act.sort((a,c)=>a.y-c.y);for(const a of act)a.go();
   // dark: what was never seen is black, what was seen is dim, and lights push the dark back
-  const lights=[[nx+T/2,ny+T*.4,(b.kind==='orch'?3.8:b.bots.some(q=>q.follow)?4.3:3.2)*T]];if(b.kind==='orch')orLights(lights,T,at);else{for(const q of b.bots)if(q.ok&&!q.follow){const [sx,sy]=at(q.p);lights.push([sx+T/2,sy+T*.3,2.2*T])}for(const v of L.vent){const [sx,sy]=at(v);lights.push([sx+T/2,sy+T/2,1.6*T])}for(const [x,y] of DR_LAMPS){const [sx,sy]=at(DR_I(x,y));lights.push([sx+T/2,sy,2*T])}}
+  const lights=[[nx+T/2,ny+T*.4,(b.kind==='orch'?3.8:b.bots.some(q=>q.follow)?4.3:3.2)*T]];if(b.kind==='orch')orLights(lights,T,at);else{for(const q of b.bots)if(q.ok&&!q.follow){const [sx,sy]=at(q.p);lights.push([sx+T/2,sy+T*.3,2.2*T])}for(const v of L.vent){const [sx,sy]=at(v);lights.push([sx+T/2,sy+T/2,1.6*T])}for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));lights.push([sx+T/2,sy,2*T])}}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=DR_I(x,y),[sx,sy]=at(i);if(!b.seen.has(i)){cx.fillStyle='#07040c';cx.fillRect(sx-.5,sy-T*.25,T+1,T*1.25+.5);continue}
     let l=0;for(const [lx,ly,lr] of lights){const d=Math.hypot(sx+T/2-lx,sy+T/2-ly);l=Math.max(l,clamp(1.25-d/lr,0,1))}const a=(b.kind==='orch'?.5:.72)*(1-l);if(a>.02){cx.fillStyle=`rgba(10,6,20,${a})`;cx.fillRect(sx-.5,sy-.5,T+1,T+1)}}
   if(b.kind==='orch')orCones(T,at);
@@ -3160,6 +3166,69 @@ function orDraw(act,{T,at,put,t,x0,x1,y0,y1}){const b=DR,L=b.L,o=S.dome.orch,img
     cx.fillStyle='#ffd35a';cx.beginPath();cx.arc(X+DR_D[w.face][0]*T*.25+T*.12,Y-T*.55+DR_D[w.face][1]*T*.1,T*.07,0,7);cx.fill()}})}}
 function orCones(T,at){const b=DR;cx.save();for(const w of b.wd){const R=b.party.includes('will')?3:4,wx=w.p%DR_W,wy=w.p/DR_W|0;
   for(let y=wy-R;y<=wy+R;y++)for(let x=wx-R;x<=wx+R;x++){if(x<0||y<0||x>=DR_W||y>=DR_H)continue;const i=DR_I(x,y);if(b.solid[i]||!b.seen.has(i)||!orSees(w,i))continue;const [sx,sy]=at(i),d=Math.hypot(x-wx,y-wy);cx.fillStyle=`rgba(255,214,90,${.3-.05*d})`;cx.fillRect(sx+1,sy+1,T-2,T-2)}}cx.restore()}
+/* ================= Vesperhold, part 3: the Pump Cathedral =================
+   Through the drains' sluice, with the Valve Key. Three halls in a row and the organ loft. Three valve wheels move the water:
+   opening wheel I drains the door into the second hall, II the door into the third, III the door into the organ loft.
+   The organ only sounds with I and II open and III shut, so III, which stands in the wall between the third hall and the loft,
+   has to be shut again from the loft side once Nova is through. The organ plays the second verse; a ladder goes up to Lamplight Hall.
+   S.dome.pump: st 'none' -> 'open' (the sluice is open) -> 'done' (the verse is heard). valves: open or shut. fixed: drones mended. tune: Zev heard it. parts: the spares cupboard is emptied. */
+const PM_MAP=[
+'########################',
+'#.....#..~~L~..#....#.O#',
+'#.V...#..~~~~..#....#..#',
+'#.....#........#....N..#',
+'#..K..#..##....#....#..#',
+'#S....!........#....#..#',
+'#.....#........#....%..#',
+'#..~~.#..##..~.#....#..#',
+'#..~~.#........@..V.#c.#',
+'#.....#..V.....#....#..#',
+'#.....#........#....#.U#',
+'########################'];
+const PM_WHEEL={K:0,L:1,N:2},PM_GATE={'!':0,'@':1,'%':2},PM_WANT=[true,true,false],PM_LAMPS=[[4,1],[12,5],[18,2],[22,7]];
+const PM_BOTS=[{path:[[8,6],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6]]},{path:[[17,1],[17,2],[17,3],[17,4],[17,5],[17,6],[17,7],[17,8],[17,9],[17,10]]}];
+const PM_VERSE='<i>When the dark comes down and the cold comes in,<br>we will hold the lamp, we will hold our kin.<br>Turn the water round, turn the wheel again:<br>what was stopped will start, and the dusk will end.</i>';
+Object.assign(DM_CODEX,{pump_cathedral:{t:'The Pump Cathedral',b:'The old water works under Vesperhold, as tall as a church, with an organ that the founders built into the pumps: when the water ran, the organ played. Three great valve wheels send the water from hall to hall.'}});
+function pmLoad(){const L={solid:[],water:[],vent:[],chalk:{},item:{},start:0,exit:0,wheel:{},gate:{},organ:0,cup:0};
+  PM_MAP.forEach((row,y)=>{for(let x=0;x<DR_W;x++){const c=row[x],i=DR_I(x,y);L.solid[i]='#KLNOc'.includes(c);L.water[i]=c==='~';if(c==='V')L.vent.push(i);
+    if(c==='S')L.start=i;if(c==='U')L.exit=i;if(c==='O')L.organ=i;if(c==='c')L.cup=i;if(c in PM_WHEEL)L.wheel[i]=PM_WHEEL[c];if(c in PM_GATE)L.gate[i]=PM_GATE[c]}});return L}
+function pmOpen(L){const s=[...L.solid],v=S.dome.pump.valves;for(const i in L.gate){const open=v[L.gate[i]];s[i]=!open;L.water[i]=open}return s}
+function pmBegin(){const b=DR,o=S.dome.pump;drSee();drSay(o.valves.some(Boolean)?'Back in the Pump Cathedral. The water is where you left it, sulking.':'A hall as tall as a church, all pipes. Water stands in the doorways, black and still. Up in the dark, something huge breathes in and out: the organ, waiting for the water.',5)}
+function pmTurn(k){const b=DR,o=S.dome.pump;o.valves[k]=!o.valves[k];b.solid=pmOpen(b.L);save(true);sfx('engine');drSee();
+  const at=[...Object.keys(b.L.gate)].find(i=>b.L.gate[i]===k);
+  drSay(`Wheel ${['I','II','III'][k]} turns with a groan you feel in your teeth. ${o.valves[k]?'Somewhere the water drops away with a long gurgle.':'Water comes back up through the floor, cold and quick.'}`,3.6);
+  if(at!==undefined&&+at===(b.mv?b.mv.to:b.p)&&!o.valves[k]){b.warm=Math.max(0,b.warm-30);drSay('The water comes up round Nova\'s knees. Warmth drops fast.',3)}}
+function pmNear(){const b=DR,L=b.L,o=S.dome.pump,p=b.p,ad=f=>DR_D.map(([dx,dy])=>p+dx+dy*DR_W).find(i=>Math.abs(i%DR_W-p%DR_W)<=1&&f(i));
+  const bot=b.bots.find(q=>!q.ok&&!q.off&&ad(i=>i===q.p)!==undefined);if(bot)return{t:'Mend the drone',go:()=>drRepair(bot)};
+  const w=ad(i=>L.wheel[i]!==undefined);if(w!==undefined){const k=L.wheel[w];return{t:`${o.valves[k]?'Shut':'Open'} wheel ${['I','II','III'][k]}`,go:()=>pmTurn(k)}}
+  if(ad(i=>i===L.organ)!==undefined)return{t:'Play the organ',go:pmOrgan};
+  if(ad(i=>i===L.cup)!==undefined&&!o.parts)return{t:'Open the cupboard',go:pmCup};
+  if(ad(i=>b.solid[i]&&L.gate[i]!==undefined)!==undefined)return{t:'Look at the flooded door',go:()=>{const k=L.gate[ad(i=>b.solid[i]&&L.gate[i]!==undefined)];libPage('A flooded doorway',null,`The doorway is full to the lintel with black water. A brass plate over it says: <b>WHEEL ${['I','II','III'][k]}</b>.`,[['Keep going',null]],'Open that wheel to drain it.')}};
+  if(p===L.exit)return{t:'Climb the ladder',go:()=>{if(S.dome.pump.st!=='done')return libPage('The ladder',null,'A service ladder, going up and up. At the top, a long way off, somebody is frying onions. The organ is still silent.',[['Climb up anyway',()=>{closeModal();b.leave=.01;sfx('open')}],['Stay',null]]);closeModal();b.leave=.01;sfx('open')}};
+  if(p===L.start)return{t:'Back to the drains',go:()=>drOut()};
+  return null}
+function pmArrive(){const b=DR;if(b.p===b.L.exit&&!b.told.has('u')){b.told.add('u');drSay('A ladder up. Lamplight Hall\'s stove pipe runs right beside it, warm to the touch.',3.4)}
+  if(b.p%DR_W>=21&&!b.told.has('loft')){b.told.add('loft');drSay('The organ loft. Five great brass pipes go up into the dark, and the console has a pressure gauge with three needles.',4)}}
+function pmGauge(){const v=S.dome.pump.valves;return `<div class="row">${v.map((o,k)=>`<span class="tag" style="padding:4px 10px;border:2px solid #18181B;border-radius:6px;background:${o===PM_WANT[k]?'#2bb5a8':'#e06a3a'}">${['I','II','III'][k]}: ${o?'open':'shut'} ${o===PM_WANT[k]?'✓':'✗'}</span>`).join('')}</div>`}
+function pmOrgan(){const b=DR,o=S.dome.pump,ok=o.valves.every((v,k)=>v===PM_WANT[k]);
+  if(!ok)return libPage('The pump organ',null,`Nova presses a key. The organ wheezes like a sleeping dog and nothing else. The gauge on the console has three needles, one for each wheel, and a little enamel sign: <b>FOR MUSIC: I OPEN · II OPEN · III SHUT. FOR FLOODS: ANY OTHER WAY.</b>${pmGauge()}`,[['Keep going',null]],'Wheel III is in the wall between the third hall and this loft, so it can be turned from either side.');
+  const first=o.st!=='done',zev=b.party.includes('zev');
+  if(first){o.st='done';if(zev)o.tune=true;S.folk=clamp(S.folk+3,-100,100);dmLearn('founding_hymn');feel('built');save(true)}
+  if(sfxOn())[330,349,392,440,392,349,330,294,330,262].forEach((f,i)=>{tone('triangle',f,AU.ctx.currentTime+.3+i*.42,.4,.06,AU.sfx);tone('sine',f/2,AU.ctx.currentTime+.3+i*.42,.4,.05,AU.sfx)});
+  sfx('discover');libPage('The second verse',null,`The water reaches the pipes, and the whole Cathedral takes a breath. Then the organ plays, by itself, the way it was built to whenever the water ran: slow and very loud. Cut into the brass of the biggest pipe are the words.<br><br>${PM_VERSE}<br><br>${zev?first?'Zev stands right under the pipes with his eyes shut and lets it go through him. "Same tune as the first verse, a fourth lower. Sneaky." He has it.':'Zev hums along.':'Nova copies the words down. The tune fills the hall and is gone again. Zev would have had it.'}`,
+    [['Up the ladder to Lamplight Hall',()=>{closeModal();const e=b.L.exit;b.p=e;b.mv=null;b.leave=.01;sfx('open')}],['Stay here',null]],first?'The second of the Founding Hymn\'s three verses. The third is in the Bell Archive, which comes in a later build.':'')}
+function pmCup(){const o=S.dome.pump,n=Math.min(3,cargoRoom());o.parts=true;S.cargo.parts+=n;save(true);sfx('coin');libPage('A spares cupboard',null,`Behind the organ, a steel cupboard stencilled ORGAN SPARES · DO NOT. Somebody did not finish the stencil. Inside: valves, gaskets, a box of reeds, and a lot of good brass.`,[['Take it',null]],n?`${n} Parts go to the Merry Lark.`:'The Lark\'s hold is full.')}
+function pmHester(){const F=DM_FACE.hester,n=(S.dome.orch.st==='done')+(S.dome.pump.st==='done');scene='apron';
+  dmBig('Lamplight Hall','hall',`The ladder comes up behind the stove again. Somebody has been listening at the drains: the whole Hall heard the organ come up through the floor, and nobody is eating. Hester Wick has her ladle held up like a conductor.`,
+    [['Talk to Hester',()=>libPage('Hester Wick',F,`"The organ. I have not heard the organ since I was nine." She sits down rather suddenly. "That is ${n===2?'two verses. One more, in the Bell Archive':'one verse, and the Glass Orchard has another, upstairs. The third is in the Bell Archive'}."${S.dome.orch.card?' She looks at the Gardener\'s keycard. "And you have a way in."':' "The Archive is locked tight. The Gardener in the Orchard used to have a key."'} "Dray will have heard that, too. Be careful."`,[['Back',dmHall]],'The Bell Archive, the Lantern Spire and the Cold Vault come in later builds.')],['Back',dmHall]])}
+function pmTodo(){const o=S?.dome?.pump;if(!o||o.st==='done')return'';return o.st==='open'?' The Pump Cathedral, past the sluice in the Drain Lines: get the organ to play the second verse.':' The second verse of the Founding Hymn is at the Pump Cathedral, past the sluice in the Drain Lines.'}
+function pmDraw(act,{T,at,t}){const b=DR,L=b.L,o=S.dome.pump;
+  for(const i in L.wheel){const k=L.wheel[i],[sx,sy]=at(+i);act.push({y:sy+T*.85,go:()=>{const X=sx+T/2,Y=sy+T*.45,r=T*.36,a=o.valves[k]?.8:0;cx.fillStyle='#3a2f2a';cx.fillRect(X-T*.06,Y,T*.12,T*.5);cx.strokeStyle='#d9a441';cx.lineWidth=T*.08;cx.beginPath();cx.arc(X,Y,r,0,7);cx.stroke();cx.lineWidth=T*.05;
+    for(let j=0;j<4;j++){const q=a+j*Math.PI/4*2;cx.beginPath();cx.moveTo(X+Math.cos(q)*r,Y+Math.sin(q)*r);cx.lineTo(X-Math.cos(q)*r,Y-Math.sin(q)*r);cx.stroke()}cx.fillStyle=o.valves[k]?'#2bb5a8':'#e06a3a';cx.beginPath();cx.arc(X,Y,T*.1,0,7);cx.fill();
+    cx.fillStyle='#FAF3E0';cx.font=`bold ${Math.round(T*.22)}px Impact,"Arial Black",sans-serif`;cx.textAlign='center';cx.fillText(['I','II','III'][k],X,Y-r-T*.06);cx.textAlign='left'}})}
+  {const [sx,sy]=at(L.organ),on=o.st==='done';act.push({y:sy+T*.9,go:()=>{for(let j=0;j<5;j++){const h=T*(1.4+[0,.5,.9,.5,.2][j]),x=sx-T*.55+j*T*.36,g=cx.createLinearGradient(x,0,x+T*.3,0);g.addColorStop(0,'#7a5a22');g.addColorStop(.5,on?'#ffe08a':'#d9a441');g.addColorStop(1,'#7a5a22');cx.fillStyle=g;cx.fillRect(x,sy+T*.85-h,T*.3,h);cx.fillStyle='#18181B';cx.fillRect(x+T*.08,sy+T*.85-h+T*.25,T*.14,T*.07)}
+    cx.fillStyle='#4a2f22';cx.fillRect(sx-T*.6,sy+T*.55,T*1.6,T*.35);if(on){cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle=`rgba(255,220,140,${.12+.08*Math.sin(t*3)})`;cx.fillRect(sx-T*.6,sy-T*1.4,T*1.6,T*2.3);cx.restore()}}})}
+  if(!o.parts){const [sx,sy]=at(L.cup);act.push({y:sy+T*.85,go:()=>{cx.fillStyle='#5b6670';cx.fillRect(sx+T*.12,sy-T*.2,T*.76,T*1.05);cx.strokeStyle='#18181B';cx.lineWidth=2;cx.strokeRect(sx+T*.12,sy-T*.2,T*.76,T*1.05);cx.fillStyle='#d9a441';cx.fillRect(sx+T*.62,sy+T*.3,T*.08,T*.14)}})}}
 
 /* ================= walk-in interiors =================
    Every building and the Merry Lark herself is a painted room Nova walks around in (scene 'room').
@@ -5109,7 +5178,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&(scene=
   syncMute();toTitle();loadMuggers();requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 })();
 $('guC').onclick=()=>{if(!modalOpen()&&scene==='city'&&!(wig&&wig.live)){P.path=null;keys.clear();openWardrobe()}};
-window.__nr={get DR(){return DR},dmHall,crawlStart,orNear,orSees,orTell,orHallOpts,OR_MAP,OR_LAMPS,domeApron,domeCall,dmParty,drainStart,drAct,drTap,drNear,drView,stepDrain,drLoad,DR_MAP,DR_I,dmHall,nextStep,stepGo,jobs,openJobs,mugRest,get HULL(){return HULL},get FLY(){return FLY},awKitchen,diverPage,registrarPage,pinPage,helmPage,outPage,ridePage,hullStart,hullPush,hullUndo,hullHint,hullView,stepHull,huLoad,huPush,huSolve,HULLS,flyStart,stepAway,flGate,flJaw,flAt,FL_LEG,awMeters,awPaper,get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
+window.__nr={get DR(){return DR},PM_MAP,pmNear,dmHall,crawlStart,orNear,orSees,orTell,orHallOpts,OR_MAP,OR_LAMPS,domeApron,domeCall,dmParty,drainStart,drAct,drTap,drNear,drView,stepDrain,drLoad,DR_MAP,DR_I,dmHall,nextStep,stepGo,jobs,openJobs,mugRest,get HULL(){return HULL},get FLY(){return FLY},awKitchen,diverPage,registrarPage,pinPage,helmPage,outPage,ridePage,hullStart,hullPush,hullUndo,hullHint,hullView,stepHull,huLoad,huPush,huSolve,HULLS,flyStart,stepAway,flGate,flJaw,flAt,FL_LEG,awMeters,awPaper,get SKY(){return SKY},get MOTH(){return MOTH},dkKitchen,starPage,arcadePage,slotPage,tenantPage,skyStart,stepSky,skyHint,skyUndo,skyView,skyLoad,skSolve,skTurn,SKY_ROOMS,SK_D,mothStart,stepMoth,moDust,moAt,MO_WAVE,dkMeters,dkPaper,roofPage,get DIG(){return DIG},get FORGE(){return FORGE},fgKitchen,tunnelPage,founderPage,vaultPage,prizePage,digStart,stepDig,digHint,digUndo,digSolve,digLoad,digView,DIG_ROOMS,DIG_D,forgeStart,forgeHit,stepForge,forgeChart,FG_ROUND,fgMeters,fgPaper,dayOffPage,get SKI(){return SKI},stepSki,skiNext,skiStart,skiHome,depotPage,thKitchen,keeperPage,sledgePage,pipesGame,pipeFlow,pipeHint,PIPES,PIPE_START,PIPE_OUT,thMeters,thPaper,bathPage,skiC,SKI_HUTS,SKI_END,get BOAT(){return BOAT},boatStart,boatDone,rivKitchen,lockPage,ferryPage,gatesGame,rivNext,rivMeters,rivPaper,raftPage,RIV_START,runC,runW,GUISE,FOLK_META,FOLK_IMG,stepFolk,drawNPC,get TRP(){return TRP},BAYS,CLOAK_AT,SPARE_AT,bayPlan,spots,openBay,openBays,gotPart,forkLevel,wearTick,CITY,LOCAL,get BRIDGES(){return BRIDGES},cam,get DECOR(){return DECOR},get NPC(){return NPC},get W(){return W},ART,showCity,arrive,inRiver,nearestFree,setZoom:z=>{ZOOM=z},get S(){return S},get F(){return F},scene:()=>scene,launchFlight,P,get BLD(){return BLD},enter:b=>enter(b,true),walkIn,leaveRoom,get ROOM(){return ROOM},roomNear,roomTap,findPath,blockedPx,startMugging,SPEED,get MUG(){return MUG},spawnMuggers,riskyAt,calm:s=>{mugCalm=s}};
 </script>
 </body>
 </html>

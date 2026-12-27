@@ -1,0 +1,41 @@
+// Vesperhold, part 3, the Pump Cathedral: node test_pump.js <http address of the page> <shots> <desk|phone>
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const [, , html, shots, size] = process.argv; let bad = 0;
+const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? '' : JSON.stringify(x)); if (!c) bad++ };
+(async () => {
+  const ph = size === 'phone', c = await chromium.launchPersistentContext(require('fs').mkdtempSync(require('os').tmpdir() + '/nr'), { executablePath: '/usr/bin/google-chrome', viewport: ph ? { width: 360, height: 740 } : { width: 1100, height: 720 }, hasTouch: ph }); c.setDefaultTimeout(9000);
+  const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !m.location().url.endsWith('favicon.ico') && errs.push(m.text()));
+  await p.addInitScript(() => { try { localStorage.setItem('novaRogues.slice.settings', '{"quick":true}') } catch (e) { } });
+  await p.goto(html); await p.waitForFunction(() => !document.getElementById('newBtn').disabled, null, { timeout: 30000 });
+  await p.click('#newBtn'); await p.waitForTimeout(200); await p.click('#mp [data-close]');
+  const shot = n => p.screenshot({ path: `${shots}/pm_${n}_${size}.png` }), ev = (f, a) => p.evaluate(f, a);
+  const fits = async n => { await p.waitForTimeout(150); const r = await ev(() => { const m = document.getElementById('mp'); return [m.scrollWidth - m.clientWidth, [...m.querySelectorAll('button')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent)] }); ok(r[0] <= 1 && !r[1].length, 'fits: ' + n, r[0] <= 1 && !r[1].length ? '' : r); await shot(n) };
+  const press = async t => { await p.locator('#mp button', { hasText: t }).first().click(); await p.waitForTimeout(150) };
+  const has = t => ev(t => document.getElementById('modal').classList.contains('on') && document.getElementById('mp').textContent.includes(t), t);
+  const near = () => ev(() => __nr.drNear()?.t), act = async () => { await ev(() => __nr.drAct()); await p.waitForTimeout(250) };
+  const walk = async (x, y) => { await ev(([x, y]) => { const b = __nr.DR; for (let i = 0; i < 40 * 16; i++)b.seen.add(i); b.warm = 100; for (const q of b.bots) if (!q.ok) q.off = true; const v = __nr.drView(); __nr.drTap(v.x + (x + .5) * v.T, v.y + (y + .5) * v.T) }, [x, y]);
+    await p.waitForFunction(([x, y]) => { const b = __nr.DR, W = b && b.rows[0].length; return !b || (b.p === y * W + x && !b.mv) || document.getElementById('modal').classList.contains('on') }, [x, y], { timeout: 30000 }); await p.waitForTimeout(150);
+    const at = await ev(() => { const b = __nr.DR, W = b && b.rows[0].length; return b && [b.p % W, b.p / W | 0] }); ok(at && at[0] === x && at[1] === y, `walked to ${x},${y}`, at) };
+  await ev(() => { const N = __nr, S = N.S; N.calm && N.calm(true); for (const k of ['will', 'jon']) S[k].st = 'crew'; S.zev && (S.zev.st = 'crew');
+    S.loc = 'corrow'; const d = S.dome; d.st = 'hall'; d.will = false; d.got = ['cell', 'satchel', 'valve']; d.way = 'jon'; d.panel = true; d.party = ['jon', 'zev']; S.cargo = { food: 0, fuel: 3, parts: 0, medicine: 0 }; N.domeApron() });
+  ok(await ev(() => __nr.S.schema) === 21, 'save version 21');
+  ok((await ev(() => __nr.jobs().list.join(' '))).includes('Pump Cathedral'), 'the note mentions the Pump Cathedral');
+  await press('Into the Drain Lines'); await p.click('#dmGo'); await p.waitForTimeout(800);
+  await walk(28, 8); ok(await near() === 'Look at the sluice gate', 'at the sluice'); await act(); await fits('01_sluice'); await press('Down to the Pump Cathedral');
+  await p.waitForTimeout(800); ok(await ev(() => __nr.DR?.kind === 'pump'), 'in the Pump Cathedral'); await shot('02_hall');
+  await walk(5, 5); ok(await near() === 'Look at the flooded door', 'the first door is flooded', await near());
+  await walk(3, 5); ok(await near() === 'Open wheel I', 'at wheel I', await near()); await act(); ok(await ev(() => !__nr.DR.solid[6 + 5 * 24]), 'door I drains'); await shot('03_wheel');
+  await walk(11, 2); ok(await near() === 'Open wheel II', 'at wheel II', await near()); await act();
+  await walk(19, 3); ok(await near() === 'Open wheel III', 'at wheel III', await near()); await act();
+  await walk(22, 2); ok(await near() === 'Play the organ', 'at the organ'); await act(); await fits('04_gauge'); ok(await has('III SHUT'), 'the gauge says how'); await press('Keep going');
+  await walk(21, 9); await act(); ok(await ev(() => __nr.S.cargo.parts) === 3, 'organ spares'); await press('Take it');
+  await walk(21, 3); ok(await near() === 'Shut wheel III', 'wheel III from the loft', await near()); await act(); ok(await ev(() => __nr.DR.solid[20 + 6 * 24]), 'the loft door floods behind');
+  await walk(22, 2); await act(); await fits('05_verse'); ok(await has('dusk will end'), 'the second verse');
+  ok(await ev(() => __nr.S.dome.pump.st === 'done' && __nr.S.dome.pump.tune), 'verse and tune kept', await ev(() => __nr.S.dome.pump));
+  await press('Up the ladder'); await p.waitForTimeout(1300); await fits('06_hester'); await press('Talk to Hester'); await fits('07_hester2'); ok(await has('later builds'), 'says what is not built');
+  await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { }); await p.click('#contBtn'); await p.waitForTimeout(900);
+  ok(await ev(() => { const o = __nr.S.dome.pump; return __nr.S.schema === 21 && o.st === 'done' && o.parts && o.valves.join() === 'true,true,false' }), 'the save kept the Cathedral', await ev(() => __nr.S.dome.pump));
+  ok(!(await ev(() => __nr.jobs().list.join(' '))).includes('Pump'), 'no Pump step left');
+  ok(!errs.length, 'no page errors', errs.slice(0, 5));
+  await c.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0)
+})().catch(e => { console.log('CRASH', e.message); process.exit(2) });
