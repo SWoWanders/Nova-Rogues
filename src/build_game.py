@@ -24,6 +24,7 @@ s=s.replace('/*__DOME__*/',open(os.path.join(os.path.dirname(os.path.abspath(src
 s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'rooms.js')).read())
 s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'gimbal.js')).read())
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
+s=s.replace('/*__GLOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
 SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
 def bare(f):   # a WebP without the content-credentials label that the shared folder adds to it (about 6 KB)
@@ -49,6 +50,7 @@ put('__MUG_META__',json.dumps(mm));put('__MUG_SRC__',json.dumps(ms))
 SETS=dict(common='common',hollow='desert',moss='jungle',rime='ice',cinder='industrial',vesper='neon',halfway='station')
 am={k:load(f'art/{d}/art_meta.json') for k,d in SETS.items()}
 put('__ART_META__',json.dumps(am));put('__ART_SRC__',json.dumps({k:{n:url(f'art/{d}/{n}.webp') for n in am[k]} for k,d in SETS.items()}))
+put('__GLOW__',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow_data.json')).read())
 put('__SHIP_ART__',json.dumps({f[:-5]:url('art/ship/'+f) for f in sorted(os.listdir(os.path.join(root,'art/ship'))) if f.endswith('.webp')}))
 put('__OUTFIT_ART__',json.dumps({f[:-5]:url('art/outfit/'+f) for f in sorted(os.listdir(os.path.join(root,'art/outfit'))) if f.endswith('.webp')}))
 put('__OUTFIT_SPR__',json.dumps({k:{n:url(f'sprites/{"trooper" if k=="trooper" else "nova_"+k}_{n}.webp') for n in ('walk','idle')} for k in ('docker','trader','local','clerk','trooper')}))

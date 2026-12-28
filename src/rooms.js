@@ -194,6 +194,7 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   const im=R.img||roomImg(R.key);if(!im||!im.complete||!im.naturalWidth){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.font='bold 20px Impact,"Arial Black",sans-serif';if(R.t>.35)cx.fillText('Wiping his boots…',VW/2,VH/2);cx.textAlign='left';return}
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
+  drawGlow(GLOW.rooms[R.key],0,0,R.k,13,0,(x,y)=>Math.abs(x-cam.x)<hw+90&&Math.abs(y-cam.y)<hh+90);   // fire, lanterns, neon and steam move over the still painting
   if(sparkle){const k=sparkle.t/.22,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=1-k;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,a=i*Math.PI/4+k;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
   const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawMess(act);drawFaults(act)}
   act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());
