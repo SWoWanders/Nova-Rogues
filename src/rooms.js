@@ -140,7 +140,7 @@ const spotGap=s=>Math.hypot(Math.max(s.x-P.x,0,P.x-s.x-s.w),Math.max(s.y-P.y,0,P
 function roomNear(){if(!ROOM||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b||(ROOM.ship?gimNear():null)}
 function roomWalkTo(x,y,goal){const p=findPath(P.x,P.y,x,y);if(!p||!p.length){if(goal)roomArrive(goal);return}P.path=p;P.goal=goal||null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')}
 function roomArrive(id){const s=ROOM.spots.find(s=>s.id===id);if(!s)return;P.sector=s.id==='out'?2:s.n?((Math.round(Math.atan2(s.n.y-P.y,s.n.x-P.x)/(Math.PI/4))%8)+8)%8:6;if(spotGap(s)<(s.id==='board'?130:95)){sfx('open');s.go()}}
-function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal();if(R.ship&&faultHit(wx,wy))return gimRepairs();const n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
+function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal();if(R.ship&&faultHit(wx,wy))return gimRepairs();if(R.ship&&messHit(wx,wy))return gimChores();const n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
   let s=n&&R.spots.find(s=>s.n===n);if(!s&&!n)s=R.spots.filter(s=>!s.n&&wx>=s.x-3&&wx<=s.x+s.w+3&&wy>=s.y-26&&wy<=s.y+s.h+4).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
   if(!s&&!R.ship&&wy>W.h*.955)s=R.spots.find(s=>s.id==='out');
   if(n&&!s)return roomWalkTo(n.x+(P.x<n.x?-34:34),n.y+6);
@@ -195,7 +195,7 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
   if(sparkle){const k=sparkle.t/.22,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=1-k;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,a=i*Math.PI/4+k;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
-  const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawFaults(act)}
+  const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawMess(act);drawFaults(act)}
   act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());
   // a small cream diamond over anything within reach that does something
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;

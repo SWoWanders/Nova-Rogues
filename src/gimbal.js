@@ -6,22 +6,32 @@
 const FUSE=4,NIGHT_WORK=90,FAULT_MAX=4;
 // at: where Gimbal stands, fx: where it sparks, both in ship units; hits: what breaks if it is left
 const FAULT={
-  belt:{t:'Slipping pump belt',at:[585,1535],fx:[590,1585],k:'steam',hits:'engine',see:'It squeals like a gull with a grudge.',did:'The pump belt is tight. It has stopped singing. I will miss the high part.'},
-  clamp:{t:'Loose exhaust clamp',at:[680,1535],fx:[715,1545],k:'steam',hits:'engine',see:'Two turns of a wrench. Or one turn of a planet, if it falls off.',did:'Exhaust clamp: clamped. It put up a small argument.'},
-  fuse:{t:'Flickering shield fuse',at:[745,1535],fx:[800,1540],k:'spark',hits:'shield',see:'On, off, on, off. It cannot make up its mind.',did:'New shield fuse in. The old one is in a drawer, resting.'},
-  tube:{t:'Foggy scanner tube',at:[655,330],fx:[665,170],k:'spark',hits:'scanner',see:'Everything on it looks like soup. Some of it might be soup.',did:'The scanner tube is clear. I can see for miles. It is mostly nothing.'},
-  wire:{t:'Crackling radio wire',at:[255,745],fx:[246,640],k:'spark',hits:'comms',see:'The radio is picking up somebody else\'s supper order.',did:'Radio wire mended. Nobody else\'s supper is our business now.'},
-  cord:{t:'Frayed headset cord',at:[585,325],fx:[560,190],k:'spark',hits:'comms',see:'Something chewed it. I am not accusing anyone. I have no teeth.',did:'The headset cord is whole. I tied a bow in it. The bow is structural.'},
-  seam:{t:'Whistling hull seam',at:[450,1325],fx:[470,1150],k:'steam',hits:'hull',see:'The hull should not whistle. It does not know any tunes.',did:'The hull seam is shut. I drew a small smile on the weld.'},
-  drip:{t:'Dripping fuel line',at:[600,1440],fx:[572,1420],k:'drip',hits:'tank',see:'One drop every nine seconds. I have been counting. All night.',did:'The fuel line is dry. I put the drops back. All of them.'}};
+  belt:{t:'Slipping pump belt',at:[585,1535],fx:[590,1585],k:'steam',w:62,hits:'engine',see:'It squeals like a gull with a grudge.',did:'The pump belt is tight. It has stopped singing. I will miss the high part.'},
+  clamp:{t:'Loose exhaust clamp',at:[680,1535],fx:[715,1545],k:'steam',w:60,hits:'engine',see:'Two turns of a wrench. Or one turn of a planet, if it falls off.',did:'Exhaust clamp: clamped. It put up a small argument.'},
+  fuse:{t:'Flickering shield fuse',at:[745,1535],fx:[800,1540],k:'spark',w:40,hits:'shield',see:'On, off, on, off. It cannot make up its mind.',did:'New shield fuse in. The old one is in a drawer, resting.'},
+  tube:{t:'Foggy scanner tube',at:[655,330],fx:[665,170],k:'spark',w:54,hits:'scanner',see:'Everything on it looks like soup. Some of it might be soup.',did:'The scanner tube is clear. I can see for miles. It is mostly nothing.'},
+  wire:{t:'Crackling radio wire',at:[255,745],fx:[246,640],k:'spark',w:50,hits:'comms',see:'The radio is picking up somebody else\'s supper order.',did:'Radio wire mended. Nobody else\'s supper is our business now.'},
+  cord:{t:'Frayed headset cord',at:[585,325],fx:[560,190],k:'spark',w:44,hits:'comms',see:'Something chewed it. I am not accusing anyone. I have no teeth.',did:'The headset cord is whole. I tied a bow in it. The bow is structural.'},
+  seam:{t:'Whistling hull seam',at:[450,1325],fx:[470,1150],k:'steam',w:62,hits:'hull',see:'The hull should not whistle. It does not know any tunes.',did:'The hull seam is shut. I drew a small smile on the weld.'},
+  drip:{t:'Dripping fuel line',at:[600,1440],fx:[572,1420],k:'drip',w:46,hits:'tank',see:'One drop every nine seconds. I have been counting. All night.',did:'The fuel line is dry. I put the drops back. All of them.'}};
 const HULL_LEAK=20,TANK_LEAK=3;
 const hitText=h=>h==='hull'?`the seam opens, and the hull loses ${HULL_LEAK}%`:h==='tank'?`the line splits, and up to ${TANK_LEAK} fuel is lost`:`the ${BAYS[h].name.toLowerCase()} breaks down and needs a new part`;
-// every: days until it needs doing again; at: the places he works his way round
+// every: days until it needs doing again; at: the places he works his way round; sour: what the crew feels about a big pile (CREW care in loyalty.js)
+// mess: what lies about at each of the three stages, as [picture, x, y of its foot, width on screen], in ship units
 const CHORE={
-  sweep:{t:'Sweep the decks',every:3,at:[[560,890],[680,900],[675,1045],[565,1035]],due:'Dust, crumbs, one sock.',did:'The decks are swept.'},
-  dishes:{t:'Wash the dishes',every:2,at:[[850,955],[800,1030]],due:'The sink has started its own weather.',did:'The dishes are clean. One cup was only a cup-shaped stain.'},
-  dials:{t:'Polish the dials',every:4,at:[[585,325],[660,325]],due:'Somebody has drawn a face in the dust on the fuel gauge.',did:'The dials shine. We are lower on fuel than we thought, but beautifully.'},
-  bunks:{t:'Make the bunks',every:3,at:[[850,1330],[930,1330]],due:'The quilts are on the floor. The floor looks comfortable.',did:'The bunks are made. The corners are so square that one of them is a cube.'}};
+  sweep:{t:'Sweep the decks',every:3,at:[[560,890],[680,900],[675,1045],[565,1035]],sour:'dirt',pic:'dirt',due:['Dust, crumbs, one sock.','Somebody swept it into a pile and left. The pile is settling in.','The pile has weather. I have named it.'],did:'The decks are swept.',
+    mess:[[['dirt1',560,900,44],['dirt1',682,1052,40]],[['dirt2',680,905,58],['dirt1',560,1050,46],['dirt2',610,700,50],['dirt1',650,1250,44]],[['dirt3',566,915,84],['dirt2',686,1056,62],['dirt3',612,705,76],['dirt2',650,1262,60],['dirt1',640,470,46],['dirt1',605,1345,46]]]},
+  dishes:{t:'Wash the dishes',every:2,at:[[850,955],[800,1030]],sour:'dishes',pic:'dish',due:['A few plates by the sink.','The sink has started its own weather.','It leans. We all walk past it very quietly.'],did:'The dishes are clean. One cup was only a cup-shaped stain.',
+    mess:[[['dish1',842,897,34]],[['dish2',845,902,54]],[['dish3',845,908,72],['dish2',955,905,46]]]},
+  laundry:{t:'Do the laundry',every:3,at:[[215,1040],[385,1040]],sour:'laundry',pic:'wash',due:['Two socks and a shirt, in the sickbay. They are not well.','The sickbay is filling up. I took its temperature. It is damp.','It has a summit. There is a boot on it.'],did:'The laundry is done. There were eleven socks. There are now nine.',
+    mess:[[['wash1',300,1040,46]],[['wash2',300,1046,80]],[['wash3',300,1052,116]]]},
+  dials:{t:'Dust the cockpit',every:4,at:[[585,325],[660,325]],pic:'web',due:['Somebody has drawn a face in the dust on the fuel gauge.','There is a cobweb on the console. Its owner looks settled.','I think the spider is flying the ship.'],did:'The cockpit shines. We are lower on fuel than we thought, but beautifully.',
+    mess:[[['web',478,205,34]],[['web',480,215,52],['web',764,205,-38]],[['web',484,228,72],['web',758,222,-64],['dirt1',620,330,44]]]},
+  bunks:{t:'Make the bunks',every:3,at:[[850,1330],[930,1330]],sour:'beds',pic:'bed',due:['A quilt is on the floor. The floor looks comfortable.','Two quilts, and nobody remembers which is whose.','It is a nest now. I looked for eggs.'],did:'The bunks are made. The corners are so square that one of them is a cube.',
+    mess:[[['bed1',866,1338,72]],[['bed2',872,1344,92]],[['bed2',872,1346,116],['bed1',790,1290,56]]]}};
+// 0 clean, 1 due, 2 a big pile (2 days late, and the crew starts to mind), 3 out of hand (4 days late)
+const messStage=k=>{const n=choreIn(k);return n>0?0:n>-2?1:n>-4?2:3};
+const MINDS=k=>Object.keys(CREW).filter(w=>crewOn(w)&&(CREW[w].care[CHORE[k].sour]?.[0]||0)<0).map(w=>CREW[w].name);
 const FIXERS={maren:{n:'Lady Maren',s:140,on:()=>marenAboard(),go:'"Finally," she says, and has the panel open before you finish asking.',did:'"Done properly. Nobody touch it."'},
   benny:{n:'Brother Benny',s:200,on:()=>bennyAboard(),go:'He tucks a spoon behind one ear and a wrench behind the other. "Watch the soup."',did:'"Mended. If it smells of onions, that is normal."'}};
 // the two halves of his brain, and what each level costs and gives (seconds a job)
@@ -30,7 +40,7 @@ const LOBE=[{id:'fix',t:'Repairs',s:[80,60,44,32,22,14],col:'#5ff2e4',say:'"My h
 const MOODS=['Quiet hum','Awake','Curious','Busy','Bright ideas','Sparkling','Humming in chords','Lightning','Fireworks','Brilliant','A whole galaxy'];
 
 /* ---------------- state ---------------- */
-function addV23(o){o.gim={met:false,next:3,faults:[],jobs:[],left:0,crew:{},did:{sweep:-2,dishes:0,dials:-1,bunks:0},up:[0,0],told:[],n:0};o.schema=23;return o}
+function addV23(o){o.gim={met:false,next:3,faults:[],jobs:[],left:0,crew:{},did:{sweep:-2,dishes:0,laundry:0,dials:-1,bunks:0},up:[0,0],told:[],n:0};o.schema=23;return o}
 const jobOk=j=>typeof j==='string'&&(j[0]==='f'?!!FAULT[j.slice(2)]:j[0]==='c'&&!!CHORE[j.slice(2)]);
 const badGim=g=>{const num=Number.isFinite;return !g||!num(g.next)||!num(g.left)||!num(g.n)||!Array.isArray(g.faults)||g.faults.some(f=>!f||!FAULT[f.k]||!num(f.day))||!Array.isArray(g.jobs)||!g.jobs.every(jobOk)||!Array.isArray(g.told)||!g.told.every(jobOk)
   ||!Array.isArray(g.up)||g.up.length!==2||g.up.some(u=>!Number.isInteger(u)||u<0||u>5)||!g.did||Object.keys(CHORE).some(k=>!num(g.did[k]))||!g.crew||Object.entries(g.crew).some(([w,c])=>!FIXERS[w]||!c||!FAULT[c.k]||!num(c.left))};
@@ -40,11 +50,13 @@ const fixerOf=k=>Object.keys(S.gim.crew).find(w=>S.gim.crew[w].k===k),faultBusy=
 const faultsOpen=()=>S.gim.faults.filter(f=>!faultBusy(f.k)),daysLeft=f=>Math.max(1,f.day+FUSE-S.day);
 const choreIn=k=>S.gim.did[k]+CHORE[k].every-S.day,choreDue=k=>choreIn(k)<=0;
 const aboard=()=>scene==='room'&&!!ROOM?.ship;
+const jobPic=n=>`<img class="gpic" src="${SHIP_ART[n]}" alt="" width="74" height="74">`;
 const roughTime=s=>s>=55?`about ${Math.max(1,Math.round(s/30)/2)} minute${s>=75?'s':''}`:`about ${Math.max(5,Math.round(s/5)*5)} seconds`;
 
 /* ---------------- the days ---------------- */
 let GIM_NEWS=[],WEAR_WHY='';
 function gimDay(){const G=S.gim;if(!G)return;gimWork(NIGHT_WORK,true);
+  for(const k in CHORE)if(CHORE[k].sour&&messStage(k)>1)feel(CHORE[k].sour);   // big piles wear the crew down, day by day
   // nobody on it for too long: it breaks. Hollow Rock's first deliveries come first, so nothing breaks before those are done
   for(const f of [...G.faults]){if(S.day-f.day<FUSE||faultBusy(f.k)||S.colony.phase===1)continue;const F=FAULT[f.k],h=F.hits;
     if(h==='hull'){S.hull=Math.max(Math.min(S.hull,15),S.hull-HULL_LEAK);GIM_NEWS.push(f.k)}
@@ -120,7 +132,7 @@ function gimChat(i){let say=null;if(i!==undefined){const A=TALK[i].a(),n=talkAt[
   $('mp').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>gimChat(+b.dataset.q));$('gmK').onclick=()=>openGimbal()}
 function gimRepairs(){const G=S.gim,o=faultsOpen(),helpers=Object.keys(FIXERS).filter(w=>FIXERS[w].on());gimBeep(o.length?'ask':'chat');
   const row=f=>{const F=FAULT[f.k],by=fixerOf(f.k),q=G.jobs.indexOf('f:'+f.k),n=daysLeft(f),safe=S.colony.phase===1;
-    return `<div class="gjob ${!by&&q<0&&n===1&&!safe?'hot':''}"><b>${F.t}</b><p>${F.see}</p>${by?`<p class="on">${FIXERS[by].n} is on it: ${roughTime(G.crew[by].left)} left.</p>`:q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">Next on Gimbal\'s list.</p>'
+    return `<div class="gjob ${!by&&q<0&&n===1&&!safe?'hot':''}">${jobPic('broke_'+f.k)}<b>${F.t}</b><p>${F.see}</p>${by?`<p class="on">${FIXERS[by].n} is on it: ${roughTime(G.crew[by].left)} left.</p>`:q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">Next on Gimbal\'s list.</p>'
       :`<p class="small">${safe?'Can wait a while. Later on, if a repair is left':n===1?'<b>About to break.</b> If nobody starts today':`If nobody starts within ${n} days`}, ${hitText(F.hits)}.</p><div class="row"><button class="pri" data-g="${f.k}">Send Gimbal</button>${helpers.map(w=>`<button data-w="${w}" data-k="${f.k}" ${S.cargo.parts<1||G.crew[w]?'disabled':''}>${FIXERS[w].n} (1 Parts)</button>`).join('')}</div>`}</div>`};
   pages(`<h2 class="h">Minor repairs</h2>${G.faults.length?gimSays(o.length?'worried':'happy',o.length?'Bip! Bip! Bzzt!':'Bweep!',o.length?'"Small troubles. They grow, if you do not water them. No. If you DO water them. Send me."':'"Everything broken has somebody on it."'):gimSays('sleepy','Boop...','"Nothing is broken. I have looked twice. I am trying to be happy about it."')}
   ${G.faults.length?`<p class="small">Gimbal works for free and takes ${roughTime(jobSecs('f:belt'))} a repair.${helpers.length?` ${helpers.map(w=>FIXERS[w].n).join(' and ')} can repair too, but ${helpers.length>1?'take':'takes'} longer and use${helpers.length>1?'':'s'} 1 Parts each time (you have ${S.cargo.parts}).`:''}</p>`:''}
@@ -132,8 +144,8 @@ function gimRepairs(){const G=S.gim,o=faultsOpen(),helpers=Object.keys(FIXERS).f
   if($('gmA'))$('gmA').onclick=()=>{for(const f of faultsOpen().sort((a,b)=>a.day-b.day))gimSend('f:'+f.k);sent()};$('gmK').onclick=()=>openGimbal()}
 function gimChores(){const G=S.gim,ks=Object.keys(CHORE),due=ks.filter(k=>choreDue(k)&&!G.jobs.includes('c:'+k));gimBeep('chat');
   pages(`<h2 class="h">Ship chores</h2>${due.length?gimSays('happy','Bweep-a-bweep!','"Chores! I have a cloth. I have always had a cloth."'):gimSays('sleepy','Boooop.','"All clean, or about to be. I may look at it for a while."')}
-  <p class="small">A clean ship breaks less often, and the crew likes it. ${roughTime(jobSecs('c:sweep')).replace('a','A')} a chore.</p>
-  ${ks.map(k=>{const C=CHORE[k],q=G.jobs.indexOf('c:'+k),n=choreIn(k);return `<div class="gjob"><b>${C.t}</b>${q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">On Gimbal\'s list.</p>':n<=0?`<p>${C.due}</p><div class="row"><button class="pri" data-c="${k}">Send Gimbal</button></div>`:`<p class="small">Done. Needs it again in ${n} day${n>1?'s':''}.</p>`}</div>`}).join('')}
+  <p class="small">A clean ship breaks less often. Big piles bring the crew's morale down, day by day. ${roughTime(jobSecs('c:sweep')).replace('a','A')} a chore.</p>
+  ${ks.map(k=>{const C=CHORE[k],q=G.jobs.indexOf('c:'+k),n=choreIn(k),st=messStage(k),who=st>1?MINDS(k):[];return `<div class="gjob ${st===3&&q<0?'hot':''}">${st?jobPic('mess_'+C.pic+(C.pic==='web'?'':Math.min(st,C.pic==='bed'?2:3))):''}<b>${C.t}</b>${q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">On Gimbal\'s list.</p>':n<=0?`<p>${C.due[st-1]}</p>${who.length?`<p class="small down">▼ Getting on the nerves of ${who.length>1?who.slice(0,-1).join(', ')+' and ':''}${who[who.length-1]}.</p>`:''}<div class="row"><button class="pri" data-c="${k}">Send Gimbal</button></div>`:`<p class="small">Done. Needs it again in ${n} day${n>1?'s':''}.</p>`}</div>`}).join('')}
   <div class="row">${due.length>1?'<button class="pri" id="gmA">Do all of them</button>':''}<button id="gmK">Something else</button>${leaveBtn('Close')}</div>`);
   const sent=()=>{save(true);if(Object.keys(CHORE).some(k=>choreDue(k)&&!G.jobs.includes('c:'+k)))gimChores();else{gimBeep('done');closeModal()}};
   $('mp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{gimSend('c:'+b.dataset.c);sent()});
@@ -201,8 +213,16 @@ function gimNear(){const g=ROOM.g;if(!g)return null;const f=S.gim.faults.find(f=
 function crewStep(){for(const w in FIXERS){const n=ROOM.npc.find(n=>n.who===SHIP_CREW[w].who);if(!n)continue;const c=S.gim.crew[w],want=c?c.k:'',first=n.fix===undefined;if(n.fix===want)continue;n.fix=want;if(first&&!c)continue;
     const [x,y]=c?FAULT[c.k].at:[n.hx/ROOM.k,n.hy/ROOM.k],f=nearestFree(x*ROOM.k,y*ROOM.k),q=f?{x:f[0]*CELL+5,y:f[1]*CELL+5}:{x:n.hx,y:n.hy};n.speed=95;if(first){n.x=q.x;n.y=q.y}else n.path=findPath(n.x,n.y,q.x,q.y)}
   for(const s of ROOM.spots)if(s.n){s.x=s.n.x-12;s.y=s.n.y-10}}
-/* the faults themselves: sparks, steam or drips, under a small warning sign */
-function drawFaults(act){const k=ROOM.k,t=ROOM.t;for(const f of S.gim.faults){const F=FAULT[f.k],x=F.fx[0]*k,y=F.fx[1]*k;act.push({base:Math.max(y,F.at[1]*k-30),go:()=>{cx.save();
+/* the mess itself, growing by stages and shrinking while Gimbal works on it. Nova can walk through it. */
+const PROP={},propImg=n=>{let i=PROP[n];if(!i&&SHIP_ART[n]){i=PROP[n]=new Image();i.src=SHIP_ART[n]}return i&&i.complete&&i.naturalWidth?i:null};
+const messLeft=k=>{const G=S.gim,j='c:'+k;return G.jobs[0]===j&&(!ROOM.g||ROOM.g.mode==='work')?clamp(G.left/jobSecs(j),0,1):1};
+const messHere=()=>Object.keys(CHORE).flatMap(k=>{const st=messStage(k);return st?CHORE[k].mess[st-1].map(m=>[k,...m]):[]});
+function drawMess(act){const k=ROOM.k;for(const [c,n,x,y,w0] of messHere()){const im=propImg('mess_'+n);if(!im)continue;const s=.35+.65*messLeft(c),w=Math.abs(w0)*s,h=w*im.naturalHeight/im.naturalWidth,flat=n==='dirt1'||n==='wash1';
+  act.push({base:flat?0:y*k-(n==='web'?60:2),go:()=>{if(w0<0){cx.save();cx.translate(x*k,0);cx.scale(-1,1);cx.drawImage(im,-w/2,y*k-h,w,h);cx.restore()}else cx.drawImage(im,x*k-w/2,y*k-h,w,h);
+    if(n==='dish3'||n==='wash3')for(let i=0;i<2;i++){const u=ROOM.t*.8+i*3.1,a=x*k+Math.sin(u)*w*.42,b=y*k-h*.8+Math.sin(u*2.3)*9;cx.fillStyle='#18181B';cx.beginPath();cx.arc(a,b,1.6,0,7);cx.fill()}}})}}
+const messHit=(x,y)=>messHere().some(([,n,mx,my,w])=>{const im=propImg('mess_'+n),k=ROOM.k,h=im?Math.abs(w)*im.naturalHeight/im.naturalWidth:30;return Math.abs(x-mx*k)<Math.abs(w)/2+4&&y<my*k+5&&y>my*k-h-5});
+/* the faults themselves: the broken part, with sparks, steam or drips, under a small warning sign */
+function drawFaults(act){const k=ROOM.k,t=ROOM.t;for(const f of S.gim.faults){const F=FAULT[f.k],x=F.fx[0]*k,y=F.fx[1]*k;act.push({base:Math.max(y,F.at[1]*k-30),go:()=>{const im=propImg('broke_'+f.k);if(im){const q=F.w/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*q,h=im.naturalHeight*q;cx.drawImage(im,x-w/2,y-h/2,w,h)}cx.save();
     if(F.k==='spark'){const r=mulberry((t*7|0)+f.k.length*50);cx.strokeStyle='#fff3b0';cx.lineWidth=2;for(let i=0;i<5;i++){const a=r()*6.283,l=5+r()*11;cx.beginPath();cx.moveTo(x+Math.cos(a)*3,y+Math.sin(a)*3);cx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);cx.stroke()}cx.fillStyle='#8ff0e8';cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}
     else if(F.k==='steam')for(let i=0;i<4;i++){const u=(t*.7+i/4)%1;cx.fillStyle=`rgba(240,240,235,${.8*(1-u)})`;cx.beginPath();cx.arc(x+Math.sin(i*2+t*2)*8*u,y-u*38,4+u*11,0,7);cx.fill()}
     else{const u=t*.9%1;cx.fillStyle='#E5A93B';cx.beginPath();cx.ellipse(x,y+26,9+Math.sin(t*2),3.5,0,0,7);cx.fill();cx.beginPath();cx.arc(x,y+u*u*25,2.8,0,7);cx.fill()}

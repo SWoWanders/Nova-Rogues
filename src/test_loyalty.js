@@ -11,7 +11,8 @@ const { chromium } = require('/opt/node22/lib/node_modules/playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('response', r => { if (r.status() === 404 && !r.url().includes('favicon')) errs.push('404 ' + r.url()) });
   const url = `http://127.0.0.1:${srv.address().port}/${path.basename(html)}`, title = () => E(() => document.querySelector('#mp h2')?.textContent), press = t => p.locator('#mp [data-j]', { hasText: t }).click();
   await p.goto(url); await p.waitForFunction(() => !document.getElementById('newBtn').disabled, null, { timeout: 40000 }); await p.click('#newBtn'); await p.click('#mp [data-close]'); await p.waitForFunction(() => scene === 'city');
-  const calm = () => E(() => { closeModal(); MUG = []; mugCalm = 1e9; TRP = []; S.heat = 0 }), land = async c => { await E(c => __nr.arrive(c), c); await p.waitForFunction(c => scene === 'city' && CUR === c, c, { timeout: 40000 }); await calm() };
+  // the ship is kept clean here, so mess does not move anybody (test_gimbal.js measures that)
+  const calm = () => E(() => { closeModal(); MUG = []; mugCalm = 1e9; TRP = []; S.heat = 0 }), land = async c => { await E(c => { for (const k in CHORE) S.gim.did[k] = S.day; __nr.arrive(c) }, c); await p.waitForFunction(c => scene === 'city' && CUR === c, c, { timeout: 40000 }); await calm() };
 
   const IDS = ['jon', 'benny', 'will', 'zev', 'maren'], v = k => E(k => S.loyal.p[k].v, k), text = () => E(() => $('mp').textContent), fits = () => E(() => { const r = $('mp').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && $('mp').scrollWidth <= $('mp').clientWidth + 1 });
   ok('nobody aboard, nothing to feel', await E(() => { feel('crash'); return Object.values(S.loyal.p).every(p => p.v === 60) && !$('feel').children.length }));
