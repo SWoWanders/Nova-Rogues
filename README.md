@@ -386,3 +386,10 @@ Two things made the game slow, in every city:
 For new scenes: call `cx.drawImage` as usual, do not set `cx.imageSmoothingQuality='high'`, and make patterns with `cx.createPattern`. `rawPattern` is only for scenes that draw no big canvas (the ski run).
 
 Measured in Chrome with a phone-sized screen and no real graphics chip: the game's own work per city frame went from 43 to 71 ms down to about 1 to 4 ms, and frames per second on a walk through Hollow Rock went from 14 to 30, where the test machine's software graphics become the limit. No animation frames were dropped. Not measured on a real phone.
+
+## Moving light over still pictures (2026-12-28)
+- Fire, lanterns, neon, steam, scanner screens, jukeboxes and warning beacons now move, in all 68 painted rooms, on the streets, at the Foundry Games, in the dug-out rooms and in Vesperhold's drains. The paintings themselves are unchanged: soft see-through shapes are laid over them.
+- `src/glow.js` draws it, one small function per kind (open fire, fire behind bars, coals, flame lamp, steady lamp, neon, beacon, starry window, steam, radar, body scanner, jukebox, fountain). `src/glow_spots.py <game folder> [check folder]` holds the places, takes each colour from the paint, and writes `src/glow_data.json`. A new picture with a flame in it needs one line there, then a build.
+- Movement is a smooth function of the clock, with no steps and no hard flashing. A device set to "reduce motion" gets it standing still. Nothing is saved, so the save version is unchanged.
+- Still not moving: the full-page story paintings (such as Lamplight Hall's hearth), lit windows on buildings, and the merry-go-round on Halfway Station, which would need new frames rather than light.
+- Tests: `node src/test_glow.js <html> <shots> <desk|phone> [cities]` holds the clock and checks that the fire moves and the floor beside it does not. Not tried on a real phone.

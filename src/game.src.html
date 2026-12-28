@@ -335,6 +335,7 @@ function readSave(){
 /*__DARK__*/
 /*__AWAY__*/
 /*__DOME__*/
+/*__GLOW_JS__*/
 /*__ROOMS__*/
 /*__GUIDE__*/
 /* ---------------- economy ---------------- */
@@ -851,7 +852,7 @@ function render(){
   let ai=0;cx.imageSmoothingEnabled=true;
   for(const d of SCENERY){while(ai<act.length&&act[ai].base<=d.base)act[ai++].go();
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
-    const im=d.baked||ART[d.img];if(im)cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh)}
+    const im=d.baked||ART[d.img];if(im){cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh);drawPieceGlow(CUR,d.img,d.cx-d.sw/2,d.base-d.sh,d.sw,d.cx%89)}}
   while(ai<act.length)act[ai++].go();
   for(const m of vis)if(m.st==='grab'&&m.kind==='headlock')drawHeadlockArm(m);
   {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}

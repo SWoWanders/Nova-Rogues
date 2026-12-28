@@ -240,7 +240,7 @@ function renderDrain(){const b=DR;if(!b)return;const L=b.L,{T,x:X0,y:Y0}=drView(
   // the scavenger boss stands just past her barricade
   if(b.kind==='drain'){const [sx,sy]=at(DR_I(23,7));act.push({y:sy+T*.8,go:()=>put('v_boss',sx+T*.1,sy-T*.75,T*.8,T*1.6)})}
   if(b.kind==='pump')pmDraw(act,{T,at,t});
-  for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));act.push({y:sy+T*.05,go:()=>put('v_lantern',sx+T*.35,sy-T*.55,T*.3,T*.72)})}
+  for(const [x,y] of (b.kind==='pump'?PM_LAMPS:DR_LAMPS)){const [sx,sy]=at(DR_I(x,y));act.push({y:sy+T*.05,go:()=>{put('v_lantern',sx+T*.35,sy-T*.55,T*.3,T*.72);drawPieceGlow('story','v_lantern',sx+T*.35,sy-T*.55,T*.3,x+y)}})}
   for(const q of b.bots){const k=q.ok||q.off?1:Math.min(1,q.t/.35),[sx,sy]=lerp(at(q.from),at(q.p),q.follow?Math.min(1,q.t/.3):k),bob=q.off?0:Math.sin(t*4+q.i)*T*.06;
     act.push({y:sy+T*.7,go:()=>{cx.fillStyle='rgba(8,4,14,.4)';cx.beginPath();cx.ellipse(sx+T/2,sy+T*.82,T*.22,T*.07,0,0,7);cx.fill();if(q.off)cx.globalAlpha=.6;put(q.ok?'v_drone_ok':'v_drone',sx+T*.15,sy-T*.38+bob+(q.off?T*.35:0),T*.7,T*.92);cx.globalAlpha=1;
       if(!q.ok&&!q.off&&Math.random()<.08){cx.strokeStyle='#9fd8ff';cx.lineWidth=2;cx.beginPath();cx.moveTo(sx+T*.5,sy);for(let j=0;j<3;j++)cx.lineTo(sx+T*(.3+Math.random()*.4),sy+T*(.1+j*.2));cx.stroke()}}})}
