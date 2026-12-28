@@ -119,7 +119,7 @@ function roomDo(key,id,a){
     jukebox:()=>{SET.music=!SET.music;saveSet();syncMute();sfx('coin');roomSay(SET.music?'It coughs, clears its throat, and plays.':'Nova gives it a friendly thump. Quiet at last.')},
     tape:()=>{if(zevAboard())return openSongs();SET.music=!SET.music;saveSet();syncMute();sfx('tap');roomSay(SET.music?'The reels turn. There it is. That one.':'The tape runs out and flaps. Nova lets it.')},
     ticket:()=>{const n=LOOK_I.ticket=(LOOK_I.ticket||0)+1;sfx('tap');roomSay(`Ticket ${4005+S.day*7+n}. Now serving: ${8+S.day%3}.`)},
-    hold:openHold,galley:openGalley,heal:openSickbay,sleep:openBunks,todo:()=>{const t=(shipTodo()||'').trim();sfx('tap');roomSay(t||'Nothing on the job list. Nova checks the back of the list. Nothing there either.')}}[a]}
+    hold:openHold,galley:openGalley,heal:openSickbay,sleep:openBunks,todo:()=>{if(faultsOpen().length)return gimRepairs();const t=(shipTodo()||'').trim();sfx('tap');roomSay(t||'Nothing on the job list. Nova checks the back of the list. Nothing there either.')}}[a]}
 /* ---- pages that only exist aboard ---- */
 function openHold(){const pods=podsAboard();
   openModal(`<h2 class="h">Cargo hold</h2><p><b>${cargoUsed()} of ${cargoMax()}</b> spaces used.</p>${GOODS.map(g=>`<p><span class="gi" style="background:${g.col}"></span><b>${g.name}</b> ${S.cargo[g.id]}<div class="bar"><i style="width:${Math.min(100,S.cargo[g.id]/cargoMax()*100)}%"></i></div></p>`).join('')}${pods?`<p><b>Stasis Pods:</b> ${pods}, taking ${pods*POD_ROOM} spaces.</p>`:''}
@@ -137,10 +137,10 @@ function openBunks(){const orla=S.crew.includes(POD_RECRUIT.name);
 
 /* ---- moving about ---- */
 const spotGap=s=>Math.hypot(Math.max(s.x-P.x,0,P.x-s.x-s.w),Math.max(s.y-P.y,0,P.y-s.y-s.h));
-function roomNear(){if(!ROOM||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b}
+function roomNear(){if(!ROOM||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b||(ROOM.ship?gimNear():null)}
 function roomWalkTo(x,y,goal){const p=findPath(P.x,P.y,x,y);if(!p||!p.length){if(goal)roomArrive(goal);return}P.path=p;P.goal=goal||null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')}
 function roomArrive(id){const s=ROOM.spots.find(s=>s.id===id);if(!s)return;P.sector=s.id==='out'?2:s.n?((Math.round(Math.atan2(s.n.y-P.y,s.n.x-P.x)/(Math.PI/4))%8)+8)%8:6;if(spotGap(s)<(s.id==='board'?130:95)){sfx('open');s.go()}}
-function roomTap(wx,wy){const R=ROOM,n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
+function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal();if(R.ship&&faultHit(wx,wy))return gimRepairs();const n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
   let s=n&&R.spots.find(s=>s.n===n);if(!s&&!n)s=R.spots.filter(s=>!s.n&&wx>=s.x-3&&wx<=s.x+s.w+3&&wy>=s.y-26&&wy<=s.y+s.h+4).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
   if(!s&&!R.ship&&wy>W.h*.955)s=R.spots.find(s=>s.id==='out');
   if(n&&!s)return roomWalkTo(n.x+(P.x<n.x?-34:34),n.y+6);
@@ -156,14 +156,14 @@ function stepRoom(dt){const R=ROOM;R.t+=dt;if(modalOpen()){P.moving=false;return
   if(!R.ship&&P.y>654*R.k){leaveRoom();return}
   if(R.say&&(R.say.t+=dt)>2.4+R.say.text.length*.045)R.say=null;
   for(const n of R.npc){n.idleT+=dt;const d=Math.hypot(P.x-n.x,P.y-n.y);
-    if(n.path&&d>40){const g=n.path[0],dx=g.x-n.x,dy=g.y-n.y,l=Math.hypot(dx,dy),s=34*dt;if(l<=s){n.x=g.x;n.y=g.y;n.path.shift();if(!n.path.length){n.path=null;n.wait=4+Math.random()*7}}else{n.x+=dx/l*s;n.y+=dy/l*s;n.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8}
+    if(n.path&&(d>40||n.speed)){const g=n.path[0],dx=g.x-n.x,dy=g.y-n.y,l=Math.hypot(dx,dy),s=(n.speed||34)*dt;if(l<=s){n.x=g.x;n.y=g.y;n.path.shift();if(!n.path.length){n.path=null;n.wait=4+Math.random()*7}}else{n.x+=dx/l*s;n.y+=dy/l*s;n.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8}
       n.moving=true;n.ph+=Math.min(l,s)/(STRIDE_M*(FOLK_META[n.who]?.leg||.86)/.86*SPR_META.ppu*NOVA_SCALE);continue}
     if(n.moving){n.moving=false;folkFace(n,n.x,n.y+9)}
     if(d<FOLK_TALK){folkFace(n,P.x,P.y);continue}
     if(n.stroll&&!n.path&&(n.wait-=dt)<0){const g=n.stroll[Math.random()*n.stroll.length|0];n.path=Math.hypot(g[0]*R.k-n.x,g[1]*R.k-n.y)>30?findPath(n.x,n.y,g[0]*R.k,g[1]*R.k,4000):null;if(!n.path)n.wait=3}}
-  if(R.g)stepGimbal(dt)}
+  if(R.g){crewStep();stepGimbal(dt)}}
 // he floats a little way behind, along the way Nova came, so he always uses the doors
-function stepGimbal(dt){const R=ROOM,g=R.g,T=R.trail,l=T[T.length-1];if(!l||Math.hypot(P.x-l.x,P.y-l.y)>4)T.push({x:P.x,y:P.y});if(T.length>60)T.shift();g.ph+=dt;
+function stepGimbal(dt){const R=ROOM,g=R.g,T=R.trail,l=T[T.length-1];if(!l||Math.hypot(P.x-l.x,P.y-l.y)>4)T.push({x:P.x,y:P.y});if(T.length>60)T.shift();g.ph+=dt;if(gimStep(dt))return;
   let left=44,to=null;for(let i=T.length-1;i>0&&!to;i--){const d=Math.hypot(T[i].x-T[i-1].x,T[i].y-T[i-1].y);if(d>=left)to=T[i-1];left-=d}
   if(to){const dx=to.x-g.x,dy=to.y-g.y,d=Math.hypot(dx,dy);if(d>2){const s=Math.min(d,d*5*dt);g.x+=dx/d*s;g.y+=dy/d*s;if(d>9){g.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;g.idle=0}}}
   g.idle+=dt;if(g.idle>.5&&!P.moving){const a=P.x-g.x;g.sector=a>14?1:a<-14?3:2}
@@ -176,7 +176,7 @@ const roomZoom=()=>ROOM.ship?clamp(Math.min(VW/640,VH/520),.8,1.6):clamp(Math.mi
 const GIM_IMG=new Image();
 function drawGimbal(){const g=ROOM.g,M=GIMBAL.meta;if(!GIM_IMG.src)GIM_IMG.src=GIMBAL.src;const up=Math.sin(g.ph*2.1)*3-6;
   cx.fillStyle='rgba(24,24,27,.28)';cx.beginPath();cx.ellipse(g.x,g.y,10-up*.12,4,0,0,7);cx.fill();cx.fillStyle='rgba(143,240,232,.35)';cx.beginPath();cx.ellipse(g.x,g.y-1,7,2.6,0,0,7);cx.fill();
-  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);blitCell(GIM_IMG,f,r,8,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s)}}
+  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);blitCell(GIM_IMG,f,r,8,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s)}drawGimWork(up)}
 // the hold shows what is really in it: one crate each, up to five high, then a number
 function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard()),im=pods&&libImg('pod');
   if(im)for(let i=0;i<pods;i++){const h=78,w=h*im.width/im.height;act.push({base:706*k,go:()=>cx.drawImage(im,(838+i*46)*k-w/2,712*k-h,w,h)})}
@@ -195,7 +195,7 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
   if(sparkle){const k=sparkle.t/.22,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=1-k;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,a=i*Math.PI/4+k;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
-  const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship)drawHold(act);
+  const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawFaults(act)}
   act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());
   // a small cream diamond over anything within reach that does something
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;

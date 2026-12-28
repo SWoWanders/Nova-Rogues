@@ -22,6 +22,7 @@ s=s.replace('/*__DARK__*/',open(os.path.join(os.path.dirname(os.path.abspath(src
 s=s.replace('/*__AWAY__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'away.js')).read())
 s=s.replace('/*__DOME__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'dome.js')).read())
 s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'rooms.js')).read())
+s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'gimbal.js')).read())
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
 SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
