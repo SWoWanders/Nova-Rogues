@@ -19,7 +19,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await ev(() => { const N = __nr, S = N.S; N.calm && N.calm(true); for (const k of ['will', 'jon']) S[k].st = 'crew'; S.zev && (S.zev.st = 'crew');
     S.loc = 'corrow'; const d = S.dome; d.st = 'hall'; d.will = false; d.got = ['cell', 'satchel', 'valve']; d.way = 'jon'; d.panel = true; d.party = [];
     Object.assign(d.orch, { st: 'done', lamps: [true, true, true], seed: 2, card: true, tune: true, fruit: true }); Object.assign(d.pump, { st: 'done', valves: [true, true, false], tune: false, parts: true }); N.dmHall() });
-  ok(await ev(() => __nr.S.schema) === 22, 'save version 22');
+  ok(await ev(() => __nr.S.schema) === 23, "save version 23");
   ok((await ev(() => __nr.jobs().list.join(' '))).includes('Bell Archive'), 'the note mentions the Bell Archive');
   await p.waitForTimeout(300); await press('Across to the Bell Archive'); await fits('01_party');
   const ks = await ev(() => [...document.querySelectorAll('#mp [data-k]')].map(b => b.dataset.k)); for (const k of ['zev', 'jon']) if (ks.includes(k)) { await p.click(`#mp [data-k="${k}"]`); await p.waitForTimeout(80) }
@@ -46,7 +46,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await press('Out into the morning'); await p.waitForTimeout(500); await fits('15_morning'); ok(await has('morning'), 'the apron in daylight');
   ok(!(await ev(() => __nr.jobs().list.join(' '))).includes('Vesperhold'), 'nothing left to do in Vesperhold', await ev(() => __nr.jobs().list));
   await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { }); await p.click('#contBtn'); await p.waitForTimeout(900);
-  ok(await ev(() => __nr.S.schema === 22 && __nr.S.dome.st === 'free' && __nr.scene() === 'apron'), 'the save kept the free city');
+  ok(await ev(() => __nr.S.schema === 23 && __nr.S.dome.st === 'free' && __nr.scene() === 'apron'), 'the save kept the free city');
   ok(!errs.length, 'no page errors', errs.slice(0, 5));
   await c.close(); console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0)
 })().catch(e => { console.log('CRASH', e.message); process.exit(2) });

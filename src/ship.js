@@ -231,14 +231,16 @@ function treeGame(i){
 /* ---------------- wear ---------------- */
 function wearTick(){   // once per landing, after the day has moved on
   const w=S.wear;w.flights++;if(w.sys||w.flights<w.next)return false;
-  const r=mulberry((S.seed^Math.imul(w.flights+7,0x9e3779b1))>>>0),ks=['engine','scanner','shield','comms'];
-  w.sys=ks[w.done%4];const parts=BAYS[w.sys].parts;w.part=parts[Math.floor(r()*parts.length)];
+  const k=['engine','scanner','shield','comms'][w.done%4];wearOut(k);dropFaults(q=>FAULT[q].hits===k);return true;
+}
+function wearOut(k){   // a part of bay k gives out, and a spare turns up somewhere
+  const w=S.wear,r=mulberry((S.seed^Math.imul(w.flights+7,0x9e3779b1))>>>0);
+  w.sys=k;const parts=BAYS[w.sys].parts;w.part=parts[Math.floor(r()*parts.length)];
   const cs=Object.keys(SPARE_AT).filter(k=>k!==S.loc);w.city=cs[Math.floor(r()*cs.length)];w.at=Math.floor(r()*SPARE_AT[w.city].length);w.found=false;
   const b=S.bays[w.sys],i=b.findIndex(q=>q&&q[0]===w.part);b[i]=null;b.forEach(q=>{if(q)q[1]=(q[1]+1+Math.floor(r()*3))%4});
-  return true;
 }
-function wearNote(){const w=S.wear;if(!w.sys)return;sfx('lose');
-  openModal(`<h2 class="h">${BAYS[w.sys].name}: part worn out</h2>${gimbal('worried',`"That noise was the ${PART[w.part].t}. ${spareLine()}"`)}<div class="findp">${pic(w.part,92)}<p><b>Until it is replaced:</b> ${BAYS[w.sys].worn}</p></div>${bennyAboard()?`<p>Or ask Brother Benny: he can make one from ${BENNY_SPARE} Parts.</p>`:''}
+function wearNote(){const w=S.wear,why=WEAR_WHY;WEAR_WHY='';if(!w.sys)return;sfx('lose');
+  openModal(`<h2 class="h">${BAYS[w.sys].name}: part worn out</h2>${gimbal('worried',`"That noise was the ${PART[w.part].t}. ${spareLine()}"`)}<div class="findp">${pic(w.part,92)}<p>${why}<b>Until it is replaced:</b> ${BAYS[w.sys].worn}</p></div>${bennyAboard()?`<p>Or ask Brother Benny: he can make one from ${BENNY_SPARE} Parts.</p>`:''}
   ${S.cloak.seen?'':'<p>Gimbal hands Nova an old <b>tuning fork</b>. "It hums near ship parts. I found it behind a panel that is not on the plans. We should talk about the panel."</p>'}<div class="row"><button class="pri" data-close>Add it to the list</button></div>`);
   S.cloak.seen=true;save(true)}
 
