@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colour of the strip beside the camera hole. Capacitor paints it with the
+         theme's window background, which is white on a phone in light mode. -->
+    <style name="GameEdge">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>
