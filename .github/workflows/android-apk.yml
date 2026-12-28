@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 24
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -94,7 +94,10 @@ jobs:
             "$BT/apksigner" sign --ks temp.jks --ks-pass pass:temppass --out "$OUT" aligned.apk
             echo "signing=temporary" >> "$GITHUB_OUTPUT"
           fi
-          "$BT/apksigner" verify "$OUT"
+          # The certificate is public; showing it makes a wrong key easy to spot.
+          CERT=$("$BT/apksigner" verify --print-certs "$OUT" | grep -m1 'SHA-256' | sed 's/.*: //')
+          [ -n "$CERT" ] || { echo "::error::The APK isn't signed"; exit 1; }
+          echo "::notice title=APK signing certificate::$CERT"
           rm -f release.jks temp.jks aligned.apk
 
       - uses: actions/upload-artifact@v4
