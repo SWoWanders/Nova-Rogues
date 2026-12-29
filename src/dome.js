@@ -98,7 +98,7 @@ function crawlStart(kind){closeModal();showHUD(false);$('menuBtn').style.display
     bots:orch||arch?[]:(pump?PM_BOTS:DR_BOTS).map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:(pump?r.pump.fixed:r.fixed).includes(i),off:false})),
     fol:party.map((k,j)=>({k,who:DM_CREW[k].who,p:L.start,from:L.start,sec:0,ph:0,idleT:j*.7}))};
   const fb=DR.bots.find(b=>b.ok);if(fb)fb.follow=true;
-  for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[f.who].W,FOLK_META[f.who].H).then(()=>o[a]=i);i.src=FOLK_META[f.who][a]}}
+  for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};loadFolkSheets(f.who,['walk','idle'],o)}
   scene='drain';drBar(true);sfx('open');if(orch)return orBegin();if(pump)return pmBegin();if(arch)return arBegin();drSee();
   drSay(r.tries?'Back in the Drain Lines. The cold is waiting where you left it.':party.includes('maren')?'"Old pipe plans," says Lady Maren, unrolling nothing at all. "In my head. I will draw as we go."':'It smells of rust and old rain. Somewhere ahead, water drips in threes.',5)}
 const drSay=(m,t=3.6)=>{DR.msg=m;DR.msgT=t};

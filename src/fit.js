@@ -16,7 +16,7 @@ function fitWant(im,f,sw){
 function fitNext(){while(fitBusy<2&&FIT_QUEUE.length){const c=FIT_QUEUE.shift();fitBusy++;fitMake(c).catch(()=>{}).then(()=>{fitBusy--;c.ok();fitTidy();fitNext()})}}
 async function fitMake(c){
   const im=c.im,o={resizeWidth:Math.max(1,Math.round(im.naturalWidth*c.f)),resizeHeight:Math.max(1,Math.round(im.naturalHeight*c.f)),resizeQuality:'high'};
-  let b=null;if(fitFetch)try{b=await createImageBitmap(await(await fetch(im.src)).blob(),o)}catch(e){fitFetch=false}   // from the file itself the browser does all the work beside the game
+  let b=null;if(fitFetch)try{b=await createImageBitmap(await(await fetch(im.src,{signal:AbortSignal.timeout?.(12000)})).blob(),o)}catch(e){fitFetch=false}   // from the file itself the browser does all the work beside the game
   if(!b){await im.decode();b=await createImageBitmap(im,o)}                 // opened from disk, or fetch not allowed. If this fails too, the picture itself goes on being drawn
   c.bmp=b;c.used=performance.now();fitBytes+=b.width*b.height*4}
 // over the limit: let go of the copies nobody has drawn for longest
@@ -36,9 +36,17 @@ cx.drawImage=function(im,...a){
 // (The ski run draws no painted city, so it uses rawPattern, which is a little cheaper there.)
 cx.createPattern=(im,r)=>{if(!(im instanceof HTMLImageElement))return rawPattern(im,r);const c=mkCanvas(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);return rawPattern(c,r)};
 // a character sheet, ready at street size (or room size) before it is first drawn. rows and W, H as in blitCell
+// A picture for a character. Phones drop downloads: one that fails, or hangs, is asked for again until it comes or nobody wants it any more.
+// `ready` prepares it (usually fitSheet) and may take 3 seconds at the most: after that the picture is used as it is.
+function loadSheet(src,ready,ok,wanted=()=>true,n=0){const i=new Image();let over=false;
+  const again=()=>{if(over)return;over=true;clearTimeout(t);setTimeout(()=>{if(wanted())loadSheet(src,ready,ok,wanted,n+1)},Math.min(15000,1000*2**n))},t=setTimeout(again,30000);
+  i.onload=()=>{if(over)return;over=true;clearTimeout(t);Promise.race([Promise.resolve(ready(i)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>ok(i))};i.onerror=again;i.src=src}
+const loadFolkSheets=(k,acts,o)=>{for(const a of acts)loadSheet(FOLK_META[k][a],i=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H),i=>o[a]=i,()=>FOLK_IMG[k]===o)};
+// is a person standing here in view? Nobody may appear or disappear where this is true
+const onScreen=(x,y,pad=60)=>Math.abs(x-cam.x)<VW/2/ZOOM+pad&&y>cam.y-VH/2/ZOOM-pad&&y<cam.y+VH/2/ZOOM+pad+90;
 const fitSheet=(im,rows,W,H)=>{const sh=im.naturalHeight/rows,f=DPR*ZOOM*NOVA_SCALE*H/sh;if(f>.95)return im.decode().catch(()=>{});const c=fitWant(im,f,sh*W/H);c.used=performance.now();return c.done};
 // twice a second in a city: whoever is on the screen or about to walk onto it has their sheets ready, so nobody is unpacked in the middle of a step
 function fitAhead(){const hw=VW/2/ZOOM+260,hh=VH/2/ZOOM+260,near=o=>Math.abs(o.x-cam.x)<hw&&Math.abs(o.y-cam.y)<hh,ready=(i,r,M)=>{if(i)fitSheet(i.fresh||i,r,M.W,M.H)};
   for(const n of NPC){const o=near(n)&&FOLK_IMG[n.who],M=FOLK_META[n.who];if(o&&M){ready(o.walk,8,M);ready(o.idle,5,M)}}
-  for(const m of MUG){const o=m.st!=='gone'&&near(m)&&IMGM[m.ty];if(o){ready(o.walk,8,MUG_META[m.ty]);ready(o.idle,8,MUG_META[m.ty])}}
+  for(const m of MUG){const o=m.st!=='gone'&&near(m)&&IMGM[m.ty];if(o){ready(o.walk,8,MUG_META[m.ty]);ready(o.idle,8,MUG_META[m.ty]);const q=PAIR_PIC[m.ty+'_hold'],M=PAIR_META[m.ty+'_hold'];if(q&&q.ok)fitSheet(q.i,M.rows,M.w,M.h)}}
   for(const n of ['walk','idle'])ready(novaSprite(n),8,SPR_META)}

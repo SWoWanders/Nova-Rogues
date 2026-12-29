@@ -31,16 +31,17 @@ const mugEye=()=>S.guise.on==='clerk'?.45:S.guise.on==='trader'?1.2:1;
 
 /* ---------------- sprites ---------------- */
 const IMGO={};
-function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>fitSheet(i,8,SPR_META.W,SPR_META.H).then(()=>o[n]=i);i.src=src}return o}
+function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k]))loadSheet(src,i=>fitSheet(i,8,SPR_META.W,SPR_META.H),i=>o[n]=i);return o}
 const novaSprite=n=>{const k=S&&S.guise.on;return k&&outfitSprites(k)[n]||IMG[n]};
 
 /* ---------------- troopers ---------------- */
 let TRP=[],trpT=0,trpCalm=0;
 const troopsWanted=()=>guards()!==null?guards():S.heat<HEAT_STREET||!CITY[S.loc]?0:S.heat<40?1:S.heat<70?2:3;
-function newTrooper(){const d=BLD.filter(b=>Math.hypot(b.door.x-P.x,b.door.y-P.y)>620);const far=d.length?d:BLD,b=far[Math.random()*far.length|0];
+function newTrooper(){const d=BLD.filter(b=>Math.hypot(b.door.x-P.x,b.door.y-P.y)>620&&!onScreen(b.door.x,b.door.y));const far=d.length?d:BLD,b=far[Math.random()*far.length|0];
   const c=nearestFree(b.door.x,b.door.y+14);if(!c)return null;return{x:(c[0]+.5)*CELL,y:(c[1]+.5)*CELL,st:'stand',t:0,wait:1+Math.random()*2,see:0,path:null,sector:2,moving:false,ph:0,idleT:Math.random()*2,lost:0}}
 function resetTroopers(){TRP=[];trpCalm=3;trpT=0;for(let i=0;i<troopsWanted();i++){const m=newTrooper();if(m)TRP.push(m)}}
-function trooperSees(m){const r=troopRange();if(!r)return 0;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);if(d>r)return 0;
+const trooperPic=m=>{const o=outfitSprites('trooper');return m.moving?o.walk||o.idle:o.idle||o.walk};   // either sheet will do while the other is on its way
+function trooperSees(m){const r=troopRange();if(!r||!trooperPic(m))return 0;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);if(d>r)return 0;
   const a=m.sector*Math.PI/4,front=d<1?1:(Math.cos(a)*dx+Math.sin(a)*dy)/d;if(front<.42&&d>r*.35)return 0;
   if(BLD.some(b=>{for(let i=1;i<8;i++){const x=m.x+dx*i/8,y=m.y+dy*i/8;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return true}return false}))return 0;
   return .4+.8*(1-d/r)}
@@ -51,7 +52,7 @@ const facePlayer=m=>{m.sector=((Math.round(Math.atan2(P.y-m.y,P.x-m.x)/(Math.PI/
 function stepTroopers(dt){
   if(trpCalm>0)trpCalm-=dt;trpT-=dt;
   if(trpT<=0){trpT=2;if(heatNote())return;const w=troopsWanted();if(TRP.length<w){const m=newTrooper();if(m)TRP.push(m)}
-    else if(TRP.length>w){const i=TRP.findIndex(m=>Math.hypot(m.x-P.x,m.y-P.y)>620);if(i>=0)TRP.splice(i,1)}}
+    else if(TRP.length>w){const i=TRP.findIndex(m=>Math.hypot(m.x-P.x,m.y-P.y)>620&&!onScreen(m.x,m.y));if(i>=0)TRP.splice(i,1)}}
   for(const m of TRP){if(m.ent>0){m.ent-=dt;m.moving=false;m.idleT+=dt;m.see=0;const z=zevNPC();if(z)m.sector=((Math.round(Math.atan2(z.y-m.y,z.x-m.x)/(Math.PI/4))%8)+8)%8;continue}   // listening to the Distraction Song
     m.t+=dt;const d=Math.hypot(P.x-m.x,P.y-m.y),busy=!!wig||trpCalm>0;
     if(!m.moving)m.idleT+=dt;
@@ -70,13 +71,13 @@ function stepTroopers(dt){
     else{troopStep(m,TROOP_WALK,dt);if(!m.path||!m.path.length||m.t>40){m.st='stand';m.t=0;m.wait=1.5+Math.random()*2.5;m.path=null}}
   }}
 function calmTroopers(s){trpCalm=Math.max(trpCalm,s);for(const m of TRP){m.see=0;if(m.st==='chase'){m.st='stand';m.t=0;m.wait=.4;m.path=null;m.qs=null}}}
-function drawTrooperEye(m){const r=troopRange();if(!r||m.ent>0||Math.hypot(P.x-m.x,P.y-m.y)>900||m.st==='chase')return;
+function drawTrooperEye(m){const r=troopRange();if(!r||!trooperPic(m)||m.ent>0||Math.hypot(P.x-m.x,P.y-m.y)>900||m.st==='chase')return;
   const a=m.sector*Math.PI/4;cx.save();cx.fillStyle=m.see>0?'rgba(217,56,41,.32)':'rgba(255,246,190,.30)';cx.strokeStyle=m.see>0?'rgba(217,56,41,.7)':'rgba(255,250,215,.95)';cx.lineWidth=2;cx.setLineDash([7,6]);
   cx.beginPath();cx.moveTo(m.x,m.y);cx.arc(m.x,m.y,r,a-1.137,a+1.137);cx.closePath();cx.fill();cx.save();cx.setLineDash([]);cx.lineWidth=5;cx.strokeStyle='rgba(24,24,27,.35)';cx.stroke();cx.restore();cx.stroke();cx.restore()}
-function drawTrooper(m){const M=SPR_META,o=outfitSprites('trooper'),s=NOVA_SCALE,row=rowForSector(m.sector);
+function drawTrooper(m){const M=SPR_META,o=outfitSprites('trooper'),img=trooperPic(m);if(!img)return;const s=NOVA_SCALE,row=rowForSector(m.sector);
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(m.x,m.y,15,6,0,0,7);cx.fill();
-  const img=m.moving?o.walk:o.idle,f=m.moving?Math.floor(m.ph*M.walkFrames)%M.walkFrames:Math.floor(m.idleT*M.fps)%M.idleFrames;
-  if(img)blitCell(img,f,row,8,M.W,M.H,m.x-M.pivot.x*s,m.y-M.pivot.y*s,M.W*s,M.H*s);
+  const f=img===o.walk?m.moving?Math.floor(m.ph*M.walkFrames)%M.walkFrames:0:Math.floor(m.idleT*M.fps)%M.idleFrames;
+  blitCell(img,f,row,8,M.W,M.H,m.x-M.pivot.x*s,m.y-M.pivot.y*s,M.W*s,M.H*s);
   if(m.ent>0){const t=performance.now()/1000;cx.save();if(m.ent<2)cx.globalAlpha=.45+.55*Math.abs(Math.sin(t*6));musicNote(cx,m.x,m.y-96+Math.sin(t*4)*3,1.25,'#ffd84a');cx.restore()}
   if(m.see>0||m.st==='chase'){const y=m.y-92,k=m.st==='chase'?1:m.see;cx.save();cx.lineWidth=7;cx.strokeStyle='#18181B';cx.fillStyle='#FAF3E0';cx.beginPath();cx.arc(m.x,y,12,0,7);cx.stroke();cx.fill();
     cx.lineWidth=4;cx.strokeStyle=k>=1?'#D93829':'#E5A93B';cx.beginPath();cx.arc(m.x,y,12,-Math.PI/2,-Math.PI/2+k*Math.PI*2);cx.stroke();

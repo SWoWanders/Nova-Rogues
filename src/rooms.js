@@ -107,7 +107,7 @@ function roomPeople(R,pl){const k=R.k,add=(who,x,y,say,o={})=>{const M=FOLK_META
   const r=mulberry(S.day*31+R.key.length*97+R.key.charCodeAt(R.key.length-2)),n=r()<.3?0:1,who=town.filter(w=>!R.npc.some(o=>o.who===w));
   for(let i=0;i<n&&i<who.length;i++){const g=pl.guest[(r()*pl.guest.length)|0];add(who[i],...g,GUEST[R.type],{stroll:pl.guest,wait:2+r()*5})}}
 function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=>n.who===w)&&Object.keys(FOLK_IMG).length>24)delete FOLK_IMG[w];
-  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[w].W,FOLK_META[w].H).then(()=>o[a]=i);i.src=FOLK_META[w][a]}}}
+  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};loadFolkSheets(w,['walk','idle'],o)}}
 // give the city back exactly as it was
 function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
@@ -202,5 +202,5 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;
     cx.globalAlpha=s===nr?1:clamp((120-d)/60,0,.75);cx.fillStyle=s===nr?'#F2C14E':'#FAF3E0';cx.strokeStyle='#18181B';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-z);cx.lineTo(x+z*.75,y);cx.lineTo(x,y+z);cx.lineTo(x-z*.75,y);cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=1}
   if(R.say){const g=R.say.who==='gimbal'?R.g:null;drawSay({x:g?g.x:P.x,y:g?g.y:P.y,h:g?58:78,say:[R.say.text],i:0,near:true,lib:true})}
-  else{const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=R.npc.reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of R.npc)if(n!==one)n.near=false;if(one)drawSay(one)}
+  else{const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=R.npc.filter(n=>!n.unseen).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of R.npc)if(n!==one)n.near=false;if(one)drawSay(one)}
   if(R.t<.28){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=`rgba(18,12,24,${1-R.t/.28})`;cx.fillRect(0,0,VW,VH)}}

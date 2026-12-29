@@ -199,8 +199,8 @@ const ART_META=__ART_META__,ART_SRC=__ART_SRC__,ART={};   // {common, hollow, mo
 const SPR_SRC={walk:'__WALK__',idle:'__IDLE__'};
 // street muggers: 3D models (characters/<name>/) rendered to cel sprite sheets like Nova's
 const MUG_META=__MUG_META__,MUG_SRC=__MUG_SRC__,MUG_KINDS=Object.keys(MUG_META);
-// leg = hip height in metres (sets the stride), chase = share of Nova's walking speed, arm = skin colour for the headlock arm
-const MUG_TYPE={sluggo:{leg:.60,chase:.74,arm:'#80868c',sleeve:'#2c8080'},mugger_one:{leg:.86,chase:.88,arm:'#5c802c',sleeve:'#5c802c'},mugger_two:{leg:.86,chase:.84,arm:'#f9b889',sleeve:'#f9b889'}};
+// leg = hip height in metres (sets the stride), chase = share of Nova's walking speed
+const MUG_TYPE={sluggo:{leg:.60,chase:.74},mugger_one:{leg:.86,chase:.88},mugger_two:{leg:.86,chase:.84}};
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -718,8 +718,9 @@ function loadImages(){const one=(src,ok)=>new Promise(res=>{const i=new Image();
   for(const [k,src] of Object.entries(ART_SRC.common))jobs.push(one(src,i=>ART[k]=i));
   return Promise.all(jobs)}
 // the muggers' sheets are 7 MB and nobody meets a mugger in the first minutes, so they come once the title is up
-function loadMuggers(){const jobs=[];for(const [n,o] of Object.entries(MUG_SRC)){const got=IMGM[n]={};for(const [k,src] of Object.entries(o))jobs.push(new Promise(res=>{const i=new Image();i.onload=()=>{got[k]=i;res()};i.onerror=res;i.src=src}))}
-  return Promise.all(jobs).then(()=>{mugReady=true})}
+function loadMuggers(){const jobs=[];for(const [n,o] of Object.entries(MUG_SRC)){const got=IMGM[n]={};for(const [k,src] of Object.entries(o)){const j=new Promise(res=>loadSheet(src,()=>{},i=>{got[k]=i;res()}));if(k!=='alert')jobs.push(j)}}
+  return Promise.all(jobs).then(()=>{mugReady=true;for(const m of MUG)if(onScreen(m.x,m.y)){m.st='gone';m.t=0}   // nobody pops up in the middle of the picture
+    for(const n of MUG_KINDS)pairFetch(n)})}   // then the holds, so they are here long before they are needed
 // sprite rows are studio directions; screen sector (0=right,1=down-right,...) -> row
 const rowForSector=s=>(10-s)%8;   // mirrored after SWoWanders's test: A walks left, D walks right
 const NOVA_SCALE=.95;
@@ -879,8 +880,7 @@ function render(){
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
     const im=d.baked||ART[d.img];if(im){cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh);drawPieceGlow(CUR,d.img,d.cx-d.sw/2,d.base-d.sh,d.sw,d.cx%89)}}
   while(ai<act.length)act[ai++].go();
-  for(const m of vis)if(m.st==='grab'&&m.kind==='headlock'&&!PAIR)drawHeadlockArm(m);
-  {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}
+  {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute&&!n.unseen).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}
   drawSmoke();
 }
 // townspeople: src/folk.js moves and draws them; they speak when Nova is close
@@ -1127,7 +1127,7 @@ function openBrass(){
 /*__MUGGING__*/
 /* ---------------- street muggers + escaping a mugger ---------------- */
 // Muggers walk the risky streets (Warehouse and Residential). If Nova comes close they notice him,
-// give chase for a few seconds, and grab him (headlock) or threaten him with a stun prod.
+// give chase for a few seconds, and take him in a wrestling hold (src/mugging.js). They carry no weapons (2026-12-29: a hold is something to wiggle out of).
 // While Nova is on their streets they prowl his way. A chase opens with a short sprint about as fast as Nova, then
 // settles below his walking speed (unless he is bruised), so a head start gets away; reaching a safe street ends a chase.
 const MUG_N=3,MUG_WALK=34,MUG_PROWL=62,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6,MUG_DASH=1.1,MUG_DASH_S=1.2;   // a gentle sprint: PAIR_REACH already lets him start from further off
@@ -1144,8 +1144,8 @@ function mugLeg(m,hunt){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
     else{const q=hunt?Math.atan2(dy,dx)+(Math.random()-.5)*(.6+i*.12):Math.random()*7,r=MUG_LEG*(.4+Math.random()*.6);x=m.x+Math.cos(q)*r;y=m.y+Math.sin(q)*r}
     if(!blockedPx(x,y)&&riskyAt(x,y))return findPath(m.x,m.y,x,y,2500)}
   return null}
-function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s)return null;
-  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
+function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s||far>420&&onScreen(s.x,s.y))return null;
+  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,side:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
 // spread the kinds: the next mugger is the kind seen least on the street right now
 function pickMugKind(){if(!MUG_KINDS.length)return null;const c=k=>MUG.filter(o=>o.ty===k&&o.st!=='gone').length;
   const ks=[...MUG_KINDS].sort(()=>Math.random()-.5);return ks.reduce((a,b)=>c(b)<c(a)?b:a)}
@@ -1168,87 +1168,46 @@ function stepMuggers(dt){
   const held=wig&&wig.live;let planned=false;   // one new route a frame at most, to stay light on phones
   for(let i=0;i<MUG.length;i++){const m=MUG[i];m.t+=dt;if(!m.moving)m.idleT=(m.idleT||0)+dt;
     if(m.was!==m.st){m.was=m.st;m.path=null;m.repath=0}   // a route belongs to what he was doing
-    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
+    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=13}continue}
     if(m.st==='grab'){
       if(PAIR&&PAIR.m===m){pairStep(dt);continue}
-      if(m.kind==='headlock'){m.x=P.x-m.side*13;m.y=P.y-6;m.face=m.side}
-      else{m.x=P.x+m.side*36;m.y=P.y+3;m.face=-m.side}
       m.moving=false;continue}
     if(m.st==='flee'){m.repath-=dt;if((!m.path||!m.path.length)&&m.repath<=0){m.repath=.5;m.path=fleePath(m)}
-      mugWalk(m,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
+      mugWalk(m,SPEED*1.25,dt);   // he runs right out of the picture; if he can't, he slows to a walk and keeps to himself. Nobody fades away
+      if(!onScreen(m.x,m.y)){m.st='gone';m.t=0;m.moving=false}else if(m.t>9){m.st='walk';m.t=0;m.moving=false;m.shy=25}continue}
     const dN=Math.hypot(P.x-m.x,P.y-m.y);
     if(held&&m.st!=='walk')m.st='walk';
-    if(m.st==='walk'){const hunt=!wig&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
+    if(m.st==='walk'){if(m.shy>0)m.shy-=dt;const hunt=!wig&&!(m.shy>0)&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
       if(!m.path||!m.path.length){m.moving=false;m.rest=(m.rest||0)-dt*(hunt?2.5:1);
         if(m.rest<=0&&!planned){planned=true;m.path=mugLeg(m,hunt);m.hunt=hunt;m.legs=(m.legs||0)+1;m.rest=!m.path?.3:hunt||m.legs%3?0:.8+Math.random()*1.8}}
       else if(hunt&&!m.hunt&&!planned){planned=true;m.path=mugLeg(m,true);m.hunt=true}   // word gets round: Nova is on their street
       else{if(!hunt)m.hunt=false;mugWalk(m,m.hunt?MUG_PROWL:MUG_WALK,dt)}
-      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
-        m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;m.plan=Math.random()<.5?'headlock':'threat';pairFetch(m.ty);sfx('alarm')}
+      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&pairReady(m.ty)&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
+        m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;sfx('alarm')}
     }else if(m.st==='notice'){m.moving=false;m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0}}
     else if(m.st==='chase'){
       if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.moving=false;m.rest=1.2;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
-      if(dN<MUG_GRAB||dN<PAIR_REACH[m.plan]&&Math.abs(P.y-m.y)<26&&pairFree(m.ty,m.plan,m.x>=P.x?1:-1)){startMugging(m.plan,m);continue}
+      if((dN<MUG_GRAB||dN<PAIR_REACH&&Math.abs(P.y-m.y)<26)&&pairReady(m.ty)&&pairPlan(m)){startMugging(m);continue}
       m.repath-=dt;
       if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y,5000);if(p&&p.length)m.path=p}
       const own=(MUG_TYPE[m.ty]||{}).chase||.84;mugWalk(m,SPEED*(m.t<MUG_DASH_S?MUG_DASH*own/.84:own),dt);
     }
   }
 }
-function drawHood(m){if(!mugReady)return;
-  if(drawMugSprite(m))return;
-  const t=m.walkT*7,sw=m.moving?Math.sin(t)*7:0,bob=m.moving?Math.abs(Math.cos(t))*-2:0,f=m.face;
-  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0;
-  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
-  cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,14,5,0,0,7);cx.fill();
-  cx.strokeStyle='#18181B';cx.lineCap='round';
-  // legs
-  cx.lineWidth=6;cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
-  cx.lineWidth=3;cx.strokeStyle='#2b2233';cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
-  // hooded coat
-  cx.translate(0,bob);cx.fillStyle='#3a2448';cx.strokeStyle='#18181B';cx.lineWidth=3;
-  cx.beginPath();cx.moveTo(-13,-22);cx.lineTo(-14,-46);cx.quadraticCurveTo(-16,-70,0,-74);cx.quadraticCurveTo(16,-70,14,-46);cx.lineTo(13,-22);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle='#18181B';cx.beginPath();cx.ellipse(f*3,-61,8,7,0,0,7);cx.fill();
-  cx.fillStyle='#D93829';cx.fillRect(f*3-6,-63,4,2);cx.fillRect(f*3+2,-63,4,2);
-  // threat: arm out with a crackling stun prod
-  if(m.st==='grab'&&m.kind==='threat'){
-    cx.lineWidth=6;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*8,-44);cx.lineTo(f*22,-50);cx.stroke();
-    cx.lineWidth=3;cx.strokeStyle='#3a2448';cx.stroke();
-    cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-50);cx.lineTo(f*38,-55);cx.stroke();
-    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*39,-55,3.5,0,7);cx.fill();
-    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
-    for(let k=0;k<3;k++){let x=f*39,y=-55;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
-  }
-  if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-82);cx.fillText('!',0,-82)}
-  cx.restore();
-}
+function drawHood(m){if(mugReady)drawMugSprite(m)}
 function drawMugSprite(m){
   const mt=MUG_META[m.ty],im=IMGM[m.ty];if(!mt||!im||!im.walk||!im.idle)return false;
-  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0,f=m.face,s=NOVA_SCALE;
+  const f=m.face,s=NOVA_SCALE;
   if(m.st==='grab'||m.st==='notice')m.sector=f>0?0:4;
   const row=rowForSector(m.sector);let img,fr;
   if(m.moving){img=im.walk;fr=Math.floor(m.ph*mt.walkFrames)%mt.walkFrames}
   else if((m.st==='notice'||m.st==='grab')&&im.alert&&mt.alertFrames){img=im.alert;fr=Math.floor(m.t*mt.fps)%mt.alertFrames}   // spotted Nova: eyes go wide
   else{img=im.idle;fr=Math.floor(m.idleT*mt.fps)%mt.idleFrames;if(mt.idleMap)fr=mt.idleMap[fr]}   // the sheet holds each different drawing once
-  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
+  cx.save();cx.translate(m.x,m.y);
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,19,7,0,0,7);cx.fill();
   blitCell(img,fr,row,8,mt.W,mt.H,-mt.pivot.x*s,-mt.pivot.y*s,mt.W*s,mt.H*s);
-  if(m.st==='grab'&&m.kind==='threat'&&!PAIR){   // no sheet: stun prod held out from the hand
-    cx.lineCap='round';cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-40);cx.lineTo(f*40,-50);cx.stroke();
-    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*41,-50,3.5,0,7);cx.fill();
-    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
-    for(let k=0;k<3;k++){let x=f*41,y=-50;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
-  }
   if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-104);cx.fillText('!',0,-104)}
   cx.restore();return true;
-}
-function drawHeadlockArm(m){
-  // arm over Nova's neck, drawn after Nova
-  const s=m.side,y=P.y-57+Math.sin(performance.now()/40)*1;
-  cx.save();cx.lineCap='round';cx.strokeStyle='#18181B';cx.lineWidth=8;
-  cx.beginPath();cx.moveTo(P.x-s*12,y-4);cx.quadraticCurveTo(P.x,y+6,P.x+s*11,y-1);cx.stroke();
-  const ty=MUG_TYPE[m.ty];cx.strokeStyle=ty&&IMGM[m.ty]?ty.arm:'#3a2448';cx.lineWidth=4;cx.stroke();
-  cx.fillStyle='#18181B';cx.beginPath();cx.arc(P.x+s*12,y-1,4,0,7);cx.fill();cx.restore();
 }
 function drawSmoke(){for(const f of FX){const k=f.t/f.life;cx.save();cx.globalAlpha=(1-k)*.85;cx.fillStyle='#d9d4e6';cx.strokeStyle='#18181B';cx.lineWidth=2;
   for(let i=0;i<7;i++){const a=i*0.9,r=(14+30*k)*(0.7+0.3*Math.sin(i*2.1));cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-36+Math.sin(a)*r*.6,10+20*k,0,7);cx.fill();cx.stroke()}cx.restore()}}
@@ -1257,18 +1216,15 @@ function escOn(){return!!wig}
 function showEsc(html){const e=$('esc');e.innerHTML=html;e.classList.add('on')}
 let escHideT=0;
 function hideEsc(){clearTimeout(escHideT);$('esc').classList.remove('on');$('esc').innerHTML='';wig=null}
-function startMugging(kind,m){
+function startMugging(m){
   if(PAIR||wig&&wig.live)return;
-  kind=kind||(Math.random()<.5?'headlock':'threat');
-  if(!m){m=MUG.find(o=>o.st!=='gone'&&o.st!=='flee');if(!m){m=newMugger(0)||{x:P.x+30,y:P.y,st:'walk',t:0,face:-1,walkT:0,a:1};MUG.push(m)}}
+  if(!m){m=MUG.find(o=>o.st!=='gone'&&o.st!=='flee');if(!m){m=newMugger(0)||{x:P.x+30,y:P.y,st:'walk',t:0,face:-1,walkT:0,ty:pickMugKind(),sector:2,ph:0,idleT:0};MUG.push(m)}}
   S.lastMug=S.walked;keys.clear();P.path=null;P.goal=null;
-  const plan=pairPlan(m,kind);if(plan)kind=plan.kind;   // never inside a wall
-  m.st='grab';m.t=0;m.kind=kind;m.side=plan?plan.side:m.x>=P.x?1:-1;m.a=1;
-  if(!pairStart(m,kind,m.side)){if(kind==='threat')P.sector=m.side>0?0:4;if(kind==='threat'&&blockedPx(P.x+m.side*36,P.y+3)&&!blockedPx(P.x-m.side*36,P.y+3))m.side=-m.side}
+  const near=m.x>=P.x?1:-1;m.st='grab';m.t=0;m.side=pairPlan(m)||near;pairStart(m,m.side);
   for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.moving=false}
   sfx('alarm');
-  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m,first};
-  const say=PAIR&&PAIR_SAY[m.ty+'_'+kind]||(kind==='headlock'?`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`:`A mugger jabs a crackling stun prod at Nova: "Credits or cargo, or you take a nap."`);
+  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,m,first};
+  const say=PAIR_SAY[m.ty];
   showEsc(`<div class="eh"><b class="h">Escape the mugger!</b><span class="small">${SET.easyWiggle?'Slow motion':'←/→ or A/D, alternate'}</span></div>
   <p class="es">${say}${first?` <b>${TOUCH?"Tap ◀ then ▶":"Press ← then →"}, over and over, to pull him to the teal end.</b>`:""}</p>
   <div class="row er"><button class="wbtn" id="wl" aria-label="Pull left">◀</button><div class="wig" aria-hidden="true"><i id="wigK"></i></div><button class="wbtn" id="wr" aria-label="Pull right">▶</button></div>
@@ -1287,8 +1243,8 @@ function startMugging(kind,m){
 function wigPress(d){if(!wig||!wig.live||d===wig.last)return;wig.last=d;wig.pos+=S.gear.baton?.08:.055;if(PAIR)PAIR.kick=1;sfx('wig')}
 function endWig(r){
   if(!wig||!wig.live)return;
-  wig.live=false;const m=wig.m,hl=wig.kind==='headlock';let msg;
-  if(r==='win'){S.stats.escaped++;msg=PAIR&&PAIR_WIN[m.ty+'_'+wig.kind]?PAIR_WIN[m.ty+'_'+wig.kind]:hl?'Nova drops his weight, twists out of the headlock, and the mugger bolts into an alley.':'Nova knocks the prod aside. The mugger loses his nerve and runs.';sfx('reward')}
+  wig.live=false;const m=wig.m;let msg;
+  if(r==='win'){S.stats.escaped++;msg=PAIR_WIN[m.ty];sfx('reward')}
   else if(r==='bribe'){msg=`Nova hands over ${BRIBE} credits. The mugger counts them and vanishes.`;sfx('coin')}
   else if(r==='smoke'){S.stats.escaped++;msg='A smoke pellet pops. By the time it clears, Nova is out of reach.';FX.push({x:P.x,y:P.y,t:0,life:1.6});sfx('reward')}
   else{S.stats.mugged++;S.bruised=true;sfx('lose');

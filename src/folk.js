@@ -24,7 +24,7 @@ let folkT=0;
 function loadFolk(){const near={};for(const n of NPC){const d=Math.hypot(P.x-n.x,P.y-n.y);near[n.who]=Math.min(near[n.who]??1e9,d)}
   if(near.big_jon!=null&&S.jon.st!=='done')near.big_jon_crate=near.big_jon;   // his sheets with the crate in his arms
   for(const k in FOLK_IMG)if(!(near[k]<2000))delete FOLK_IMG[k];
-  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H).then(()=>o[a]=i);i.src=FOLK_META[k][a]}}}
+  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};loadFolkSheets(k,FOLK_META[k].play?['walk','idle','play']:['walk','idle'],o)}}
 function keepersOf(city){return Object.entries(KEEPERS[city]||{}).flatMap(([id,[k,say]],i)=>{const b=BLD.find(b=>b.id===id);if(!b)return [];const role=KEEP_WHO[k],who=role?(city==='hollow'?role:role+'_'+city):k;
   return[{who,x:b.door.x+(i%2?1:-1)*(104+i%3*16),y:b.door.y+22+i%3*8,say:role?[say,KEEP_SAY[k]]:say,far:KEEP_FAR,keeps:id}]})}
 function makeFolk(C,city){return [...C.npc.map(([img,x,y,h,say])=>({img,who:folkName(city,img),x,y,h,say,far:FOLK_FAR})),...keepersOf(city)].map(({img,who,x,y,h,say,far,keeps},i)=>{const M=FOLK_META[who];
@@ -51,12 +51,14 @@ function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere
       if(l>.5)n.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;n.moving=true;n.ph+=Math.min(l,s)/(STRIDE_M*(FOLK_META[n.who]?.leg||.86)/.86*SPR_META.ppu*NOVA_SCALE);continue}
     if(n.st==='walk'){n.st='stand';n.t=0;n.wait=2.5+Math.random()*6;n.path=null;n.moving=false;if(n.sector>4)folkFace(n,n.x+(Math.random()-.5),n.y+.8)}
     n.moving=false;n.idleT+=dt;
-    if(n.t>n.wait&&!planned){planned=true;n.path=folkGoal(n);if(n.path){n.st='walk';n.t=0}else{n.t=0;n.wait=4}}
+    if(n.t>n.wait&&!planned&&(!FOLK_META[n.who]||FOLK_IMG[n.who]?.walk)){planned=true;n.path=folkGoal(n);if(n.path){n.st='walk';n.t=0}else{n.t=0;n.wait=4}}
   }}
 const FOLK_IDLE_ROW={2:0,1:1,0:2,4:3,3:4};   // sector -> row of the idle sheet (S, SE, E, W, SW)
 const drawNPC=n=>n.who==='big_jon'?drawJon(n):(drawFolk(n),n.who==='zev'&&drawZevAir(n));
-function drawFolk(n){const M=FOLK_META[n.who],o=FOLK_IMG[n.who],im=o&&(n.moving?o.walk:n.playing&&o.play||o.idle),s=NOVA_SCALE;
+// If the sheet for what they are doing has not arrived, the other one stands in; with neither, they are not here yet: no shadow and no speech.
+function drawFolk(n){const M=FOLK_META[n.who],o=FOLK_IMG[n.who],w=o&&o.walk&&(n.moving||!o.idle),im=o&&(w?o.walk:n.playing&&o.play||o.idle),s=NOVA_SCALE;
+  n.unseen=!im&&!ART[n.img];if(n.unseen)return;
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(n.x,n.y,M?M.wide*.34:16,6,0,0,7);cx.fill();
-  if(im){const f=n.moving?Math.floor(n.ph*M.walkFrames)%M.walkFrames:Math.floor(n.idleT*M.fps)%M.idleFrames,r=n.moving?rowForSector(n.sector):FOLK_IDLE_ROW[n.sector]??0;
-    blitCell(im,f,r,n.moving?8:5,M.W,M.H,n.x-M.px*s,n.y-M.py*s,M.W*s,M.H*s);return}
+  if(im){const f=w?n.moving?Math.floor(n.ph*M.walkFrames)%M.walkFrames:0:Math.floor(n.idleT*M.fps)%M.idleFrames,r=w?rowForSector(n.sector):FOLK_IDLE_ROW[n.sector]??0;
+    blitCell(im,f,r,w?8:5,M.W,M.H,n.x-M.px*s,n.y-M.py*s,M.W*s,M.H*s);return}
   const a=ART[n.img];if(a){const h=n.h,w=h*a.width/a.height;cx.drawImage(a,n.x-w/2,n.y-h,w,h)}}   // the painted cut-out, until the sprites have loaded
