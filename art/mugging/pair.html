@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/package/build/three.module.js","three/addons/":"/package/examples/jsm/"}}</script>
+<script type="module">
+import * as E from './engine.js';import * as K from './clips.js';import{makeProp,makeHat}from'./props.js';const {V,Q,T,say,save,stage}=E,q=new URLSearchParams(location.search);
+addEventListener('unhandledrejection',e=>say('REJ '+(e.reason?.stack||e.reason)));
+try{
+const who=q.get('who')||'mugger_two',kind=q.get('kind')||'hold',W=+(q.get('w')||150),H=+(q.get('h')||135),px=+(q.get('px')||62),py=+(q.get('py')||112);
+const N=await E.Actor.load('nova',1,q.get('guise')?'nova_'+q.get('guise'):'nova'),M=await E.Actor.load(who,2),clip=K[kind](who),SEG=clip.seg||K.SEG;stage.rotation.y=clip.yaw*Math.PI/180;
+const face=a=>((a%360)+540)%360-180;N.paint(face(clip.yaw+(clip.nYaw||0)));M.paint(face(clip.yaw+(clip.mYaw||0)));const HAT=q.get('guise')?makeHat(q.get('guise'),1):null;if(HAT)stage.add(HAT);let P=null,PO=null,TIP=null;if(clip.prop){P=makeProp(clip.prop,2);PO=makeProp('pouch',3);stage.add(P);stage.add(PO)}
+const HANDS=['LH','RH'];
+// keys -> the value of every number and hand at frame f
+function sample(tr,seg,f){const src=tr[seg];if(typeof src==='function'){const [a,b]=SEG.loop;return{p:src(2*Math.PI*(f-a)/(b-a)),h:null}}
+  const p={},names=new Set(src.flatMap(k=>Object.keys(k[1])));for(const n of names){const ks=src.filter(k=>k[1][n]!==undefined).map(k=>[k[0],k[1][n]]);if(HANDS.includes(n)){let i=0;while(i<ks.length-2&&ks[i+1][0]<=f)i++;const a=ks[i],b=ks[Math.min(i+1,ks.length-1)],u=b[0]>a[0]?Math.max(0,Math.min(1,(f-a[0])/(b[0]-a[0]))):0;p[n]=[a[1],b[1],u*u*(3-2*u)]}else p[n]=E.curve(ks,f)}return{p}}
+const S=(a,sp,o)=>sp==='self'?a.at('Spine2',o):sp==='w'?new V(...o).add(new V(0,0,0)):sp[0]==='n'?N.at(sp.slice(2),o):M.at(sp.slice(2),o);
+const palm=(a,s)=>a.b[s+'Hand'].getWorldPosition(new V()).lerp(a.b[s+'HandEnd'].getWorldPosition(new V()),.55);
+function props(seg,f,m){const out=!(seg==='intro'&&f<clip.grab||(seg==='win'||seg==='lose')&&f>=76);P.visible=out;if(M.parts.crowbar)M.parts.crowbar.visible=!out;TIP=null;
+  if(out){const d=new V(m.pdx,m.pdy,m.pdz).normalize().applyQuaternion(M.D.Spine2);P.position.copy(palm(M,'Right'));const side=new V(1,0,.3).applyQuaternion(M.D.Spine2),z=side.clone().cross(d).normalize(),x=d.clone().cross(z).normalize();P.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,d,z));if(P.ext){P.ext(m.pe);if(m.pe>.9&&seg!=='win')TIP=P.tip(m.pe)}}
+  PO.visible=seg==='lose'&&f>=66&&f<79;if(PO.visible){const a=f<73?palm(N,'Right'):palm(M,'Left');PO.position.copy(a).add(new V(0,-.05,.0))}}
+function pose(seg,f){
+  stage.rotation.y=0;stage.updateMatrixWorld(true);
+  const n=sample(clip.n,seg,f).p,m=sample(clip.m,seg,f).p;N.body(n);M.body(m);
+  for(const [a,p] of [[M,m],[N,n]]){for(const [s,h] of [['Left','LH'],['Right','RH']]){let v=p[h];if(!v)continue;if(typeof v[0]==='string')v=[v,v,0];const g=k=>S(a,k[0],k.slice(1,4)),pl=k=>new V(...k.slice(4,7)).applyQuaternion(a.D.Spine2),dr=k=>k[7]!==undefined?new V(...k.slice(7,10)).applyQuaternion(a.D.Spine2):null;
+      const d0=dr(v[0]),d1=dr(v[1]);a.arm(s,g(v[0]).lerp(g(v[1]),v[2]),pl(v[0]).lerp(pl(v[1]),v[2]),null);
+      if(d0||d1){const fa=a.b[s+'Hand'].getWorldPosition(new V()).sub(a.b[s+'ForeArm'].getWorldPosition(new V())).normalize();a.aim(s+'Hand',s+'HandEnd',(d0||fa.clone()).normalize().lerp((d1||fa.clone()).normalize(),v[2]).normalize(),a.D[s+'ForeArm'])}
+      a.curl(s,p[h==='LH'?'cL':'cR']??20)}
+    for(const [s,k] of [['Left','fL'],['Right','fR']])a.leg(s,new V(p[k+'x'],p[k+'y'],p[k+'z']),p[k+'p'],p[k+'w'])}
+  if(HAT){HAT.position.copy(N.at('Head',[0,1.725-N.r.Head.p.y,.012]));HAT.quaternion.copy(N.D.Head).multiply(new Q().setFromAxisAngle(new V(1,0,0),-.12))}
+  if(P)props(seg,f,m);
+  stage.rotation.y=clip.yaw*Math.PI/180;stage.updateMatrixWorld(true)}
+const put=(i,x,dx,dy)=>{const t=document.createElement('canvas');t.width=i.width;t.height=i.height;t.getContext('2d').putImageData(i,0,0);x.drawImage(t,dx,dy)};
+const list=[];for(const s of (q.get('segs')||'intro,loop,win,lose').split(','))for(let f=SEG[s][0];f<SEG[s][1]+(s==='win'||s==='lose'?1:0);f++)list.push([s,f]);
+const step=+(q.get('step')||1),use=list.filter((_,i)=>i%step===0),cols=+(q.get('cols')||8),z=2;
+E.camera(W,H,px,py,E.PPU);const cv=document.createElement('canvas');cv.width=W*z*cols;cv.height=H*z*Math.ceil(use.length/cols);const x=cv.getContext('2d');if(q.get('bg')){x.fillStyle='#'+q.get('bg');x.fillRect(0,0,cv.width,cv.height)}
+function spark(x,X,Y,f){const p=P.localToWorld(TIP.clone()),s=E.project(p,W*z,H*z);let r=(f%8)*7919+13;const R=()=>(r=(r*16807)%2147483647)/2147483647;x.save();x.beginPath();x.rect(X,Y,W*z,H*z);x.clip();x.translate(X+s.x,Y+s.y);x.lineCap='round';x.lineJoin='round';
+  const g=x.createRadialGradient(0,0,0,0,0,15);g.addColorStop(0,'rgba(120,255,238,.6)');g.addColorStop(1,'rgba(60,220,210,0)');x.fillStyle=g;x.fillRect(-16,-16,32,32);
+  for(let i=0;i<4;i++){const a=R()*6.283,l=6+R()*8,b=a+(R()-.5)*1.3;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(b)*l*.55,Math.sin(b)*l*.55);x.lineTo(Math.cos(a)*l,Math.sin(a)*l);x.strokeStyle='#27b8ab';x.lineWidth=3;x.stroke();x.strokeStyle='#e4fffb';x.lineWidth=1.3;x.stroke()}x.restore()}
+const t0=performance.now();use.forEach(([s,f],i)=>{pose(s,f);const X=(i%cols)*W*z,Y=Math.floor(i/cols)*H*z;put(E.shot(W,H),x,X,Y);if(TIP)spark(x,X,Y,f)});
+say(M.isl.join(" "));say(`${who} ${kind} ${use.length} frames ${((performance.now()-t0)/1000).toFixed(1)}s ${use.map(u=>u[0][0]+u[1]).join(' ')}`);
+await save((q.get('name')||`${kind}_${who}`)+'.png',await E.blob(cv));
+}catch(e){await say('FAIL '+e.stack)}
+await fetch('/done',{method:'POST',body:'x'});
+</script>
