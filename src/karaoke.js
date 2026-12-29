@@ -28,7 +28,7 @@ function singOpen(k){
   $('kaBack').onclick=singClose;$('kaAgain').onclick=singPlay;$('kaBack').focus();addEventListener('keydown',kaKey,true);
   singPlay();kaWake();
 }
-function singPlay(){KA.begun=KA.done=false;KA.d.className='';KA.t=0;KA.wait=performance.now()+15000;$('kaAgain').hidden=true;KA.o.play()}
+function singPlay(){KA.begun=KA.done=false;KA.t=0;KA.wait=performance.now()+15000;$('kaAgain').hidden=true;KA.o.play()}
 function singClose(){if(!KA)return;const q=KA;KA=null;removeEventListener('keydown',kaKey,true);q.d.remove();q.o.leave();if(q.from&&q.from.focus)q.from.focus()}
 function kaKey(e){if(e.key==='Escape'){e.preventDefault();singClose()}if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' ')e.stopPropagation();if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const a=$('kaAgain'),b=$('kaBack');(document.activeElement===b&&!a.hidden?a:b).focus()}}
 function kaWake(){if(!kaRaf)kaRaf=requestAnimationFrame(kaFrame)}
@@ -44,7 +44,7 @@ function kaFrame(){
 }
 function kaStage(){
   const q=KA,L=q.o.L,ct=q.o.clock();
-  if(ct===null){if(q.begun&&!q.done){q.done=true;q.d.className='end';$('kaAgain').hidden=false}
+  if(ct===null){if(q.begun&&!q.done){q.done=true;$('kaAgain').hidden=false}
     else if(!q.begun&&performance.now()>q.wait){singClose();toast('The song did not load. Check the connection and try again',2600);return}}
   else{q.begun=true;q.t=ct}
   const t=q.done?L[L.length-1].b+9:q.t,i=kaLine(L,t),mid=n=>q.P[n].offsetTop+q.P[n].offsetHeight/2;
@@ -62,6 +62,6 @@ function kaStage(){
     if(j<W.length-1||t<end){on=true;s.style.transform=`translate(${A[0]+(B[0]-A[0])*f}px,${A[1]+(B[1]-A[1])*f-Math.sin(f*Math.PI)*(kaStill.matches?0:26)}px)`}
   }
   s.style.opacity=on?1:0;
-  const left=Math.ceil((L[0].a-t)/q.o.beat),txt=q.done?'Galactic!':!q.begun?'Loading the record…':t<L[0].a?(left>3?'Get ready to sing!':String(left)):'';if(q.n.textContent!==txt)q.n.textContent=txt;
+  const left=Math.ceil((L[0].a-t)/q.o.beat),txt=q.done?'':!q.begun?'Loading the record…':t<L[0].a?(left>3?'Get ready to sing!':String(left)):'';if(q.n.textContent!==txt)q.n.textContent=txt;
 }
 $('singBtn').onclick=()=>{unlockAudio();SET.sound=SET.music=true;saveSet();syncMute();singOpen('theme')};
