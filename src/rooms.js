@@ -167,7 +167,7 @@ function stepGimbal(dt){const R=ROOM,g=R.g,T=R.trail,l=T[T.length-1];if(!l||Math
   let left=44,to=null;for(let i=T.length-1;i>0&&!to;i--){const d=Math.hypot(T[i].x-T[i-1].x,T[i].y-T[i-1].y);if(d>=left)to=T[i-1];left-=d}
   if(to){const dx=to.x-g.x,dy=to.y-g.y,d=Math.hypot(dx,dy);if(d>2){const s=Math.min(d,d*5*dt);g.x+=dx/d*s;g.y+=dy/d*s;if(d>9){g.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;g.idle=0}}}
   g.idle+=dt;if(g.idle>.5&&!P.moving){const a=P.x-g.x;g.sector=a>14?1:a<-14?3:2}
-  const z=shipZone();if(z&&!R.been[z[0]]&&!R.say){R.been[z[0]]=1;roomSay(z[5],'gimbal')}}
+  const z=shipZone();if(z&&!R.been[z[0]]&&!R.say){R.been[z[0]]=1;roomSay(z[5],'gimbal');gimBeep('murmur',.6)}}
 const shipZone=()=>{const x=P.x/ROOM.k,y=P.y/ROOM.k;return SHIP_ZONE.find(z=>x>z[1]&&x<z[1]+z[3]&&y>z[2]&&y<z[2]+z[4])};
 const roomPlace=()=>ROOM.ship?`The Merry Lark · ${shipZone()?.[0]||(Math.hypot(P.x/ROOM.k-620,P.y/ROOM.k-955)<150?'The hub':'Main passage')}`:`${ROOM.b.name} · ${MARKETS[S.loc].short}`;
 const roomZoom=()=>ROOM.ship?clamp(Math.min(VW/640,VH/520),.8,1.6):clamp(Math.min(VW/(W.w+12),(VH-84)/W.h),.74,1.9);

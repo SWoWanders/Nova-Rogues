@@ -82,7 +82,7 @@ function stepBoat(dt){const b=BOAT;if(!b)return;b.t+=dt;b.msgT-=dt;b.safe-=dt;b.
   b.x+=b.vx*dt;b.s+=b.v*dt;b.x+=(runC(b.s)-runC(b.s-b.v*dt))*.55;const c=runC(b.s),m=runW(b.s)-34;if(b.x<c-m){b.x=c-m;b.vx=Math.max(0,b.vx)}if(b.x>c+m){b.x=c+m;b.vx=Math.min(0,b.vx)}
   let lit=0;
   for(const o of b.T){const ds=o.s-b.s;if(ds>900||ds<-500)continue;
-    if(o.k==='launch'){o.busy-=dt;if(ds<760){o.ph+=dt;if(o.busy<=0){o.s-=15*dt;o.x=runC(o.s)+Math.sin(o.ph*.42)*runW(o.s)*.5}}if(b.bow==='gimbal'&&!o.beep&&ds<720){o.beep=true;sfx('fork',2);boatSay('Beep. Gimbal has seen a launch round the bend.',2.2)}
+    if(o.k==='launch'){o.busy-=dt;if(ds<760){o.ph+=dt;if(o.busy<=0){o.s-=15*dt;o.x=runC(o.s)+Math.sin(o.ph*.42)*runW(o.s)*.5}}if(b.bow==='gimbal'&&!o.beep&&ds<720){o.beep=true;gimBeep('warn');boatSay('Beep. Gimbal has seen a launch round the bend.',2.2)}
       o.a=Math.sin(o.ph*.85)*.72;o.on=o.busy<=0&&b.quiet<=0;
       if(o.on&&ds>0){const lx=o.x,ls=o.s-58,dx=b.x-lx,dy=ls-b.s,d=Math.hypot(dx,dy),da=Math.abs(Math.atan2(dx,dy)-o.a);if(d<330&&da<.25*(b.bow==='will'?.6:1)&&!b.hid)lit=Math.max(lit,1),b.by=o}
       if(ds>-60&&ds<70&&Math.abs(o.x-b.x)<52&&b.safe<=0){b.safe=1.8;b.vx=(b.x<o.x?-1:1)*170;b.v=20;o.busy=5;boatLose('Bump. "Mind the paint!" says somebody on the launch.');if(b.end)return}}

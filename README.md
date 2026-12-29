@@ -352,7 +352,10 @@ SWoWanders's idea: click Gimbal, and he asks in beeps what he can do for you.
 - **Brain plate.** The lid opens on his live brain display, which has five sockets on each half: repairs on the left (80 down to 14 seconds), chores on the right (60 down to 10). Wires cost 50, 100, 180, 300 and 450 credits on each side. Every wire adds rings, lit cells, links and sparks, and makes them faster. His faulty left eye is not something that can be upgraded.
 - Code is `src/gimbal.js`; the tables at its top hold the faults, chores, prices and lines. Save schema is 23 (`S.gim`); older saves upgrade by themselves. New pictures: `gimbal_open` and `gimbal_sleepy` in `art/ship`, cut from his model sheet.
 - Test: `node src/test_gimbal.js <index.html> <screenshot folder> <desk|phone>`.
-- Not built: Orla Venn repairing. Not checked: a real phone, and his beeps by ear.
+- Not built: Orla Venn repairing. Not checked: a real phone.
+- **His voice.** 17 recorded robot sounds in `sounds/gimbal`: the ten phrases of one recording, plus seven short pieces cut from them. `VOICE` in `src/gimbal.js` lists which ones belong to each mood (hello, ask, happy, curious, worried, sleepy, story, done, sad, wow, warn, murmur). He picks one at random, never the same twice running, at a slightly different pitch each time. He also murmurs on entering a part of the ship for the first time on a visit, and calls out before launches (Mosswater) and thin ice (Rimefall). The older chirps are kept for the moment before the sounds are unpacked.
+- The sounds were sorted by the shape of their pitch, not by ear, so a name may not suit every one. To move a sound, edit `VOICE` and rebuild. To cut again: `python3 src/gimbal_voice.py <robot-noises.wav> .`
+- Source: "Robot Noises" by Dekpi, https://freesound.org/people/Dekpi/sounds/403903/, Creative Commons 0 (public domain), checked 2026-12-29.
 
 ## The opening for new players (2026-12-26)
 - **One job at a time.** The note under the status bar shows a single next step until Hollow Rock's first phase is complete: sell the Medicine, meet Big Jon, buy Parts, fly to Brasshaven, sell them, buy a little Medicine and then Food and Fuel, fly home, deliver. `nextStep()` in `src/guide.js` works it out from the state of the game, so it also has an answer for a player who is broke, in debt, out of fuel or on another world.
