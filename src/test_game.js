@@ -87,7 +87,7 @@ const ready = async (pg, n) => { const t = Date.now(); await pg.waitForFunction(
   for (let i = 0; i < 30; i++) { await p.keyboard.press(i % 2 ? 'ArrowRight' : 'ArrowLeft'); await p.waitForTimeout(40) }
   await p.waitForTimeout(200); log('escape result', await p.textContent('#esc .eh b'));
   await p.keyboard.press('Escape');
-  await p.evaluate(() => window.__nr.startMugging()); await p.waitForTimeout(9000); log('escape idle result', await p.textContent('#esc .eh b'), (await S()).cargo, (await S()).credits);
+  await p.waitForFunction(() => !PAIR); await p.evaluate(() => window.__nr.startMugging()); await p.waitForTimeout(9000); log('escape idle result', await p.textContent('#esc .eh b'), (await S()).cargo, (await S()).credits);
   await p.keyboard.press('Escape');
   // reload keeps state
   const before = await S();

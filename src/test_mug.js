@@ -33,7 +33,7 @@ const path=await p.evaluate(()=>{const n=window.__nr,d=n.BLD.find(b=>b.id==='ban
 let caught=false,chased=false;t0=Date.now();while(Date.now()-t0<9000){const s=await st();if(s.m.some(m=>m.st==='chase'))chased=true;if(s.esc){caught=true;break}if(chased&&!s.m.some(m=>m.st==='chase'||m.st==='notice'))break;await p.waitForTimeout(80)}console.log('was chased',chased,'risky now',await p.evaluate(()=>window.__nr.riskyAt(window.__nr.P.x,window.__nr.P.y)));
 console.log('outrun path',path,'caught',caught,'end',JSON.stringify(await st()));
 // headlock + threat drawn
-for(const k of ['headlock','threat']){await p.evaluate(()=>{document.getElementById('escOk')?.click()});
+for(const k of ['headlock','threat']){await p.evaluate(()=>{hideEsc();PAIR=null});
  await p.evaluate(k=>{const n=window.__nr;n.S.credits=200;n.P.x=700;n.P.y=700;n.spawnMuggers();n.startMugging(k)},k);await p.waitForTimeout(300);await p.screenshot({path:shots+`/42_${k}_${vp.width}.png`});
  await p.click('#wb').catch(()=>{});await p.waitForTimeout(100);console.log(k,'bribe ->',await p.textContent('#esc .eh b'))}
 console.log('errors',errs);await ctx.close()}

@@ -26,6 +26,7 @@ s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspat
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
 s=s.replace('/*__GLOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow.js')).read())
 s=s.replace('/*__KARAOKE_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'karaoke.js')).read())
+s=s.replace('/*__MUGGING__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'mugging.js')).read())
 s=s.replace('/*__THEME_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'theme.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
 SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
@@ -50,6 +51,8 @@ for m in ('sluggo','mugger_one','mugger_two'):
     mm[m]=load(f'sprites/{m}_meta.json');mm[m].pop('palette',None)
     ms[m]={k:url(f'sprites/{m}_{k}.webp') for k in ('walk','idle','alert') if os.path.exists(f'{root}/sprites/{m}_{k}.webp')}
 put('__MUG_META__',json.dumps(mm));put('__MUG_SRC__',json.dumps(ms))
+put('__MUG_PAIR_META__',json.dumps(load('sprites/mug_pair_meta.json'),separators=(',',':')))
+put('__MUG_PAIR_SRC__',json.dumps({f[:-5]:url('sprites/mug/'+f) for f in sorted(os.listdir(os.path.join(root,'sprites/mug'))) if f.endswith('.webp')},separators=(',',':')))
 SETS=dict(common='common',hollow='desert',moss='jungle',rime='ice',cinder='industrial',vesper='neon',halfway='station')
 am={k:load(f'art/{d}/art_meta.json') for k,d in SETS.items()}
 put('__ART_META__',json.dumps(am));put('__ART_SRC__',json.dumps({k:{n:url(f'art/{d}/{n}.webp') for n in am[k]} for k,d in SETS.items()}))

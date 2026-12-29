@@ -21,7 +21,7 @@ await open('school');await p.click('[data-l="hollow"]');await p.click('#sP');s=a
 // mugging with bank: bank safe
 await p.evaluate(()=>document.getElementById('modal').classList.remove('on'));await p.evaluate(()=>window.__nr.startMugging());await p.waitForTimeout(100);await p.screenshot({path:shots+'/35_wig.png'});
 await p.click('#ws');s=await S();await p.waitForTimeout(300);await p.screenshot({path:shots+'/36_smoke.png'});console.log('smoke escape',await p.textContent('#esc .eh b'),s.gear.smoke);
-await p.click('#escOk');await p.evaluate(()=>window.__nr.startMugging());await p.waitForTimeout(9000);s=await S();console.log('lost mug: bank',s.bank,'bruised',s.bruised,'credits',s.credits);
+await p.click('#escOk');await p.waitForFunction(()=>!PAIR);await p.evaluate(()=>window.__nr.startMugging());await p.waitForTimeout(9000);s=await S();console.log('lost mug: bank',s.bank,'bruised',s.bruised,'credits',s.credits);
 await p.click('#escOk');
 // scanner on map
 await open('lark');await p.click('#flyB');console.log('scan',(await p.textContent('#mp')).includes('Scanner:'));await p.screenshot({path:shots+'/36_map.png'});
