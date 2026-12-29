@@ -69,7 +69,7 @@ function gimDay(){const G=S.gim;if(!G)return;gimWork(NIGHT_WORK,true);
   if(!ks.length||G.faults.length>=FAULT_MAX)return;
   const k=ks[r()*ks.length|0];G.faults.push({k,day:S.day});gimCard('worried',`Minor repair: ${FAULT[k].t.toLowerCase()}`)}
 function dropFaults(is){const G=S.gim,j0=G.jobs[0];G.faults=G.faults.filter(f=>!is(f.k));G.jobs=G.jobs.filter(j=>j[0]!=='f'||!is(j.slice(2)));if(G.jobs[0]!==j0)G.left=G.jobs.length?jobSecs(G.jobs[0]):0;for(const w in G.crew)if(is(G.crew[w].k))delete G.crew[w]}
-function gimBroke(k){const h=FAULT[k].hits;sfx('lose');save(true);
+function gimBroke(k){const h=FAULT[k].hits;sfx('lose');gimBeep('sad');save(true);
   openModal(`<h2 class="h">${h==='hull'?'The seam has opened':'The fuel line has split'}</h2>${gimbal('worried',h==='hull'?'"The whistling has stopped. That is because it is now a hole. I have put a cushion in it."':'"It is not dripping any more. It was more of a waterfall. I have tied it in a knot."')}<p>The ${FAULT[k].t.toLowerCase()} was left for ${FUSE} days. ${h==='hull'?`The hull is down to <b>${S.hull}%</b>. The Ship Parts Shop can mend it.`:`The tank is down to <b>${S.tank}/${TANK_MAX}</b>.`}</p><p class="small">Send Gimbal while a repair is still minor, and this does not happen.</p><div class="row"><button class="pri" data-close>Next time, sooner</button></div>`)}
 
 /* ---------------- the work ---------------- */
@@ -95,23 +95,38 @@ function gimTick(dt){if(!S||modalOpen()||scene!=='city'&&scene!=='room'&&scene!=
   if(WEAR_DUE){WEAR_DUE=false;P.path=null;keys.clear();return wearNote()}
   if(GIM_NEWS.length){P.path=null;keys.clear();gimBroke(GIM_NEWS.shift())}}
 function noteCard(img,alt,t){const d=document.createElement('div');d.className='fl';d.innerHTML=`<img src="${img}" alt="${alt}" width="34" height="28"><b>${esc(t)}</b>`;const w=$('feel');w.appendChild(d);while(w.children.length>3)w.firstChild.remove();setTimeout(()=>d.remove(),4200)}
-function gimCard(mood,t){noteCard(SHIP_ART['gimbal_'+mood],'Gimbal',t);if(mood==='happy')gimBeep('done')}
+function gimCard(mood,t){noteCard(SHIP_ART['gimbal_'+mood],'Gimbal',t);gimBeep(mood==='happy'?'done':mood)}
 const crewCard=(w,t)=>noteCard(CREW[w].face[CREW[w].glad],FIXERS[w].n,t);
 // what he says when he is back at Nova's side
 function gimReport(){const G=S.gim,t=G.told;G.told=[];const l=t[t.length-1],coin=t.includes('c:sweep')&&G.coins?` I found ${G.coins} credits and a button. You may have the credits.`:'';G.coins=0;save(true);
   gimBeep('done');roomSay(t.length===1?`Bweep! ${jobDid(l)}${coin}`:`Bweep! ${t.length} jobs done. ${jobDid(l)}${coin}`,'gimbal')}
 function gimTodo(){const o=faultsOpen();if(!o.length)return '';const f=o.reduce((a,b)=>daysLeft(b)<daysLeft(a)?b:a);return ` ${o.length>1?`${o.length} minor repairs`:`Minor repair`} aboard the Merry Lark: ${FAULT[f.k].t.toLowerCase()}${S.colony.phase>1&&daysLeft(f)===1?', about to break':''}. Send Gimbal.`}
 
-/* ---------------- his voice: short square chirps, a different tune for each mood ---------------- */
-const TUNE={hello:[7,12,10,14,19],ask:[12,9,14],chat:[5,9,7,12,4,10],done:[12,16,19,24],sad:[9,7,4],wow:[0,7,12,16,19,24,28,31]};
-function gimBeep(k){if(!AU.ctx||!SET.sound||AU.ctx.state!=='running')return;const t=AU.ctx.currentTime,n=TUNE[k];n.forEach((s,i)=>{const f=330*Math.pow(2,s/12),a=t+i*.085;tone(i%3===1?'triangle':'square',f,a,.075,i%3===1?.1:.035,AU.sfx,f*(i%2?.86:1.16))})}
+/* ---------------- his voice ----------------
+   Recorded robot sounds (sounds/gimbal, cut by gimbal_voice.py), a few for each mood, never the same one twice running.
+   They live inside the page. Until the browser has unpacked them he uses the older chirps in TUNE. */
+const VOICE_SRC=__GIM_VOICE__;
+const VOICE={hello:['hello','hey'],ask:['ponder','huh','oh'],happy:['whoop','warble','yip'],curious:['curious','ponder','huh'],worried:['grumble','pop'],sleepy:['sigh','mm','hum'],
+  story:['tale','whoop','warble'],done:['whoop','warble','yip'],sad:['sigh','grumble'],wow:['wow'],warn:['zip','yip'],murmur:['hum','oh','huh','mm']};
+const TUNE={hello:[7,12,10,14,19],ask:[12,9,14],chat:[5,9,7,12,4,10],done:[12,16,19,24],sad:[9,7,4],wow:[0,7,12,16,19,24,28,31]},TUNE_AS={happy:'done',worried:'sad',sleepy:'sad',warn:'ask',murmur:'ask'};
+const GV={buf:{},load:null,src:null,gain:null,last:{},said:[]},GV_VOL=.9;
+function voiceLoad(){if(GV.load||!AU.ctx)return;
+  GV.load=Promise.all(Object.entries(VOICE_SRC).map(([k,b])=>new Promise(y=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    AU.ctx.decodeAudioData(u.buffer,d=>{GV.buf[k]=d;y()},()=>y())})))}
+function gimBeep(k,vol=1){if(!AU.ctx||!SET.sound||AU.ctx.state!=='running')return;voiceLoad();
+  const t=AU.ctx.currentTime,ready=VOICE[k].filter(n=>GV.buf[n]);if(!ready.length)return gimChirp(TUNE[k]||TUNE[TUNE_AS[k]]||TUNE.chat,t);
+  const L=ready.length>1?ready.filter(n=>n!==GV.last[k]):ready,n=GV.last[k]=L[Math.random()*L.length|0];
+  if(GV.src){GV.gain.gain.setTargetAtTime(0,t,.015);GV.src.stop(t+.09)}   // one mouth: a new sound cuts off the old one
+  const s=AU.ctx.createBufferSource(),g=AU.ctx.createGain();s.buffer=GV.buf[n];s.playbackRate.value=.96+Math.random()*.08;g.gain.value=GV_VOL*vol;s.connect(g);g.connect(AU.sfx);
+  s.onended=()=>{g.disconnect();if(GV.src===s)GV.src=GV.gain=null};s.start(t);GV.src=s;GV.gain=g;GV.said.push(n);if(GV.said.length>20)GV.said.shift()}
+function gimChirp(n,t){n.forEach((s,i)=>{const f=330*Math.pow(2,s/12),a=t+i*.085;tone(i%3===1?'triangle':'square',f,a,.075,i%3===1?.1:.035,AU.sfx,f*(i%2?.86:1.16))})}
 const gimSays=(mood,beep,t)=>`<div class="gim"><img src="${SHIP_ART['gimbal_'+mood]}" alt="Gimbal" width="112" height="92"><div class="bubble"><span class="beep">${beep}</span>${t}</div></div>`;
 
 /* ---------------- talking to him ---------------- */
 const pages=(html,opts)=>{if(modalOpen())$('modal').classList.remove('on');onClose=null;keys.clear();P.path=null;openModal(html,{close:()=>save(true),...opts})};
 const leaveBtn=t=>`<button data-close>${t}</button>`;
 let gimHi=0;
-function openGimbal(){const G=S.gim,o=faultsOpen(),due=Object.keys(CHORE).filter(k=>choreDue(k)&&!G.jobs.includes('c:'+k)),busy=G.jobs.length;G.met=true;gimBeep('hello');
+function openGimbal(){const G=S.gim,o=faultsOpen(),due=Object.keys(CHORE).filter(k=>choreDue(k)&&!G.jobs.includes('c:'+k)),busy=G.jobs.length;G.met=true;gimBeep(busy?'curious':'hello');
   const hi=[['Bweep! Boop-a-doop?','What can I do for you?'],['Beep-beep. Boooop?','You called? I was right here. I am always right here.'],['Boop. Bip-bip-bweee?','How may I be useful, or at least decorative?'],['Bzzt. Beep! Boop?','Ready. One eye is readier than the other.']][gimHi++%4];
   pages(`<h2 class="h">Gimbal</h2>${busy?gimSays('curious','Bip. Bip. Bip.','"Working! I can listen and work. Watch me."'):gimSays('happy',hi[0],`"${hi[1]}"`)}
   ${busy?`<p><b>Now:</b> ${jobName(G.jobs[0])}, ${roughTime(G.left)} left.${busy>1?` Then: ${G.jobs.slice(1).map(jobName).join(', ')}.`:''}</p>`:''}
@@ -127,10 +142,10 @@ const TALK=[
   {q:'What do you think of the crew?',a:()=>{const L=[];if(crewOn('jon'))L.push(['happy','BOOP. Boop.','Big Jon says good morning to me. Every morning. He bends down for it.']);if(crewOn('benny'))L.push(['curious','Bip-a-bip!','Brother Benny gives me a bowl at supper. I hold it. It is my favourite part of the day.']);if(crewOn('will'))L.push(['curious','Bip? Bip!','Will and I are playing hide and seek. It started eleven days ago.']);if(crewOn('zev'))L.push(['happy','Bwee-ooo-eee!','Zev taught me a song. I know all of the beeps.']);if(crewOn('maren'))L.push(['happy','Beep. Beep. Beep.','Lady Maren labelled me. It says "Mostly Reliable". I polish it.']);
     return L.length?L:[['sleepy','Boop.','It is just you and me. That is a good size for a crew. There is room for more, though. I kept some chairs.']]}}];
 const talkAt={};
-function gimChat(i){let say=null;if(i!==undefined){const A=TALK[i].a(),n=talkAt[i]=(talkAt[i]??-1)+1;say=A[n%A.length]}gimBeep('chat');
+function gimChat(i){let say=null;if(i!==undefined){const A=TALK[i].a(),n=talkAt[i]=(talkAt[i]??-1)+1;say=A[n%A.length]}gimBeep(!say?'curious':say[0]==='happy'&&say[2].length>90?'story':say[0]);
   pages(`<h2 class="h">Gimbal</h2>${say?gimSays(say[0],say[1],`"${say[2]}"`):gimSays('curious','Bip-bip?','"A chat? With me? I have been practising for this."')}<div class="gmenu">${TALK.map((t,n)=>`<button data-q="${n}">${t.q}</button>`).join('')}<button id="gmK">Something else</button>${leaveBtn('Thank you, Gimbal')}</div>`);
   $('mp').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>gimChat(+b.dataset.q));$('gmK').onclick=()=>openGimbal()}
-function gimRepairs(){const G=S.gim,o=faultsOpen(),helpers=Object.keys(FIXERS).filter(w=>FIXERS[w].on());gimBeep(o.length?'ask':'chat');
+function gimRepairs(){const G=S.gim,o=faultsOpen(),helpers=Object.keys(FIXERS).filter(w=>FIXERS[w].on());gimBeep(o.length?'worried':G.faults.length?'happy':'sleepy');
   const row=f=>{const F=FAULT[f.k],by=fixerOf(f.k),q=G.jobs.indexOf('f:'+f.k),n=daysLeft(f),safe=S.colony.phase===1;
     return `<div class="gjob ${!by&&q<0&&n===1&&!safe?'hot':''}">${jobPic('broke_'+f.k)}<b>${F.t}</b><p>${F.see}</p>${by?`<p class="on">${FIXERS[by].n} is on it: ${roughTime(G.crew[by].left)} left.</p>`:q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">Next on Gimbal\'s list.</p>'
       :`<p class="small">${safe?'Can wait a while. Later on, if a repair is left':n===1?'<b>About to break.</b> If nobody starts today':`If nobody starts within ${n} days`}, ${hitText(F.hits)}.</p><div class="row"><button class="pri" data-g="${f.k}">Send Gimbal</button>${helpers.map(w=>`<button data-w="${w}" data-k="${f.k}" ${S.cargo.parts<1||G.crew[w]?'disabled':''}>${FIXERS[w].n} (1 Parts)</button>`).join('')}</div>`}</div>`};
@@ -142,7 +157,7 @@ function gimRepairs(){const G=S.gim,o=faultsOpen(),helpers=Object.keys(FIXERS).f
   $('mp').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;crewSend(w,b.dataset.k);save(true);sfx('tap');
     pages(`<h2 class="h">${FIXERS[w].n}</h2><div class="gim"><img src="${CREW[w].face[CREW[w].ok]}" width="92" height="92" alt="${FIXERS[w].n}"><div class="bubble">${FIXERS[w].go}</div></div><p>${FAULT[b.dataset.k].t}: ${roughTime(FIXERS[w].s)}.</p><div class="row">${faultsOpen().length?'<button id="gmR">More repairs</button>':''}${leaveBtn('Good')}</div>`);if($('gmR'))$('gmR').onclick=()=>gimRepairs()});
   if($('gmA'))$('gmA').onclick=()=>{for(const f of faultsOpen().sort((a,b)=>a.day-b.day))gimSend('f:'+f.k);sent()};$('gmK').onclick=()=>openGimbal()}
-function gimChores(){const G=S.gim,ks=Object.keys(CHORE),due=ks.filter(k=>choreDue(k)&&!G.jobs.includes('c:'+k));gimBeep('chat');
+function gimChores(){const G=S.gim,ks=Object.keys(CHORE),due=ks.filter(k=>choreDue(k)&&!G.jobs.includes('c:'+k));gimBeep(due.length?'happy':'sleepy');
   pages(`<h2 class="h">Ship chores</h2>${due.length?gimSays('happy','Bweep-a-bweep!','"Chores! I have a cloth. I have always had a cloth."'):gimSays('sleepy','Boooop.','"All clean, or about to be. I may look at it for a while."')}
   <p class="small">A clean ship breaks less often. Big piles bring the crew's morale down, day by day. ${roughTime(jobSecs('c:sweep')).replace('a','A')} a chore.</p>
   ${ks.map(k=>{const C=CHORE[k],q=G.jobs.indexOf('c:'+k),n=choreIn(k),st=messStage(k),who=st>1?MINDS(k):[];return `<div class="gjob ${st===3&&q<0?'hot':''}">${st?jobPic('mess_'+C.pic+(C.pic==='web'?'':Math.min(st,C.pic==='bed'?2:3))):''}<b>${C.t}</b>${q===0?`<p class="on">Gimbal is on it: ${roughTime(G.left)} left.</p>`:q>0?'<p class="on">On Gimbal\'s list.</p>':n<=0?`<p>${C.due[st-1]}</p>${who.length?`<p class="small down">▼ Getting on the nerves of ${who.length>1?who.slice(0,-1).join(', ')+' and ':''}${who[who.length-1]}.</p>`:''}<div class="row"><button class="pri" data-c="${k}">Send Gimbal</button></div>`:`<p class="small">Done. Needs it again in ${n} day${n>1?'s':''}.</p>`}</div>`}).join('')}

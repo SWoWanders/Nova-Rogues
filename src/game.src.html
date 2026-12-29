@@ -1705,7 +1705,7 @@ function unlockAudio(){
   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AU.ctx=new C();}catch(e){AU.ctx=null;return}
   const c=AU.ctx;AU.master=c.createGain();AU.master.connect(c.destination);AU.sfx=c.createGain();AU.sfx.gain.value=.5;AU.sfx.connect(AU.master);
   AU.music=c.createGain();AU.music.gain.value=.16;AU.music.connect(AU.master);
-  syncMute();AU.next=c.currentTime+.1;AU.timer=setInterval(musicTick,120);
+  syncMute();AU.next=c.currentTime+.1;AU.timer=setInterval(musicTick,120);setTimeout(voiceLoad,400);
 }
 function syncMute(){$('muteBtn').textContent=SET.sound?'🔊':'🔇';if(!AU.ctx)return;AU.master.gain.value=SET.sound?1:0;AU.music.gain.cancelScheduledValues(AU.ctx.currentTime);AU.music.gain.value=SET.music?.16:0}
 function musicLevel(){if(!AU.ctx)return;const g=AU.music.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(SET.music?.16:0,t,.4)}
