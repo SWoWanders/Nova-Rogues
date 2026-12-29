@@ -9,8 +9,8 @@ const ZONE_OF={work:['Starport District','Warehouse District','Freight Side','La
   trade:['Market District','Market Island','Furnace Market','Star Market','Aurora Row','Lantern Court','Upper Arcade','The Halo','The Garden','Lakeside','Med Deck'],
   power:['Tithe / Citadel','Authority Heights','Authority Pod','Citadel Gate','Tithe Hill']};
 const GUISE={
-  docker:{t:'Dock hand',fit:{work:2,home:2,trade:1,power:0},get:'Sold by the Non-Lethal Outfitter.',cost:30},
-  trader:{t:'Travelling trader',fit:{trade:2,power:2,work:1,home:0},get:'Sold by the Non-Lethal Outfitter.',cost:55},
+  docker:{t:'Dock hand',fit:{work:2,home:2,trade:1,power:0},get:`Sold at ${OUTFITTERS}.`,cost:30},
+  trader:{t:'Travelling trader',fit:{trade:2,power:2,work:1,home:0},get:`Sold at ${OUTFITTERS}.`,cost:55},
   local:{t:'Local',fit:{home:2,trade:2,work:1,power:0},get:'Not for sale. A community kitchen might find you one, once people know you (Folk Hero 10).'},
   clerk:{t:'Tithe clerk',fit:{power:2,work:2,trade:1,home:0},get:'Not for sale in shops. Clerks travel, and stay in hotels, and forget things.',cost:35}};
 const FIT=['stands out','gets by','blends in'],FIT_SEE=[1.1,.6,.3];

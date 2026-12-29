@@ -58,8 +58,8 @@ function stepGo(){if(!S||modalOpen()||wig&&wig.live||scene!=='city'&&scene!=='ro
   P.path=p;P.goal=b?b.id:null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')}
 const tipHTML=plain=>{const s=nextStep();return s?`<p class="tip">${esc(!plain&&s.tip||(s.to==='exchange'?'':'Next: ')+s.t)}</p>`:''};
 const lit=k=>nextStep()?.hl?.includes(k)?'class="pri"':'';
-// new players are left alone until their first gift to the colony, or the fifth day
-const mugRest=()=>!mugReady||S.day<5&&S.colony.phase===1&&!(S.colony.given.food+S.colony.given.fuel);
+// muggers are at work from day 1. The ship and the Exchange are on safe streets, Big Jon sees muggers off, and the first mugging is slower and takes less
+const mugRest=()=>!mugReady;
 const firstMug=()=>!(S.stats.mugged+S.stats.escaped);
 const HOWTO=()=>TOUCH?'Tap the ground to walk, or tap a building to go in. The yellow button does whatever is in front of Nova.':'Click the ground or a building, or walk with <span class="kbd">WASD</span> or the arrows. <span class="kbd">E</span> does whatever is in front of Nova.';
 function openHelp(){openModal(`<h2 class="h">How to play</h2><p>${HOWTO()}</p><p>The note at the top always says what to do next. While it offers <b>Walk there</b>, ${TOUCH?'tap it':'click it or press <span class="kbd">G</span>'} and Nova goes by himself.</p>
