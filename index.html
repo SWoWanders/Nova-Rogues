@@ -199,8 +199,8 @@ const ART_META={"common": {"lark": [330, 816, 774], "nebula": [1600, 900, 1600],
 const SPR_SRC={walk:'sprites/nova_walk.webp',idle:'sprites/nova_idle.webp'};
 // street muggers: 3D models (characters/<name>/) rendered to cel sprite sheets like Nova's
 const MUG_META={"sluggo": {"alertFrames": 24, "W": 83, "H": 105, "ppu": 46.22444264811036, "pivot": {"x": 42, "y": 91}, "dirs": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"], "walkFrames": 20, "idleFrames": 72, "fps": 24, "restH": 1.985000043196826, "idleMap": [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 9, 10, 10, 11, 12, 12, 13, 13, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22, 22, 22, 23, 24, 25, 26, 27, 27, 27, 28, 28, 29, 30, 31, 32, 32, 33, 33, 34, 35, 35, 36, 36, 37, 38, 38, 39, 39, 40, 40, 40, 41, 42, 43, 43, 0]}, "mugger_one": {"alertFrames": 24, "W": 99, "H": 105, "ppu": 46.18721407316, "pivot": {"x": 50, "y": 82}, "dirs": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"], "walkFrames": 20, "idleFrames": 72, "fps": 24, "restH": 1.935000024789889, "idleMap": [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12, 12, 12, 12, 13, 13, 14, 15, 15, 15, 14, 13, 13, 12, 12, 12, 12, 11, 11, 16, 17, 17, 18, 18, 19, 19, 20, 21, 21, 22, 22, 23, 23, 23, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0]}, "mugger_two": {"alertFrames": 24, "W": 66, "H": 89, "ppu": 46.64289547727305, "pivot": {"x": 33, "y": 77}, "dirs": ["S", "SE", "E", "NE", "N", "NW", "W", "SW"], "walkFrames": 20, "idleFrames": 72, "fps": 24, "restH": 1.8650000007443477, "idleMap": [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12, 12, 12, 12, 13, 13, 14, 15, 15, 15, 14, 13, 13, 12, 12, 12, 12, 11, 11, 16, 17, 17, 18, 18, 19, 19, 20, 21, 21, 22, 22, 23, 23, 23, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0]}},MUG_SRC={"sluggo": {"walk": "sprites/sluggo_walk.webp", "idle": "sprites/sluggo_idle.webp", "alert": "sprites/sluggo_alert.webp"}, "mugger_one": {"walk": "sprites/mugger_one_walk.webp", "idle": "sprites/mugger_one_idle.webp", "alert": "sprites/mugger_one_alert.webp"}, "mugger_two": {"walk": "sprites/mugger_two_walk.webp", "idle": "sprites/mugger_two_idle.webp", "alert": "sprites/mugger_two_alert.webp"}},MUG_KINDS=Object.keys(MUG_META);
-// leg = hip height in metres (sets the stride), chase = share of Nova's walking speed, arm = skin colour for the headlock arm
-const MUG_TYPE={sluggo:{leg:.60,chase:.74,arm:'#80868c',sleeve:'#2c8080'},mugger_one:{leg:.86,chase:.88,arm:'#5c802c',sleeve:'#5c802c'},mugger_two:{leg:.86,chase:.84,arm:'#f9b889',sleeve:'#f9b889'}};
+// leg = hip height in metres (sets the stride), chase = share of Nova's walking speed
+const MUG_TYPE={sluggo:{leg:.60,chase:.74},mugger_one:{leg:.86,chase:.88},mugger_two:{leg:.86,chase:.84}};
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -647,16 +647,17 @@ const mugEye=()=>S.guise.on==='clerk'?.45:S.guise.on==='trader'?1.2:1;
 
 /* ---------------- sprites ---------------- */
 const IMGO={};
-function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k])){const i=new Image();i.onload=()=>fitSheet(i,8,SPR_META.W,SPR_META.H).then(()=>o[n]=i);i.src=src}return o}
+function outfitSprites(k){if(IMGO[k])return IMGO[k];const o=IMGO[k]={};for(const [n,src] of Object.entries(OUTFIT_SPR[k]))loadSheet(src,i=>fitSheet(i,8,SPR_META.W,SPR_META.H),i=>o[n]=i);return o}
 const novaSprite=n=>{const k=S&&S.guise.on;return k&&outfitSprites(k)[n]||IMG[n]};
 
 /* ---------------- troopers ---------------- */
 let TRP=[],trpT=0,trpCalm=0;
 const troopsWanted=()=>guards()!==null?guards():S.heat<HEAT_STREET||!CITY[S.loc]?0:S.heat<40?1:S.heat<70?2:3;
-function newTrooper(){const d=BLD.filter(b=>Math.hypot(b.door.x-P.x,b.door.y-P.y)>620);const far=d.length?d:BLD,b=far[Math.random()*far.length|0];
+function newTrooper(){const d=BLD.filter(b=>Math.hypot(b.door.x-P.x,b.door.y-P.y)>620&&!onScreen(b.door.x,b.door.y));const far=d.length?d:BLD,b=far[Math.random()*far.length|0];
   const c=nearestFree(b.door.x,b.door.y+14);if(!c)return null;return{x:(c[0]+.5)*CELL,y:(c[1]+.5)*CELL,st:'stand',t:0,wait:1+Math.random()*2,see:0,path:null,sector:2,moving:false,ph:0,idleT:Math.random()*2,lost:0}}
 function resetTroopers(){TRP=[];trpCalm=3;trpT=0;for(let i=0;i<troopsWanted();i++){const m=newTrooper();if(m)TRP.push(m)}}
-function trooperSees(m){const r=troopRange();if(!r)return 0;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);if(d>r)return 0;
+const trooperPic=m=>{const o=outfitSprites('trooper');return m.moving?o.walk||o.idle:o.idle||o.walk};   // either sheet will do while the other is on its way
+function trooperSees(m){const r=troopRange();if(!r||!trooperPic(m))return 0;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);if(d>r)return 0;
   const a=m.sector*Math.PI/4,front=d<1?1:(Math.cos(a)*dx+Math.sin(a)*dy)/d;if(front<.42&&d>r*.35)return 0;
   if(BLD.some(b=>{for(let i=1;i<8;i++){const x=m.x+dx*i/8,y=m.y+dy*i/8;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return true}return false}))return 0;
   return .4+.8*(1-d/r)}
@@ -667,7 +668,7 @@ const facePlayer=m=>{m.sector=((Math.round(Math.atan2(P.y-m.y,P.x-m.x)/(Math.PI/
 function stepTroopers(dt){
   if(trpCalm>0)trpCalm-=dt;trpT-=dt;
   if(trpT<=0){trpT=2;if(heatNote())return;const w=troopsWanted();if(TRP.length<w){const m=newTrooper();if(m)TRP.push(m)}
-    else if(TRP.length>w){const i=TRP.findIndex(m=>Math.hypot(m.x-P.x,m.y-P.y)>620);if(i>=0)TRP.splice(i,1)}}
+    else if(TRP.length>w){const i=TRP.findIndex(m=>Math.hypot(m.x-P.x,m.y-P.y)>620&&!onScreen(m.x,m.y));if(i>=0)TRP.splice(i,1)}}
   for(const m of TRP){if(m.ent>0){m.ent-=dt;m.moving=false;m.idleT+=dt;m.see=0;const z=zevNPC();if(z)m.sector=((Math.round(Math.atan2(z.y-m.y,z.x-m.x)/(Math.PI/4))%8)+8)%8;continue}   // listening to the Distraction Song
     m.t+=dt;const d=Math.hypot(P.x-m.x,P.y-m.y),busy=!!wig||trpCalm>0;
     if(!m.moving)m.idleT+=dt;
@@ -686,13 +687,13 @@ function stepTroopers(dt){
     else{troopStep(m,TROOP_WALK,dt);if(!m.path||!m.path.length||m.t>40){m.st='stand';m.t=0;m.wait=1.5+Math.random()*2.5;m.path=null}}
   }}
 function calmTroopers(s){trpCalm=Math.max(trpCalm,s);for(const m of TRP){m.see=0;if(m.st==='chase'){m.st='stand';m.t=0;m.wait=.4;m.path=null;m.qs=null}}}
-function drawTrooperEye(m){const r=troopRange();if(!r||m.ent>0||Math.hypot(P.x-m.x,P.y-m.y)>900||m.st==='chase')return;
+function drawTrooperEye(m){const r=troopRange();if(!r||!trooperPic(m)||m.ent>0||Math.hypot(P.x-m.x,P.y-m.y)>900||m.st==='chase')return;
   const a=m.sector*Math.PI/4;cx.save();cx.fillStyle=m.see>0?'rgba(217,56,41,.32)':'rgba(255,246,190,.30)';cx.strokeStyle=m.see>0?'rgba(217,56,41,.7)':'rgba(255,250,215,.95)';cx.lineWidth=2;cx.setLineDash([7,6]);
   cx.beginPath();cx.moveTo(m.x,m.y);cx.arc(m.x,m.y,r,a-1.137,a+1.137);cx.closePath();cx.fill();cx.save();cx.setLineDash([]);cx.lineWidth=5;cx.strokeStyle='rgba(24,24,27,.35)';cx.stroke();cx.restore();cx.stroke();cx.restore()}
-function drawTrooper(m){const M=SPR_META,o=outfitSprites('trooper'),s=NOVA_SCALE,row=rowForSector(m.sector);
+function drawTrooper(m){const M=SPR_META,o=outfitSprites('trooper'),img=trooperPic(m);if(!img)return;const s=NOVA_SCALE,row=rowForSector(m.sector);
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(m.x,m.y,15,6,0,0,7);cx.fill();
-  const img=m.moving?o.walk:o.idle,f=m.moving?Math.floor(m.ph*M.walkFrames)%M.walkFrames:Math.floor(m.idleT*M.fps)%M.idleFrames;
-  if(img)blitCell(img,f,row,8,M.W,M.H,m.x-M.pivot.x*s,m.y-M.pivot.y*s,M.W*s,M.H*s);
+  const f=img===o.walk?m.moving?Math.floor(m.ph*M.walkFrames)%M.walkFrames:0:Math.floor(m.idleT*M.fps)%M.idleFrames;
+  blitCell(img,f,row,8,M.W,M.H,m.x-M.pivot.x*s,m.y-M.pivot.y*s,M.W*s,M.H*s);
   if(m.ent>0){const t=performance.now()/1000;cx.save();if(m.ent<2)cx.globalAlpha=.45+.55*Math.abs(Math.sin(t*6));musicNote(cx,m.x,m.y-96+Math.sin(t*4)*3,1.25,'#ffd84a');cx.restore()}
   if(m.see>0||m.st==='chase'){const y=m.y-92,k=m.st==='chase'?1:m.see;cx.save();cx.lineWidth=7;cx.strokeStyle='#18181B';cx.fillStyle='#FAF3E0';cx.beginPath();cx.arc(m.x,y,12,0,7);cx.stroke();cx.fill();
     cx.lineWidth=4;cx.strokeStyle=k>=1?'#D93829':'#E5A93B';cx.beginPath();cx.arc(m.x,y,12,-Math.PI/2,-Math.PI/2+k*Math.PI*2);cx.stroke();
@@ -788,7 +789,7 @@ let folkT=0;
 function loadFolk(){const near={};for(const n of NPC){const d=Math.hypot(P.x-n.x,P.y-n.y);near[n.who]=Math.min(near[n.who]??1e9,d)}
   if(near.big_jon!=null&&S.jon.st!=='done')near.big_jon_crate=near.big_jon;   // his sheets with the crate in his arms
   for(const k in FOLK_IMG)if(!(near[k]<2000))delete FOLK_IMG[k];
-  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};for(const a of FOLK_META[k].play?['walk','idle','play']:['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H).then(()=>o[a]=i);i.src=FOLK_META[k][a]}}}
+  for(const k in near)if(near[k]<1400&&FOLK_META[k]&&!FOLK_IMG[k]){const o=FOLK_IMG[k]={};loadFolkSheets(k,FOLK_META[k].play?['walk','idle','play']:['walk','idle'],o)}}
 function keepersOf(city){return Object.entries(KEEPERS[city]||{}).flatMap(([id,[k,say]],i)=>{const b=BLD.find(b=>b.id===id);if(!b)return [];const role=KEEP_WHO[k],who=role?(city==='hollow'?role:role+'_'+city):k;
   return[{who,x:b.door.x+(i%2?1:-1)*(104+i%3*16),y:b.door.y+22+i%3*8,say:role?[say,KEEP_SAY[k]]:say,far:KEEP_FAR,keeps:id}]})}
 function makeFolk(C,city){return [...C.npc.map(([img,x,y,h,say])=>({img,who:folkName(city,img),x,y,h,say,far:FOLK_FAR})),...keepersOf(city)].map(({img,who,x,y,h,say,far,keeps},i)=>{const M=FOLK_META[who];
@@ -815,14 +816,16 @@ function stepFolk(dt){let planned=false;jonHere();bennyHere();willHere();zevHere
       if(l>.5)n.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;n.moving=true;n.ph+=Math.min(l,s)/(STRIDE_M*(FOLK_META[n.who]?.leg||.86)/.86*SPR_META.ppu*NOVA_SCALE);continue}
     if(n.st==='walk'){n.st='stand';n.t=0;n.wait=2.5+Math.random()*6;n.path=null;n.moving=false;if(n.sector>4)folkFace(n,n.x+(Math.random()-.5),n.y+.8)}
     n.moving=false;n.idleT+=dt;
-    if(n.t>n.wait&&!planned){planned=true;n.path=folkGoal(n);if(n.path){n.st='walk';n.t=0}else{n.t=0;n.wait=4}}
+    if(n.t>n.wait&&!planned&&(!FOLK_META[n.who]||FOLK_IMG[n.who]?.walk)){planned=true;n.path=folkGoal(n);if(n.path){n.st='walk';n.t=0}else{n.t=0;n.wait=4}}
   }}
 const FOLK_IDLE_ROW={2:0,1:1,0:2,4:3,3:4};   // sector -> row of the idle sheet (S, SE, E, W, SW)
 const drawNPC=n=>n.who==='big_jon'?drawJon(n):(drawFolk(n),n.who==='zev'&&drawZevAir(n));
-function drawFolk(n){const M=FOLK_META[n.who],o=FOLK_IMG[n.who],im=o&&(n.moving?o.walk:n.playing&&o.play||o.idle),s=NOVA_SCALE;
+// If the sheet for what they are doing has not arrived, the other one stands in; with neither, they are not here yet: no shadow and no speech.
+function drawFolk(n){const M=FOLK_META[n.who],o=FOLK_IMG[n.who],w=o&&o.walk&&(n.moving||!o.idle),im=o&&(w?o.walk:n.playing&&o.play||o.idle),s=NOVA_SCALE;
+  n.unseen=!im&&!ART[n.img];if(n.unseen)return;
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(n.x,n.y,M?M.wide*.34:16,6,0,0,7);cx.fill();
-  if(im){const f=n.moving?Math.floor(n.ph*M.walkFrames)%M.walkFrames:Math.floor(n.idleT*M.fps)%M.idleFrames,r=n.moving?rowForSector(n.sector):FOLK_IDLE_ROW[n.sector]??0;
-    blitCell(im,f,r,n.moving?8:5,M.W,M.H,n.x-M.px*s,n.y-M.py*s,M.W*s,M.H*s);return}
+  if(im){const f=w?n.moving?Math.floor(n.ph*M.walkFrames)%M.walkFrames:0:Math.floor(n.idleT*M.fps)%M.idleFrames,r=w?rowForSector(n.sector):FOLK_IDLE_ROW[n.sector]??0;
+    blitCell(im,f,r,w?8:5,M.W,M.H,n.x-M.px*s,n.y-M.py*s,M.W*s,M.H*s);return}
   const a=ART[n.img];if(a){const h=n.h,w=h*a.width/a.height;cx.drawImage(a,n.x-w/2,n.y-h,w,h)}}   // the painted cut-out, until the sprites have loaded
 
 /* ================= Big Jon: the first meeting, then crew =================
@@ -2905,7 +2908,7 @@ function crawlStart(kind){closeModal();showHUD(false);$('menuBtn').style.display
     bots:orch||arch?[]:(pump?PM_BOTS:DR_BOTS).map((b,i)=>({i,path:b.path.map(([x,y])=>DR_I(x,y)),loop:!!b.loop,k:0,dir:1,t:Math.random()*.5,p:DR_I(...b.path[0]),from:DR_I(...b.path[0]),ok:(pump?r.pump.fixed:r.fixed).includes(i),off:false})),
     fol:party.map((k,j)=>({k,who:DM_CREW[k].who,p:L.start,from:L.start,sec:0,ph:0,idleT:j*.7}))};
   const fb=DR.bots.find(b=>b.ok);if(fb)fb.follow=true;
-  for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[f.who].W,FOLK_META[f.who].H).then(()=>o[a]=i);i.src=FOLK_META[f.who][a]}}
+  for(const f of DR.fol)if(FOLK_META[f.who]&&!FOLK_IMG[f.who]){const o=FOLK_IMG[f.who]={};loadFolkSheets(f.who,['walk','idle'],o)}
   scene='drain';drBar(true);sfx('open');if(orch)return orBegin();if(pump)return pmBegin();if(arch)return arBegin();drSee();
   drSay(r.tries?'Back in the Drain Lines. The cold is waiting where you left it.':party.includes('maren')?'"Old pipe plans," says Lady Maren, unrolling nothing at all. "In my head. I will draw as we go."':'It smells of rust and old rain. Somewhere ahead, water drips in threes.',5)}
 const drSay=(m,t=3.6)=>{DR.msg=m;DR.msgT=t};
@@ -3529,7 +3532,7 @@ function roomPeople(R,pl){const k=R.k,add=(who,x,y,say,o={})=>{const M=FOLK_META
   const r=mulberry(S.day*31+R.key.length*97+R.key.charCodeAt(R.key.length-2)),n=r()<.3?0:1,who=town.filter(w=>!R.npc.some(o=>o.who===w));
   for(let i=0;i<n&&i<who.length;i++){const g=pl.guest[(r()*pl.guest.length)|0];add(who[i],...g,GUEST[R.type],{stroll:pl.guest,wait:2+r()*5})}}
 function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=>n.who===w)&&Object.keys(FOLK_IMG).length>24)delete FOLK_IMG[w];
-  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};for(const a of ['walk','idle']){const i=new Image();i.onload=()=>fitSheet(i,a==='walk'?8:5,FOLK_META[w].W,FOLK_META[w].H).then(()=>o[a]=i);i.src=FOLK_META[w][a]}}}
+  for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};loadFolkSheets(w,['walk','idle'],o)}}
 // give the city back exactly as it was
 function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
@@ -3624,7 +3627,7 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;
     cx.globalAlpha=s===nr?1:clamp((120-d)/60,0,.75);cx.fillStyle=s===nr?'#F2C14E':'#FAF3E0';cx.strokeStyle='#18181B';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-z);cx.lineTo(x+z*.75,y);cx.lineTo(x,y+z);cx.lineTo(x-z*.75,y);cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=1}
   if(R.say){const g=R.say.who==='gimbal'?R.g:null;drawSay({x:g?g.x:P.x,y:g?g.y:P.y,h:g?58:78,say:[R.say.text],i:0,near:true,lib:true})}
-  else{const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=R.npc.reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of R.npc)if(n!==one)n.near=false;if(one)drawSay(one)}
+  else{const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=R.npc.filter(n=>!n.unseen).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of R.npc)if(n!==one)n.near=false;if(one)drawSay(one)}
   if(R.t<.28){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=`rgba(18,12,24,${1-R.t/.28})`;cx.fillRect(0,0,VW,VH)}}
 
 /* ================= Gimbal at work =================
@@ -4450,8 +4453,9 @@ function loadImages(){const one=(src,ok)=>new Promise(res=>{const i=new Image();
   for(const [k,src] of Object.entries(ART_SRC.common))jobs.push(one(src,i=>ART[k]=i));
   return Promise.all(jobs)}
 // the muggers' sheets are 7 MB and nobody meets a mugger in the first minutes, so they come once the title is up
-function loadMuggers(){const jobs=[];for(const [n,o] of Object.entries(MUG_SRC)){const got=IMGM[n]={};for(const [k,src] of Object.entries(o))jobs.push(new Promise(res=>{const i=new Image();i.onload=()=>{got[k]=i;res()};i.onerror=res;i.src=src}))}
-  return Promise.all(jobs).then(()=>{mugReady=true})}
+function loadMuggers(){const jobs=[];for(const [n,o] of Object.entries(MUG_SRC)){const got=IMGM[n]={};for(const [k,src] of Object.entries(o)){const j=new Promise(res=>loadSheet(src,()=>{},i=>{got[k]=i;res()}));if(k!=='alert')jobs.push(j)}}
+  return Promise.all(jobs).then(()=>{mugReady=true;for(const m of MUG)if(onScreen(m.x,m.y)){m.st='gone';m.t=0}   // nobody pops up in the middle of the picture
+    for(const n of MUG_KINDS)pairFetch(n)})}   // then the holds, so they are here long before they are needed
 // sprite rows are studio directions; screen sector (0=right,1=down-right,...) -> row
 const rowForSector=s=>(10-s)%8;   // mirrored after SWoWanders's test: A walks left, D walks right
 const NOVA_SCALE=.95;
@@ -4482,7 +4486,7 @@ function fitWant(im,f,sw){
 function fitNext(){while(fitBusy<2&&FIT_QUEUE.length){const c=FIT_QUEUE.shift();fitBusy++;fitMake(c).catch(()=>{}).then(()=>{fitBusy--;c.ok();fitTidy();fitNext()})}}
 async function fitMake(c){
   const im=c.im,o={resizeWidth:Math.max(1,Math.round(im.naturalWidth*c.f)),resizeHeight:Math.max(1,Math.round(im.naturalHeight*c.f)),resizeQuality:'high'};
-  let b=null;if(fitFetch)try{b=await createImageBitmap(await(await fetch(im.src)).blob(),o)}catch(e){fitFetch=false}   // from the file itself the browser does all the work beside the game
+  let b=null;if(fitFetch)try{b=await createImageBitmap(await(await fetch(im.src,{signal:AbortSignal.timeout?.(12000)})).blob(),o)}catch(e){fitFetch=false}   // from the file itself the browser does all the work beside the game
   if(!b){await im.decode();b=await createImageBitmap(im,o)}                 // opened from disk, or fetch not allowed. If this fails too, the picture itself goes on being drawn
   c.bmp=b;c.used=performance.now();fitBytes+=b.width*b.height*4}
 // over the limit: let go of the copies nobody has drawn for longest
@@ -4502,11 +4506,19 @@ cx.drawImage=function(im,...a){
 // (The ski run draws no painted city, so it uses rawPattern, which is a little cheaper there.)
 cx.createPattern=(im,r)=>{if(!(im instanceof HTMLImageElement))return rawPattern(im,r);const c=mkCanvas(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);return rawPattern(c,r)};
 // a character sheet, ready at street size (or room size) before it is first drawn. rows and W, H as in blitCell
+// A picture for a character. Phones drop downloads: one that fails, or hangs, is asked for again until it comes or nobody wants it any more.
+// `ready` prepares it (usually fitSheet) and may take 3 seconds at the most: after that the picture is used as it is.
+function loadSheet(src,ready,ok,wanted=()=>true,n=0){const i=new Image();let over=false;
+  const again=()=>{if(over)return;over=true;clearTimeout(t);setTimeout(()=>{if(wanted())loadSheet(src,ready,ok,wanted,n+1)},Math.min(15000,1000*2**n))},t=setTimeout(again,30000);
+  i.onload=()=>{if(over)return;over=true;clearTimeout(t);Promise.race([Promise.resolve(ready(i)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>ok(i))};i.onerror=again;i.src=src}
+const loadFolkSheets=(k,acts,o)=>{for(const a of acts)loadSheet(FOLK_META[k][a],i=>fitSheet(i,a==='walk'?8:5,FOLK_META[k].W,FOLK_META[k].H),i=>o[a]=i,()=>FOLK_IMG[k]===o)};
+// is a person standing here in view? Nobody may appear or disappear where this is true
+const onScreen=(x,y,pad=60)=>Math.abs(x-cam.x)<VW/2/ZOOM+pad&&y>cam.y-VH/2/ZOOM-pad&&y<cam.y+VH/2/ZOOM+pad+90;
 const fitSheet=(im,rows,W,H)=>{const sh=im.naturalHeight/rows,f=DPR*ZOOM*NOVA_SCALE*H/sh;if(f>.95)return im.decode().catch(()=>{});const c=fitWant(im,f,sh*W/H);c.used=performance.now();return c.done};
 // twice a second in a city: whoever is on the screen or about to walk onto it has their sheets ready, so nobody is unpacked in the middle of a step
 function fitAhead(){const hw=VW/2/ZOOM+260,hh=VH/2/ZOOM+260,near=o=>Math.abs(o.x-cam.x)<hw&&Math.abs(o.y-cam.y)<hh,ready=(i,r,M)=>{if(i)fitSheet(i.fresh||i,r,M.W,M.H)};
   for(const n of NPC){const o=near(n)&&FOLK_IMG[n.who],M=FOLK_META[n.who];if(o&&M){ready(o.walk,8,M);ready(o.idle,5,M)}}
-  for(const m of MUG){const o=m.st!=='gone'&&near(m)&&IMGM[m.ty];if(o){ready(o.walk,8,MUG_META[m.ty]);ready(o.idle,8,MUG_META[m.ty])}}
+  for(const m of MUG){const o=m.st!=='gone'&&near(m)&&IMGM[m.ty];if(o){ready(o.walk,8,MUG_META[m.ty]);ready(o.idle,8,MUG_META[m.ty]);const q=PAIR_PIC[m.ty+'_hold'],M=PAIR_META[m.ty+'_hold'];if(q&&q.ok)fitSheet(q.i,M.rows,M.w,M.h)}}
   for(const n of ['walk','idle'])ready(novaSprite(n),8,SPR_META)}
 
 let VW=0,VH=0,DPR=1,ZOOM=1,cam={x:0,y:0};
@@ -4655,8 +4667,7 @@ function render(){
     if(d.cx+d.sw/2<cam.x-hw||d.cx-d.sw/2>cam.x+hw||d.base<cam.y-hh||d.base-d.sh>cam.y+hh)continue;
     const im=d.baked||ART[d.img];if(im){cx.drawImage(im,d.cx-d.sw/2,d.base-d.sh,d.sw,d.sh);drawPieceGlow(CUR,d.img,d.cx-d.sw/2,d.base-d.sh,d.sw,d.cx%89)}}
   while(ai<act.length)act[ai++].go();
-  for(const m of vis)if(m.st==='grab'&&m.kind==='headlock'&&!PAIR)drawHeadlockArm(m);
-  {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}
+  {const near=n=>Math.hypot(P.x-n.x,P.y-n.y),one=NPC.filter(n=>!n.mute&&!n.unseen).reduce((a,n)=>!a||near(n)<near(a)-(a.near?14:0)?n:a,null);for(const n of NPC)if(n!==one)n.near=false;if(one)drawSay(one)}
   drawSmoke();
 }
 // townspeople: src/folk.js moves and draws them; they speak when Nova is close
@@ -4669,7 +4680,7 @@ function drawSay(n){const d=Math.hypot(P.x-n.x,P.y-n.y);if(d>95){n.near=false;re
    many pixels that is. Painted sheets hold twice the detail. An idle sheet with only the first half of a breath is played there and back.
    SHEETS holds the size each sheet had when this page was built. A page left open while the game is updated gets newer sheets than it knows:
    the frame count then comes from the size it knows, so nobody is cut in the wrong place, and the player is asked to refresh. */
-const SHEETS={"gimbal_idle":[8448,1600],"mugger_one_alert":[4752,1680],"mugger_one_idle":[4752,1680],"mugger_one_walk":[3960,1680],"mugger_two_alert":[3168,1424],"mugger_two_idle":[3168,1424],"mugger_two_walk":[2640,1424],"nova_clerk_idle":[4800,1920],"nova_clerk_walk":[3840,1920],"nova_docker_idle":[4800,1920],"nova_docker_walk":[3840,1920],"nova_forge":[2760,1416],"nova_idle":[4800,1920],"nova_local_idle":[4800,1920],"nova_local_walk":[3840,1920],"nova_ski":[4320,1728],"nova_trader_idle":[4800,1920],"nova_trader_walk":[3840,1920],"nova_walk":[3840,1920],"sluggo_alert":[3984,1680],"sluggo_idle":[7304,1680],"sluggo_walk":[3320,1680],"trooper_idle":[4800,1920],"trooper_walk":[3840,1920],"folk/arcade_keeper_idle":[2500,910],"folk/arcade_keeper_walk":[2000,1456],"folk/astronomer_idle":[2950,880],"folk/astronomer_walk":[2360,1408],"folk/baker_idle":[2600,950],"folk/baker_walk":[2080,1520],"folk/bank_teller_cinder_idle":[2250,680],"folk/bank_teller_cinder_walk":[1800,1088],"folk/bank_teller_halfway_idle":[2250,680],"folk/bank_teller_halfway_walk":[1800,1088],"folk/bank_teller_idle":[2250,680],"folk/bank_teller_moss_idle":[2250,680],"folk/bank_teller_moss_walk":[1800,1088],"folk/bank_teller_rime_idle":[2250,680],"folk/bank_teller_rime_walk":[1800,1088],"folk/bank_teller_vesper_idle":[2250,680],"folk/bank_teller_vesper_walk":[1800,1088],"folk/bank_teller_walk":[1800,1088],"folk/bell_founder_idle":[2950,880],"folk/bell_founder_walk":[2360,1408],"folk/bell_ringer_idle":[2800,910],"folk/bell_ringer_walk":[2240,1456],"folk/big_jon_crate_idle":[3000,930],"folk/big_jon_crate_walk":[2400,1488],"folk/big_jon_idle":[3050,930],"folk/big_jon_walk":[2440,1488],"folk/boiler_keeper_idle":[2600,820],"folk/boiler_keeper_walk":[2080,1312],"folk/brother_benny_idle":[3100,850],"folk/brother_benny_walk":[2480,1360],"folk/colony_dockworker_idle":[3050,890],"folk/colony_dockworker_walk":[2440,1424],"folk/crate_flour":[64,63],"folk/desert_alien_townsperson_idle":[2750,740],"folk/desert_alien_townsperson_walk":[2200,1184],"folk/desert_townsperson_a_idle":[2800,860],"folk/desert_townsperson_a_walk":[2240,1376],"folk/desert_townsperson_b_idle":[2500,840],"folk/desert_townsperson_b_walk":[2000,1344],"folk/diver_idle":[2700,830],"folk/diver_walk":[2160,1328],"folk/dorrit_idle":[2650,790],"folk/dorrit_walk":[2120,1264],"folk/dr_teodor_varga_idle":[2800,850],"folk/dr_teodor_varga_walk":[2240,1360],"folk/exchange_broker_cinder_idle":[2650,850],"folk/exchange_broker_cinder_walk":[2120,1360],"folk/exchange_broker_halfway_idle":[2650,850],"folk/exchange_broker_halfway_walk":[2120,1360],"folk/exchange_broker_idle":[2650,850],"folk/exchange_broker_moss_idle":[2650,850],"folk/exchange_broker_moss_walk":[2120,1360],"folk/exchange_broker_rime_idle":[2650,850],"folk/exchange_broker_rime_walk":[2120,1360],"folk/exchange_broker_vesper_idle":[2650,850],"folk/exchange_broker_vesper_walk":[2120,1360],"folk/exchange_broker_walk":[2120,1360],"folk/ferryman_idle":[2800,860],"folk/ferryman_walk":[2240,1376],"folk/hotel_keeper_cinder_idle":[2450,830],"folk/hotel_keeper_cinder_walk":[1960,1328],"folk/hotel_keeper_halfway_idle":[2450,830],"folk/hotel_keeper_halfway_walk":[1960,1328],"folk/hotel_keeper_idle":[2450,830],"folk/hotel_keeper_moss_idle":[2450,830],"folk/hotel_keeper_moss_walk":[1960,1328],"folk/hotel_keeper_rime_idle":[2450,830],"folk/hotel_keeper_rime_walk":[1960,1328],"folk/hotel_keeper_vesper_idle":[2450,830],"folk/hotel_keeper_vesper_walk":[1960,1328],"folk/hotel_keeper_walk":[1960,1328],"folk/ice_townsperson_a_idle":[3600,950],"folk/ice_townsperson_a_walk":[2880,1520],"folk/ice_townsperson_b_idle":[2600,820],"folk/ice_townsperson_b_walk":[2080,1312],"folk/industrial_townsperson_a_idle":[2950,880],"folk/industrial_townsperson_a_walk":[2360,1408],"folk/industrial_townsperson_b_idle":[3000,770],"folk/industrial_townsperson_b_walk":[2400,1232],"folk/ines_marlowe_idle":[2450,780],"folk/ines_marlowe_walk":[1960,1248],"folk/jungle_townsperson_a_idle":[2800,880],"folk/jungle_townsperson_a_walk":[2240,1408],"folk/jungle_townsperson_b_idle":[2800,860],"folk/jungle_townsperson_b_walk":[2240,1376],"folk/lady_maren_idle":[2350,860],"folk/lady_maren_walk":[1880,1376],"folk/lamplighter_idle":[2400,900],"folk/lamplighter_walk":[1920,1440],"folk/lock_keeper_idle":[2800,880],"folk/lock_keeper_walk":[2240,1408],"folk/mother_ansel_idle":[2600,780],"folk/mother_ansel_walk":[2080,1248],"folk/neon_townsperson_a_idle":[2950,880],"folk/neon_townsperson_a_walk":[2360,1408],"folk/neon_townsperson_b_idle":[2500,910],"folk/neon_townsperson_b_walk":[2000,1456],"folk/outfitter_cinder_idle":[2750,810],"folk/outfitter_cinder_walk":[2200,1296],"folk/outfitter_halfway_idle":[2750,810],"folk/outfitter_halfway_walk":[2200,1296],"folk/outfitter_idle":[2750,810],"folk/outfitter_moss_idle":[2750,810],"folk/outfitter_moss_walk":[2200,1296],"folk/outfitter_rime_idle":[2750,810],"folk/outfitter_rime_walk":[2200,1296],"folk/outfitter_vesper_idle":[2750,810],"folk/outfitter_vesper_walk":[2200,1296],"folk/outfitter_walk":[2200,1296],"folk/registrar_idle":[2700,850],"folk/registrar_walk":[2160,1360],"folk/sledge_driver_idle":[3600,950],"folk/sledge_driver_walk":[2880,1520],"folk/station_townsperson_a_idle":[2700,850],"folk/station_townsperson_a_walk":[2160,1360],"folk/station_townsperson_b_idle":[2700,830],"folk/station_townsperson_b_walk":[2160,1328],"folk/surveyor_idle":[2100,760],"folk/surveyor_walk":[1680,1216],"folk/tavern_keeper_cinder_idle":[3250,940],"folk/tavern_keeper_cinder_walk":[2600,1504],"folk/tavern_keeper_halfway_idle":[3250,940],"folk/tavern_keeper_halfway_walk":[2600,1504],"folk/tavern_keeper_idle":[3250,940],"folk/tavern_keeper_moss_idle":[3250,940],"folk/tavern_keeper_moss_walk":[2600,1504],"folk/tavern_keeper_rime_idle":[3250,940],"folk/tavern_keeper_rime_walk":[2600,1504],"folk/tavern_keeper_vesper_idle":[3250,940],"folk/tavern_keeper_vesper_walk":[2600,1504],"folk/tavern_keeper_walk":[2600,1504],"folk/tithe_clerk_cinder_idle":[2550,840],"folk/tithe_clerk_cinder_walk":[2040,1344],"folk/tithe_clerk_halfway_idle":[2550,840],"folk/tithe_clerk_halfway_walk":[2040,1344],"folk/tithe_clerk_idle":[2550,840],"folk/tithe_clerk_moss_idle":[2550,840],"folk/tithe_clerk_moss_walk":[2040,1344],"folk/tithe_clerk_rime_idle":[2550,840],"folk/tithe_clerk_rime_walk":[2040,1344],"folk/tithe_clerk_vesper_idle":[2550,840],"folk/tithe_clerk_vesper_walk":[2040,1344],"folk/tithe_clerk_walk":[2040,1344],"folk/tunneller_idle":[3000,770],"folk/tunneller_walk":[2400,1232],"folk/warden_kess_idle":[2750,900],"folk/warden_kess_walk":[2200,1440],"folk/well_digger_idle":[2700,750],"folk/well_digger_walk":[2160,1200],"folk/will_idle":[2500,820],"folk/will_walk":[2000,1312],"folk/zev_idle":[2700,900],"folk/zev_play":[5184,900],"folk/zev_walk":[2160,1440],"mug/mugger_one_hold":[3924,1040],"mug/mugger_one_hold_clerk":[3924,1040],"mug/mugger_one_hold_docker":[3924,1040],"mug/mugger_one_hold_local":[3924,1040],"mug/mugger_one_hold_trader":[3924,1040],"mug/mugger_one_threat":[3770,1696],"mug/mugger_one_threat_clerk":[3770,1696],"mug/mugger_one_threat_docker":[3770,1696],"mug/mugger_one_threat_local":[3770,1696],"mug/mugger_one_threat_trader":[3770,1696],"mug/mugger_two_hold":[3840,960],"mug/mugger_two_hold_clerk":[3840,960],"mug/mugger_two_hold_docker":[3840,960],"mug/mugger_two_hold_local":[3840,960],"mug/mugger_two_hold_trader":[3840,960],"mug/mugger_two_threat":[3996,1332],"mug/mugger_two_threat_clerk":[3996,1332],"mug/mugger_two_threat_docker":[3996,1332],"mug/mugger_two_threat_local":[3996,1332],"mug/mugger_two_threat_trader":[3996,1332],"mug/sluggo_hold":[3978,1050],"mug/sluggo_hold_clerk":[3978,1050],"mug/sluggo_hold_docker":[3978,1050],"mug/sluggo_hold_local":[3978,1050],"mug/sluggo_hold_trader":[3978,1050],"mug/sluggo_threat":[4000,1470],"mug/sluggo_threat_clerk":[4000,1470],"mug/sluggo_threat_docker":[4000,1470],"mug/sluggo_threat_local":[4000,1470],"mug/sluggo_threat_trader":[4000,1470]};let staleTold=false;
+const SHEETS={"gimbal_idle":[8448,1600],"mugger_one_alert":[4752,1680],"mugger_one_idle":[4752,1680],"mugger_one_walk":[3960,1680],"mugger_two_alert":[3168,1424],"mugger_two_idle":[3168,1424],"mugger_two_walk":[2640,1424],"nova_clerk_idle":[4800,1920],"nova_clerk_walk":[3840,1920],"nova_docker_idle":[4800,1920],"nova_docker_walk":[3840,1920],"nova_forge":[2760,1416],"nova_idle":[4800,1920],"nova_local_idle":[4800,1920],"nova_local_walk":[3840,1920],"nova_ski":[4320,1728],"nova_trader_idle":[4800,1920],"nova_trader_walk":[3840,1920],"nova_walk":[3840,1920],"sluggo_alert":[3984,1680],"sluggo_idle":[7304,1680],"sluggo_walk":[3320,1680],"trooper_idle":[4800,1920],"trooper_walk":[3840,1920],"folk/arcade_keeper_idle":[2500,910],"folk/arcade_keeper_walk":[2000,1456],"folk/astronomer_idle":[2950,880],"folk/astronomer_walk":[2360,1408],"folk/baker_idle":[2600,950],"folk/baker_walk":[2080,1520],"folk/bank_teller_cinder_idle":[2250,680],"folk/bank_teller_cinder_walk":[1800,1088],"folk/bank_teller_halfway_idle":[2250,680],"folk/bank_teller_halfway_walk":[1800,1088],"folk/bank_teller_idle":[2250,680],"folk/bank_teller_moss_idle":[2250,680],"folk/bank_teller_moss_walk":[1800,1088],"folk/bank_teller_rime_idle":[2250,680],"folk/bank_teller_rime_walk":[1800,1088],"folk/bank_teller_vesper_idle":[2250,680],"folk/bank_teller_vesper_walk":[1800,1088],"folk/bank_teller_walk":[1800,1088],"folk/bell_founder_idle":[2950,880],"folk/bell_founder_walk":[2360,1408],"folk/bell_ringer_idle":[2800,910],"folk/bell_ringer_walk":[2240,1456],"folk/big_jon_crate_idle":[3000,930],"folk/big_jon_crate_walk":[2400,1488],"folk/big_jon_idle":[3050,930],"folk/big_jon_walk":[2440,1488],"folk/boiler_keeper_idle":[2600,820],"folk/boiler_keeper_walk":[2080,1312],"folk/brother_benny_idle":[3100,850],"folk/brother_benny_walk":[2480,1360],"folk/colony_dockworker_idle":[3050,890],"folk/colony_dockworker_walk":[2440,1424],"folk/crate_flour":[64,63],"folk/desert_alien_townsperson_idle":[2750,740],"folk/desert_alien_townsperson_walk":[2200,1184],"folk/desert_townsperson_a_idle":[2800,860],"folk/desert_townsperson_a_walk":[2240,1376],"folk/desert_townsperson_b_idle":[2500,840],"folk/desert_townsperson_b_walk":[2000,1344],"folk/diver_idle":[2700,830],"folk/diver_walk":[2160,1328],"folk/dorrit_idle":[2650,790],"folk/dorrit_walk":[2120,1264],"folk/dr_teodor_varga_idle":[2800,850],"folk/dr_teodor_varga_walk":[2240,1360],"folk/exchange_broker_cinder_idle":[2650,850],"folk/exchange_broker_cinder_walk":[2120,1360],"folk/exchange_broker_halfway_idle":[2650,850],"folk/exchange_broker_halfway_walk":[2120,1360],"folk/exchange_broker_idle":[2650,850],"folk/exchange_broker_moss_idle":[2650,850],"folk/exchange_broker_moss_walk":[2120,1360],"folk/exchange_broker_rime_idle":[2650,850],"folk/exchange_broker_rime_walk":[2120,1360],"folk/exchange_broker_vesper_idle":[2650,850],"folk/exchange_broker_vesper_walk":[2120,1360],"folk/exchange_broker_walk":[2120,1360],"folk/ferryman_idle":[2800,860],"folk/ferryman_walk":[2240,1376],"folk/hotel_keeper_cinder_idle":[2450,830],"folk/hotel_keeper_cinder_walk":[1960,1328],"folk/hotel_keeper_halfway_idle":[2450,830],"folk/hotel_keeper_halfway_walk":[1960,1328],"folk/hotel_keeper_idle":[2450,830],"folk/hotel_keeper_moss_idle":[2450,830],"folk/hotel_keeper_moss_walk":[1960,1328],"folk/hotel_keeper_rime_idle":[2450,830],"folk/hotel_keeper_rime_walk":[1960,1328],"folk/hotel_keeper_vesper_idle":[2450,830],"folk/hotel_keeper_vesper_walk":[1960,1328],"folk/hotel_keeper_walk":[1960,1328],"folk/ice_townsperson_a_idle":[3600,950],"folk/ice_townsperson_a_walk":[2880,1520],"folk/ice_townsperson_b_idle":[2600,820],"folk/ice_townsperson_b_walk":[2080,1312],"folk/industrial_townsperson_a_idle":[2950,880],"folk/industrial_townsperson_a_walk":[2360,1408],"folk/industrial_townsperson_b_idle":[3000,770],"folk/industrial_townsperson_b_walk":[2400,1232],"folk/ines_marlowe_idle":[2450,780],"folk/ines_marlowe_walk":[1960,1248],"folk/jungle_townsperson_a_idle":[2800,880],"folk/jungle_townsperson_a_walk":[2240,1408],"folk/jungle_townsperson_b_idle":[2800,860],"folk/jungle_townsperson_b_walk":[2240,1376],"folk/lady_maren_idle":[2350,860],"folk/lady_maren_walk":[1880,1376],"folk/lamplighter_idle":[2400,900],"folk/lamplighter_walk":[1920,1440],"folk/lock_keeper_idle":[2800,880],"folk/lock_keeper_walk":[2240,1408],"folk/mother_ansel_idle":[2600,780],"folk/mother_ansel_walk":[2080,1248],"folk/neon_townsperson_a_idle":[2950,880],"folk/neon_townsperson_a_walk":[2360,1408],"folk/neon_townsperson_b_idle":[2500,910],"folk/neon_townsperson_b_walk":[2000,1456],"folk/outfitter_cinder_idle":[2750,810],"folk/outfitter_cinder_walk":[2200,1296],"folk/outfitter_halfway_idle":[2750,810],"folk/outfitter_halfway_walk":[2200,1296],"folk/outfitter_idle":[2750,810],"folk/outfitter_moss_idle":[2750,810],"folk/outfitter_moss_walk":[2200,1296],"folk/outfitter_rime_idle":[2750,810],"folk/outfitter_rime_walk":[2200,1296],"folk/outfitter_vesper_idle":[2750,810],"folk/outfitter_vesper_walk":[2200,1296],"folk/outfitter_walk":[2200,1296],"folk/registrar_idle":[2700,850],"folk/registrar_walk":[2160,1360],"folk/sledge_driver_idle":[3600,950],"folk/sledge_driver_walk":[2880,1520],"folk/station_townsperson_a_idle":[2700,850],"folk/station_townsperson_a_walk":[2160,1360],"folk/station_townsperson_b_idle":[2700,830],"folk/station_townsperson_b_walk":[2160,1328],"folk/surveyor_idle":[2100,760],"folk/surveyor_walk":[1680,1216],"folk/tavern_keeper_cinder_idle":[3250,940],"folk/tavern_keeper_cinder_walk":[2600,1504],"folk/tavern_keeper_halfway_idle":[3250,940],"folk/tavern_keeper_halfway_walk":[2600,1504],"folk/tavern_keeper_idle":[3250,940],"folk/tavern_keeper_moss_idle":[3250,940],"folk/tavern_keeper_moss_walk":[2600,1504],"folk/tavern_keeper_rime_idle":[3250,940],"folk/tavern_keeper_rime_walk":[2600,1504],"folk/tavern_keeper_vesper_idle":[3250,940],"folk/tavern_keeper_vesper_walk":[2600,1504],"folk/tavern_keeper_walk":[2600,1504],"folk/tithe_clerk_cinder_idle":[2550,840],"folk/tithe_clerk_cinder_walk":[2040,1344],"folk/tithe_clerk_halfway_idle":[2550,840],"folk/tithe_clerk_halfway_walk":[2040,1344],"folk/tithe_clerk_idle":[2550,840],"folk/tithe_clerk_moss_idle":[2550,840],"folk/tithe_clerk_moss_walk":[2040,1344],"folk/tithe_clerk_rime_idle":[2550,840],"folk/tithe_clerk_rime_walk":[2040,1344],"folk/tithe_clerk_vesper_idle":[2550,840],"folk/tithe_clerk_vesper_walk":[2040,1344],"folk/tithe_clerk_walk":[2040,1344],"folk/tunneller_idle":[3000,770],"folk/tunneller_walk":[2400,1232],"folk/warden_kess_idle":[2750,900],"folk/warden_kess_walk":[2200,1440],"folk/well_digger_idle":[2700,750],"folk/well_digger_walk":[2160,1200],"folk/will_idle":[2500,820],"folk/will_walk":[2000,1312],"folk/zev_idle":[2700,900],"folk/zev_play":[5184,900],"folk/zev_walk":[2160,1440],"mug/mugger_one_hold":[3924,1040],"mug/mugger_one_hold_clerk":[3924,1040],"mug/mugger_one_hold_docker":[3924,1040],"mug/mugger_one_hold_local":[3924,1040],"mug/mugger_one_hold_trader":[3924,1040],"mug/mugger_two_hold":[3840,960],"mug/mugger_two_hold_clerk":[3840,960],"mug/mugger_two_hold_docker":[3840,960],"mug/mugger_two_hold_local":[3840,960],"mug/mugger_two_hold_trader":[3840,960],"mug/sluggo_hold":[3978,1050],"mug/sluggo_hold_clerk":[3978,1050],"mug/sluggo_hold_docker":[3978,1050],"mug/sluggo_hold_local":[3978,1050],"mug/sluggo_hold_trader":[3978,1050]};let staleTold=false;
 function sheetSize(img){if(img.known)return img.known;const k=/sprites\/([^?#]+)\.webp/.exec(img.src.slice(0,400)),q=k&&SHEETS[k[1]];img.known=q||[img.width,img.height];
   if(q&&(q[0]!==img.width||q[1]!==img.height)){   // perhaps only an old copy kept by the browser: fetch it once more
     const j=new Image(),told=()=>{if(!staleTold){staleTold=true;toast('This game has just been updated. Save, then refresh the page to get the new version.',9000)}};
@@ -4901,40 +4912,34 @@ function openBrass(){
 }
 
 /* ---------------- muggings played by two characters together ----------------
-   Each mugger has two moves with Nova in the same picture, so hands and bodies really meet:
-   hold (kind 'headlock', a wrestling hold from behind) and threat (a weapon drawn from the belt, a pouch or the jacket).
-   A sheet runs: intro, loop (the struggle), then win and lose, 24 frames a second. Drawn with the mugger on one side and mirrored for the other.
-   sprites/mug/<mugger>_<move>.webp is the pair; <mugger>_<move>_<disguise>.webp is Nova alone in that disguise, drawn over it.
-   Made by art/mugging/ (see README). If a sheet is missing, the older drawing is used. */
-const PAIR_META={"mugger_one_hold":{"w":109,"h":104,"px":70,"py":94,"cols":18,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-45.4,-15.1],"win":[7.3,3,-35.1,-14.5],"lose":[8.8,3.6,-24.1,-10]},"sluggo_hold":{"w":117,"h":105,"px":78,"py":95,"cols":17,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-48.3,-16.3],"win":[7.3,3,-38,-15.7],"lose":[8.8,3.6,-27,-11.2]},"sluggo_threat":{"w":125,"h":105,"px":24,"py":91,"cols":16,"rows":7,"n":102,"loop":[28,60],"end":80,"start":[0,0,65.8,0],"win":[11.1,0,73.2,0],"lose":[0,0,65.8,0]},"mugger_one_threat":{"w":145,"h":106,"px":24,"py":90,"cols":13,"rows":8,"n":102,"loop":[28,60],"end":80,"start":[0,0,68.6,0],"win":[11.1,0,76,0],"lose":[0,0,68.6,0]},"mugger_two_hold":{"w":96,"h":96,"px":57,"py":86,"cols":20,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-36.7,-11.4],"win":[7.3,3,-26.3,-10.9],"lose":[8.8,3.6,-15.3,-6.3]},"mugger_two_threat":{"w":111,"h":111,"px":24,"py":100,"cols":18,"rows":6,"n":102,"loop":[28,60],"end":80,"start":[0,0,59.3,0],"win":[11.1,0,66.7,0],"lose":[0,0,59.3,0]}},PAIR_SRC={"mugger_one_hold":"sprites/mug/mugger_one_hold.webp","mugger_one_hold_clerk":"sprites/mug/mugger_one_hold_clerk.webp","mugger_one_hold_docker":"sprites/mug/mugger_one_hold_docker.webp","mugger_one_hold_local":"sprites/mug/mugger_one_hold_local.webp","mugger_one_hold_trader":"sprites/mug/mugger_one_hold_trader.webp","mugger_one_threat":"sprites/mug/mugger_one_threat.webp","mugger_one_threat_clerk":"sprites/mug/mugger_one_threat_clerk.webp","mugger_one_threat_docker":"sprites/mug/mugger_one_threat_docker.webp","mugger_one_threat_local":"sprites/mug/mugger_one_threat_local.webp","mugger_one_threat_trader":"sprites/mug/mugger_one_threat_trader.webp","mugger_two_hold":"sprites/mug/mugger_two_hold.webp","mugger_two_hold_clerk":"sprites/mug/mugger_two_hold_clerk.webp","mugger_two_hold_docker":"sprites/mug/mugger_two_hold_docker.webp","mugger_two_hold_local":"sprites/mug/mugger_two_hold_local.webp","mugger_two_hold_trader":"sprites/mug/mugger_two_hold_trader.webp","mugger_two_threat":"sprites/mug/mugger_two_threat.webp","mugger_two_threat_clerk":"sprites/mug/mugger_two_threat_clerk.webp","mugger_two_threat_docker":"sprites/mug/mugger_two_threat_docker.webp","mugger_two_threat_local":"sprites/mug/mugger_two_threat_local.webp","mugger_two_threat_trader":"sprites/mug/mugger_two_threat_trader.webp","sluggo_hold":"sprites/mug/sluggo_hold.webp","sluggo_hold_clerk":"sprites/mug/sluggo_hold_clerk.webp","sluggo_hold_docker":"sprites/mug/sluggo_hold_docker.webp","sluggo_hold_local":"sprites/mug/sluggo_hold_local.webp","sluggo_hold_trader":"sprites/mug/sluggo_hold_trader.webp","sluggo_threat":"sprites/mug/sluggo_threat.webp","sluggo_threat_clerk":"sprites/mug/sluggo_threat_clerk.webp","sluggo_threat_docker":"sprites/mug/sluggo_threat_docker.webp","sluggo_threat_local":"sprites/mug/sluggo_threat_local.webp","sluggo_threat_trader":"sprites/mug/sluggo_threat_trader.webp"},PAIR_PIC={},PAIR_SIDE={hold:-1,threat:1},PAIR_FPS=24;
-const PAIR_REACH={headlock:44,threat:58};
-let PAIR=null;   // {m,k,key,side,f,ph:'step'|'intro'|'loop'|'win'|'lose',t,out,kick}
-const pairMove=kind=>kind==='headlock'?'hold':'threat',pairKey=(ty,kind)=>ty+'_'+pairMove(kind);
-function pairPic(k){let q=PAIR_PIC[k];if(!q&&PAIR_SRC[k]){const i=new Image();q=PAIR_PIC[k]={i,ok:false,bad:false};i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>{const m=PAIR_META[k.split('_').slice(0,k.startsWith('sluggo')?2:3).join('_')];
-  if(m&&i.width===m.w*2*m.cols&&i.height===m.h*2*m.rows)q.ok=true;else q.bad=true});i.onerror=()=>{q.bad=true};i.src=PAIR_SRC[k]}return q}
+   Each mugger has a wrestling hold with Nova in the same picture, so hands and bodies really meet.
+   A sheet runs: intro, loop (the struggle), then win and lose, 24 frames a second. Drawn with the mugger on the left and mirrored for the other side.
+   sprites/mug/<mugger>_hold.webp is the pair; <mugger>_hold_<disguise>.webp is Nova alone in that disguise, drawn over it.
+   Made by art/mugging/ (see README). A mugger does not go for Nova until his sheet is here, so no mugging runs without its animation. */
+const PAIR_META={"mugger_one_hold":{"w":109,"h":104,"px":70,"py":94,"cols":18,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-45.4,-15.1],"win":[7.3,3,-35.1,-14.5],"lose":[8.8,3.6,-24.1,-10]},"sluggo_hold":{"w":117,"h":105,"px":78,"py":95,"cols":17,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-48.3,-16.3],"win":[7.3,3,-38,-15.7],"lose":[8.8,3.6,-27,-11.2]},"mugger_two_hold":{"w":96,"h":96,"px":57,"py":86,"cols":20,"rows":5,"n":84,"loop":[14,46],"end":64,"start":[0,0,-36.7,-11.4],"win":[7.3,3,-26.3,-10.9],"lose":[8.8,3.6,-15.3,-6.3]}},PAIR_SRC={"mugger_one_hold":"sprites/mug/mugger_one_hold.webp","mugger_one_hold_clerk":"sprites/mug/mugger_one_hold_clerk.webp","mugger_one_hold_docker":"sprites/mug/mugger_one_hold_docker.webp","mugger_one_hold_local":"sprites/mug/mugger_one_hold_local.webp","mugger_one_hold_trader":"sprites/mug/mugger_one_hold_trader.webp","mugger_two_hold":"sprites/mug/mugger_two_hold.webp","mugger_two_hold_clerk":"sprites/mug/mugger_two_hold_clerk.webp","mugger_two_hold_docker":"sprites/mug/mugger_two_hold_docker.webp","mugger_two_hold_local":"sprites/mug/mugger_two_hold_local.webp","mugger_two_hold_trader":"sprites/mug/mugger_two_hold_trader.webp","sluggo_hold":"sprites/mug/sluggo_hold.webp","sluggo_hold_clerk":"sprites/mug/sluggo_hold_clerk.webp","sluggo_hold_docker":"sprites/mug/sluggo_hold_docker.webp","sluggo_hold_local":"sprites/mug/sluggo_hold_local.webp","sluggo_hold_trader":"sprites/mug/sluggo_hold_trader.webp"},PAIR_PIC={},PAIR_SIDE=-1,PAIR_FPS=24,PAIR_REACH=44;
+let PAIR=null;   // {m,key,side,f,ph:'step'|'intro'|'loop'|'win'|'lose',t,out,kick}
+const pairKey=ty=>ty+'_hold';
+function pairPic(k){let q=PAIR_PIC[k];if(!q&&PAIR_SRC[k]){q=PAIR_PIC[k]={i:null,ok:false};const m=PAIR_META[k.replace(/_hold.*/,'_hold')];
+  loadSheet(PAIR_SRC[k],i=>fitSheet(i,m.rows,m.w,m.h),i=>{q.i=i;q.ok=i.width===m.w*2*m.cols&&i.height===m.h*2*m.rows})}return q}   // another size: this page is older than the pictures
 const pairGuise=()=>{const g=S&&S.guise&&S.guise.on;return g&&PAIR_SRC['sluggo_hold_'+g]?g:null};
-// asked for when a mugger notices Nova, so it is there by the time he arrives
-function pairFetch(ty,kinds=['headlock','threat']){const g=pairGuise();for(const k in PAIR_PIC)if(PAIR_PIC[k].bad)delete PAIR_PIC[k];   // a dropped connection gets another try
-  for(const k of kinds){pairPic(pairKey(ty,k));if(g)pairPic(pairKey(ty,k)+'_'+g)}}
-const pairState=(ty,kind)=>{const a=pairPic(pairKey(ty,kind)),g=pairGuise(),b=g?pairPic(pairKey(ty,kind)+'_'+g):null;return!a||a.bad?'none':a.ok&&(!b||b.ok||b.bad)?'ready':'coming'};
-// where the mugger stands (index 2,3) for a move on a side, in the street
-function pairSpot(ty,kind,side,at='start'){const m=PAIR_META[pairKey(ty,kind)];if(!m)return null;const f=side===PAIR_SIDE[pairMove(kind)]?1:-1,q=m[at];return{x:P.x+q[2]*f*NOVA_SCALE,y:P.y+q[3]*NOVA_SCALE,nx:P.x+q[0]*f*NOVA_SCALE,ny:P.y+q[1]*NOVA_SCALE}}
-const pairFree=(ty,kind,side)=>{const s=pairSpot(ty,kind,side);if(!s)return false;for(let i=2;i<=6;i++)if(blockedPx(P.x+(s.x-P.x)*i/6,P.y+(s.y-P.y)*i/6))return false;return true};
-// the wanted move on his own side of Nova if there is room; else his other move; else the other side
-function pairPlan(m,kind){const near=m.x>=P.x?1:-1,other=kind==='headlock'?'threat':'headlock';for(const s of [near,-near])for(const k of [kind,other])if(pairFree(m.ty,k,s))return{kind:k,side:s};return null}
-function pairStart(m,kind,side){
-  const st=pairState(m.ty,kind);if(st==='none')return false;const s=pairSpot(m.ty,kind,side);
-  PAIR={m,kind,key:pairKey(m.ty,kind),side,f:0,ph:'step',t:0,out:null,kick:0};
-  P.sector=kind==='threat'?(side>0?1:3):(side>0?3:1);   // he meets a weapon face to face; a hold comes from behind
-  m.was=m.st;m.path=[{x:s.x,y:s.y}];return true}
+// the pictures for this mugger and what Nova is wearing: asks for them, and says if they are all here
+function pairFetch(ty){const g=pairGuise();return[pairKey(ty),g&&pairKey(ty)+'_'+g].filter(Boolean).map(pairPic)}
+const pairReady=ty=>pairFetch(ty).every(q=>q&&q.ok);
+// where the mugger stands (index 2,3) on a side of Nova, in the street
+function pairSpot(ty,side,at='start'){const m=PAIR_META[pairKey(ty)];if(!m)return null;const f=side===PAIR_SIDE?1:-1,q=m[at];return{x:P.x+q[2]*f*NOVA_SCALE,y:P.y+q[3]*NOVA_SCALE,nx:P.x+q[0]*f*NOVA_SCALE,ny:P.y+q[1]*NOVA_SCALE}}
+const pairFree=(ty,side)=>{const s=pairSpot(ty,side);if(!s)return false;for(let i=2;i<=6;i++)if(blockedPx(P.x+(s.x-P.x)*i/6,P.y+(s.y-P.y)*i/6))return false;return true};
+// his own side of Nova if there is room, else the other, else 0: never inside a wall
+function pairPlan(m){const near=m.x>=P.x?1:-1;return pairFree(m.ty,near)?near:pairFree(m.ty,-near)?-near:0}
+function pairStart(m,side){const s=pairSpot(m.ty,side);
+  PAIR={m,key:pairKey(m.ty),side,f:0,ph:'step',t:0,out:null,kick:0};P.sector=side>0?3:1;   // a hold comes from behind
+  m.was=m.st;m.path=[{x:s.x,y:s.y}]}
 function pairEnd(r){if(PAIR)PAIR.out=r==='win'||r==='smoke'?'win':'lose'}
 function pairStep(dt){const q=PAIR,m=q.m,M=PAIR_META[q.key];q.t+=dt;q.kick=Math.max(0,q.kick-dt*3);
   if(!q.out&&!(wig&&wig.live))q.out='win';   // the escape panel was closed some other way: let Nova go
   if(q.ph==='step'){   // the last step or two into place, with his walk
-    const there=!m.path||!m.path.length||mugWalk(m,SPEED*1.15,dt);
-    if(there||q.t>.7){const s=pairSpot(m.ty,q.kind,q.side);m.x=s.x;m.y=s.y;m.path=null;m.moving=false;m.sector=q.side>0?3:1;m.face=-q.side;
-      const st=pairState(m.ty,q.kind);if(st==='ready'){q.ph='intro';q.f=0;q.pic=pairPic(q.key);const g=pairGuise();q.over=g?pairPic(q.key+'_'+g):null}
-      else if(q.out||st==='none'||q.t>2){pairDone(null)}}
+    const g=m.path&&m.path[0],there=!g||mugWalk(m,Math.max(SPEED*1.15,Math.hypot(g.x-m.x,g.y-m.y)/Math.max(dt,.55-q.t)),dt);   // as fast as it takes to be there in half a second: no jump
+    if(there){const s=pairSpot(m.ty,q.side);m.x=s.x;m.y=s.y;m.path=null;m.moving=false;m.sector=q.side>0?3:1;m.face=-q.side;
+      if(pairReady(m.ty)){q.ph='intro';q.f=0;[q.pic,q.over]=pairFetch(m.ty)}else if(q.out)pairDone(null)}
     return}
   const [a,b]=M.loop;let v=dt*PAIR_FPS*(q.ph==='loop'?1+.6*q.kick:1);
   if(q.ph==='intro'){if(q.out)v*=1.8;q.f+=v;if(q.f>=a)q.ph='loop'}
@@ -4945,34 +4950,28 @@ function pairStep(dt){const q=PAIR,m=q.m,M=PAIR_META[q.key];q.t+=dt;q.kick=Math.
   }else if(q.ph==='win'||q.ph==='lose'){q.f+=v;if(q.f>=M.end)pairDone(q.ph)}
 }
 // both step out of the picture just where it leaves them
-function pairDone(at){const q=PAIR,m=q.m;PAIR=null;if(at){const s=pairSpot(m.ty,q.kind,q.side,at),px=P.x,py=P.y;if(!blockedPx(s.nx,s.ny)){P.x=s.nx;P.y=s.ny}
+function pairDone(at){const q=PAIR,m=q.m;PAIR=null;if(at){const s=pairSpot(m.ty,q.side,at),px=P.x,py=P.y;if(!blockedPx(s.nx,s.ny)){P.x=s.nx;P.y=s.ny}
     let u=1;while(u>0&&blockedPx(px+(s.x-px)*u,py+(s.y-py)*u))u-=.1;m.x=px+(s.x-px)*u;m.y=py+(s.y-py)*u}
   else if(blockedPx(m.x,m.y)){m.x=P.x;m.y=P.y}
-  if(q.out||!(wig&&wig.live)){m.st='flee';m.t=0;m.a=1}}
+  if(q.out||!(wig&&wig.live)){m.st='flee';m.t=0}}
 const pairOn=()=>PAIR&&PAIR.ph!=='step';
 function drawPair(){const q=PAIR,M=PAIR_META[q.key];let f=Math.floor(q.f);
   if(q.ph==='intro')f=Math.min(f,M.loop[0]-1);else if(q.ph==='loop')f=Math.max(M.loop[0],Math.min(f,M.loop[1]-1));else{f=Math.min(f,M.end);if(q.ph==='lose')f+=M.end-M.loop[1]+1}
-  const s=NOVA_SCALE,w=M.w*2,h=M.h*2,sx=f%M.cols*w,sy=Math.floor(f/M.cols)*h;cx.save();cx.translate(P.x,P.y);if(q.side!==PAIR_SIDE[pairMove(q.kind)])cx.scale(-1,1);cx.imageSmoothingEnabled=true;
+  const s=NOVA_SCALE,w=M.w*2,h=M.h*2,sx=f%M.cols*w,sy=Math.floor(f/M.cols)*h;cx.save();cx.translate(P.x,P.y);if(q.side!==PAIR_SIDE)cx.scale(-1,1);cx.imageSmoothingEnabled=true;
   for(const p of [q.pic,q.over])if(p&&p.ok)cx.drawImage(p.i,sx,sy,w,h,-M.px*s,-M.py*s,M.w*s,M.h*s);cx.restore()}
-// what is said: one line for each mugger and move
+// what is said
 const PAIR_SAY={
-  mugger_two_headlock:`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`,
-  mugger_one_headlock:`Scaly arms clamp round Nova from behind: "Empty your pockets and I let go."`,
-  sluggo_headlock:`Nova's boots leave the ground: "Kick all you like. Credits or cargo, then I put you down."`,
-  mugger_two_threat:`The mugger slides a crowbar off his belt and taps it on his palm: "Credits or cargo. Your pick."`,
-  mugger_one_threat:`The mugger snaps open a crackling stun prod: "Credits or cargo, or you take a nap."`,
-  sluggo_threat:`The mugger draws a padded cosh from inside his jacket: "Nothing personal. Credits or cargo."`};
+  mugger_two:`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`,
+  mugger_one:`Scaly arms clamp round Nova from behind: "Empty your pockets and I let go."`,
+  sluggo:`Nova's boots leave the ground: "Kick all you like. Credits or cargo, then I put you down."`};
 const PAIR_WIN={
-  mugger_two_headlock:'Nova drops his weight, twists out of the headlock, and the mugger bolts into an alley.',
-  mugger_one_headlock:'Nova drops his weight, slips under the scaly arms, and the mugger bolts into an alley.',
-  sluggo_headlock:'Nova kicks free, lands on his feet, and the mugger lumbers off into an alley.',
-  mugger_two_threat:'Nova knocks the crowbar aside and shoves. The mugger loses his nerve and runs.',
-  mugger_one_threat:'Nova knocks the prod aside and shoves. The mugger loses his nerve and runs.',
-  sluggo_threat:'Nova knocks the cosh aside and shoves. The mugger loses his nerve and runs.'};
+  mugger_two:'Nova drops his weight, twists out of the headlock, and the mugger bolts into an alley.',
+  mugger_one:'Nova drops his weight, slips under the scaly arms, and the mugger bolts into an alley.',
+  sluggo:'Nova kicks free, lands on his feet, and the mugger lumbers off into an alley.'};
 
 /* ---------------- street muggers + escaping a mugger ---------------- */
 // Muggers walk the risky streets (Warehouse and Residential). If Nova comes close they notice him,
-// give chase for a few seconds, and grab him (headlock) or threaten him with a stun prod.
+// give chase for a few seconds, and take him in a wrestling hold (src/mugging.js). They carry no weapons (2026-12-29: a hold is something to wiggle out of).
 // While Nova is on their streets they prowl his way. A chase opens with a short sprint about as fast as Nova, then
 // settles below his walking speed (unless he is bruised), so a head start gets away; reaching a safe street ends a chase.
 const MUG_N=3,MUG_WALK=34,MUG_PROWL=62,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6,MUG_DASH=1.1,MUG_DASH_S=1.2;   // a gentle sprint: PAIR_REACH already lets him start from further off
@@ -4989,8 +4988,8 @@ function mugLeg(m,hunt){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
     else{const q=hunt?Math.atan2(dy,dx)+(Math.random()-.5)*(.6+i*.12):Math.random()*7,r=MUG_LEG*(.4+Math.random()*.6);x=m.x+Math.cos(q)*r;y=m.y+Math.sin(q)*r}
     if(!blockedPx(x,y)&&riskyAt(x,y))return findPath(m.x,m.y,x,y,2500)}
   return null}
-function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s)return null;
-  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
+function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s||far>420&&onScreen(s.x,s.y))return null;
+  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,side:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
 // spread the kinds: the next mugger is the kind seen least on the street right now
 function pickMugKind(){if(!MUG_KINDS.length)return null;const c=k=>MUG.filter(o=>o.ty===k&&o.st!=='gone').length;
   const ks=[...MUG_KINDS].sort(()=>Math.random()-.5);return ks.reduce((a,b)=>c(b)<c(a)?b:a)}
@@ -5013,87 +5012,46 @@ function stepMuggers(dt){
   const held=wig&&wig.live;let planned=false;   // one new route a frame at most, to stay light on phones
   for(let i=0;i<MUG.length;i++){const m=MUG[i];m.t+=dt;if(!m.moving)m.idleT=(m.idleT||0)+dt;
     if(m.was!==m.st){m.was=m.st;m.path=null;m.repath=0}   // a route belongs to what he was doing
-    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
+    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=13}continue}
     if(m.st==='grab'){
       if(PAIR&&PAIR.m===m){pairStep(dt);continue}
-      if(m.kind==='headlock'){m.x=P.x-m.side*13;m.y=P.y-6;m.face=m.side}
-      else{m.x=P.x+m.side*36;m.y=P.y+3;m.face=-m.side}
       m.moving=false;continue}
     if(m.st==='flee'){m.repath-=dt;if((!m.path||!m.path.length)&&m.repath<=0){m.repath=.5;m.path=fleePath(m)}
-      mugWalk(m,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
+      mugWalk(m,SPEED*1.25,dt);   // he runs right out of the picture; if he can't, he slows to a walk and keeps to himself. Nobody fades away
+      if(!onScreen(m.x,m.y)){m.st='gone';m.t=0;m.moving=false}else if(m.t>9){m.st='walk';m.t=0;m.moving=false;m.shy=25}continue}
     const dN=Math.hypot(P.x-m.x,P.y-m.y);
     if(held&&m.st!=='walk')m.st='walk';
-    if(m.st==='walk'){const hunt=!wig&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
+    if(m.st==='walk'){if(m.shy>0)m.shy-=dt;const hunt=!wig&&!(m.shy>0)&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
       if(!m.path||!m.path.length){m.moving=false;m.rest=(m.rest||0)-dt*(hunt?2.5:1);
         if(m.rest<=0&&!planned){planned=true;m.path=mugLeg(m,hunt);m.hunt=hunt;m.legs=(m.legs||0)+1;m.rest=!m.path?.3:hunt||m.legs%3?0:.8+Math.random()*1.8}}
       else if(hunt&&!m.hunt&&!planned){planned=true;m.path=mugLeg(m,true);m.hunt=true}   // word gets round: Nova is on their street
       else{if(!hunt)m.hunt=false;mugWalk(m,m.hunt?MUG_PROWL:MUG_WALK,dt)}
-      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
-        m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;m.plan=Math.random()<.5?'headlock':'threat';pairFetch(m.ty);sfx('alarm')}
+      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&pairReady(m.ty)&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
+        m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;sfx('alarm')}
     }else if(m.st==='notice'){m.moving=false;m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0}}
     else if(m.st==='chase'){
       if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.moving=false;m.rest=1.2;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
-      if(dN<MUG_GRAB||dN<PAIR_REACH[m.plan]&&Math.abs(P.y-m.y)<26&&pairFree(m.ty,m.plan,m.x>=P.x?1:-1)){startMugging(m.plan,m);continue}
+      if((dN<MUG_GRAB||dN<PAIR_REACH&&Math.abs(P.y-m.y)<26)&&pairReady(m.ty)&&pairPlan(m)){startMugging(m);continue}
       m.repath-=dt;
       if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y,5000);if(p&&p.length)m.path=p}
       const own=(MUG_TYPE[m.ty]||{}).chase||.84;mugWalk(m,SPEED*(m.t<MUG_DASH_S?MUG_DASH*own/.84:own),dt);
     }
   }
 }
-function drawHood(m){if(!mugReady)return;
-  if(drawMugSprite(m))return;
-  const t=m.walkT*7,sw=m.moving?Math.sin(t)*7:0,bob=m.moving?Math.abs(Math.cos(t))*-2:0,f=m.face;
-  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0;
-  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
-  cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,14,5,0,0,7);cx.fill();
-  cx.strokeStyle='#18181B';cx.lineCap='round';
-  // legs
-  cx.lineWidth=6;cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
-  cx.lineWidth=3;cx.strokeStyle='#2b2233';cx.beginPath();cx.moveTo(-4,-28+bob);cx.lineTo(-4+sw,-2);cx.moveTo(4,-28+bob);cx.lineTo(4-sw,-2);cx.stroke();
-  // hooded coat
-  cx.translate(0,bob);cx.fillStyle='#3a2448';cx.strokeStyle='#18181B';cx.lineWidth=3;
-  cx.beginPath();cx.moveTo(-13,-22);cx.lineTo(-14,-46);cx.quadraticCurveTo(-16,-70,0,-74);cx.quadraticCurveTo(16,-70,14,-46);cx.lineTo(13,-22);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle='#18181B';cx.beginPath();cx.ellipse(f*3,-61,8,7,0,0,7);cx.fill();
-  cx.fillStyle='#D93829';cx.fillRect(f*3-6,-63,4,2);cx.fillRect(f*3+2,-63,4,2);
-  // threat: arm out with a crackling stun prod
-  if(m.st==='grab'&&m.kind==='threat'){
-    cx.lineWidth=6;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*8,-44);cx.lineTo(f*22,-50);cx.stroke();
-    cx.lineWidth=3;cx.strokeStyle='#3a2448';cx.stroke();
-    cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-50);cx.lineTo(f*38,-55);cx.stroke();
-    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*39,-55,3.5,0,7);cx.fill();
-    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
-    for(let k=0;k<3;k++){let x=f*39,y=-55;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
-  }
-  if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-82);cx.fillText('!',0,-82)}
-  cx.restore();
-}
+function drawHood(m){if(mugReady)drawMugSprite(m)}
 function drawMugSprite(m){
   const mt=MUG_META[m.ty],im=IMGM[m.ty];if(!mt||!im||!im.walk||!im.idle)return false;
-  const shake=m.st==='grab'?Math.sin(performance.now()/40)*1.2:0,f=m.face,s=NOVA_SCALE;
+  const f=m.face,s=NOVA_SCALE;
   if(m.st==='grab'||m.st==='notice')m.sector=f>0?0:4;
   const row=rowForSector(m.sector);let img,fr;
   if(m.moving){img=im.walk;fr=Math.floor(m.ph*mt.walkFrames)%mt.walkFrames}
   else if((m.st==='notice'||m.st==='grab')&&im.alert&&mt.alertFrames){img=im.alert;fr=Math.floor(m.t*mt.fps)%mt.alertFrames}   // spotted Nova: eyes go wide
   else{img=im.idle;fr=Math.floor(m.idleT*mt.fps)%mt.idleFrames;if(mt.idleMap)fr=mt.idleMap[fr]}   // the sheet holds each different drawing once
-  cx.save();cx.globalAlpha=m.a;cx.translate(m.x+shake,m.y);
+  cx.save();cx.translate(m.x,m.y);
   cx.fillStyle='rgba(24,24,27,.35)';cx.beginPath();cx.ellipse(0,0,19,7,0,0,7);cx.fill();
   blitCell(img,fr,row,8,mt.W,mt.H,-mt.pivot.x*s,-mt.pivot.y*s,mt.W*s,mt.H*s);
-  if(m.st==='grab'&&m.kind==='threat'&&!PAIR){   // no sheet: stun prod held out from the hand
-    cx.lineCap='round';cx.lineWidth=4;cx.strokeStyle='#18181B';cx.beginPath();cx.moveTo(f*20,-40);cx.lineTo(f*40,-50);cx.stroke();
-    cx.fillStyle='#2FD3C8';cx.beginPath();cx.arc(f*41,-50,3.5,0,7);cx.fill();
-    cx.strokeStyle='#bff7f2';cx.lineWidth=1.5;cx.beginPath();
-    for(let k=0;k<3;k++){let x=f*41,y=-50;cx.moveTo(x,y);for(let j=0;j<3;j++){x+=f*(2+Math.random()*4);y+=(Math.random()-.5)*9;cx.lineTo(x,y)}}cx.stroke();
-  }
   if(m.st==='notice'||m.st==='chase'&&m.t<.4){cx.fillStyle='#E5A93B';cx.strokeStyle='#18181B';cx.lineWidth=3;cx.font='900 24px system-ui,sans-serif';cx.textAlign='center';cx.strokeText('!',0,-104);cx.fillText('!',0,-104)}
   cx.restore();return true;
-}
-function drawHeadlockArm(m){
-  // arm over Nova's neck, drawn after Nova
-  const s=m.side,y=P.y-57+Math.sin(performance.now()/40)*1;
-  cx.save();cx.lineCap='round';cx.strokeStyle='#18181B';cx.lineWidth=8;
-  cx.beginPath();cx.moveTo(P.x-s*12,y-4);cx.quadraticCurveTo(P.x,y+6,P.x+s*11,y-1);cx.stroke();
-  const ty=MUG_TYPE[m.ty];cx.strokeStyle=ty&&IMGM[m.ty]?ty.arm:'#3a2448';cx.lineWidth=4;cx.stroke();
-  cx.fillStyle='#18181B';cx.beginPath();cx.arc(P.x+s*12,y-1,4,0,7);cx.fill();cx.restore();
 }
 function drawSmoke(){for(const f of FX){const k=f.t/f.life;cx.save();cx.globalAlpha=(1-k)*.85;cx.fillStyle='#d9d4e6';cx.strokeStyle='#18181B';cx.lineWidth=2;
   for(let i=0;i<7;i++){const a=i*0.9,r=(14+30*k)*(0.7+0.3*Math.sin(i*2.1));cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-36+Math.sin(a)*r*.6,10+20*k,0,7);cx.fill();cx.stroke()}cx.restore()}}
@@ -5102,18 +5060,15 @@ function escOn(){return!!wig}
 function showEsc(html){const e=$('esc');e.innerHTML=html;e.classList.add('on')}
 let escHideT=0;
 function hideEsc(){clearTimeout(escHideT);$('esc').classList.remove('on');$('esc').innerHTML='';wig=null}
-function startMugging(kind,m){
+function startMugging(m){
   if(PAIR||wig&&wig.live)return;
-  kind=kind||(Math.random()<.5?'headlock':'threat');
-  if(!m){m=MUG.find(o=>o.st!=='gone'&&o.st!=='flee');if(!m){m=newMugger(0)||{x:P.x+30,y:P.y,st:'walk',t:0,face:-1,walkT:0,a:1};MUG.push(m)}}
+  if(!m){m=MUG.find(o=>o.st!=='gone'&&o.st!=='flee');if(!m){m=newMugger(0)||{x:P.x+30,y:P.y,st:'walk',t:0,face:-1,walkT:0,ty:pickMugKind(),sector:2,ph:0,idleT:0};MUG.push(m)}}
   S.lastMug=S.walked;keys.clear();P.path=null;P.goal=null;
-  const plan=pairPlan(m,kind);if(plan)kind=plan.kind;   // never inside a wall
-  m.st='grab';m.t=0;m.kind=kind;m.side=plan?plan.side:m.x>=P.x?1:-1;m.a=1;
-  if(!pairStart(m,kind,m.side)){if(kind==='threat')P.sector=m.side>0?0:4;if(kind==='threat'&&blockedPx(P.x+m.side*36,P.y+3)&&!blockedPx(P.x-m.side*36,P.y+3))m.side=-m.side}
+  const near=m.x>=P.x?1:-1;m.st='grab';m.t=0;m.side=pairPlan(m)||near;pairStart(m,m.side);
   for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.moving=false}
   sfx('alarm');
-  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m,first};
-  const say=PAIR&&PAIR_SAY[m.ty+'_'+kind]||(kind==='headlock'?`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`:`A mugger jabs a crackling stun prod at Nova: "Credits or cargo, or you take a nap."`);
+  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,m,first};
+  const say=PAIR_SAY[m.ty];
   showEsc(`<div class="eh"><b class="h">Escape the mugger!</b><span class="small">${SET.easyWiggle?'Slow motion':'←/→ or A/D, alternate'}</span></div>
   <p class="es">${say}${first?` <b>${TOUCH?"Tap ◀ then ▶":"Press ← then →"}, over and over, to pull him to the teal end.</b>`:""}</p>
   <div class="row er"><button class="wbtn" id="wl" aria-label="Pull left">◀</button><div class="wig" aria-hidden="true"><i id="wigK"></i></div><button class="wbtn" id="wr" aria-label="Pull right">▶</button></div>
@@ -5132,8 +5087,8 @@ function startMugging(kind,m){
 function wigPress(d){if(!wig||!wig.live||d===wig.last)return;wig.last=d;wig.pos+=S.gear.baton?.08:.055;if(PAIR)PAIR.kick=1;sfx('wig')}
 function endWig(r){
   if(!wig||!wig.live)return;
-  wig.live=false;const m=wig.m,hl=wig.kind==='headlock';let msg;
-  if(r==='win'){S.stats.escaped++;msg=PAIR&&PAIR_WIN[m.ty+'_'+wig.kind]?PAIR_WIN[m.ty+'_'+wig.kind]:hl?'Nova drops his weight, twists out of the headlock, and the mugger bolts into an alley.':'Nova knocks the prod aside. The mugger loses his nerve and runs.';sfx('reward')}
+  wig.live=false;const m=wig.m;let msg;
+  if(r==='win'){S.stats.escaped++;msg=PAIR_WIN[m.ty];sfx('reward')}
   else if(r==='bribe'){msg=`Nova hands over ${BRIBE} credits. The mugger counts them and vanishes.`;sfx('coin')}
   else if(r==='smoke'){S.stats.escaped++;msg='A smoke pellet pops. By the time it clears, Nova is out of reach.';FX.push({x:P.x,y:P.y,t:0,life:1.6});sfx('reward')}
   else{S.stats.mugged++;S.bruised=true;sfx('lose');
