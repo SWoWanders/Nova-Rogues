@@ -25,6 +25,8 @@ s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(sr
 s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'gimbal.js')).read())
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
 s=s.replace('/*__GLOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow.js')).read())
+s=s.replace('/*__KARAOKE_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'karaoke.js')).read())
+s=s.replace('/*__THEME_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'theme.js')).read())
 load=lambda p:json.load(open(os.path.join(root,p)))
 SMALL=24000   # pictures under this many bytes go inside the page: an artifact version holds at most 512 files
 def bare(f):   # a WebP without the content-credentials label that the shared folder adds to it (about 6 KB)
@@ -40,6 +42,7 @@ def url(p):
 def put(k,v):
     global s
     assert k in s,k; s=s.replace(k,v)
+put('__THEME__','data:audio/mpeg;base64,'+base64.b64encode(open(os.path.join(root,'music/nova-rogues-theme.mp3'),'rb').read()).decode() if single else 'music/nova-rogues-theme.mp3')
 meta=load('sprites/nova_meta.json');meta.pop('palette',None)
 put('__META__',json.dumps(meta));put('__WALK__',url('sprites/nova_walk.webp'));put('__IDLE__',url('sprites/nova_idle.webp'))
 mm,ms={},{}
