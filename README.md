@@ -7,7 +7,7 @@ Open it in any modern browser (double-click), or host it on GitHub Pages as-is.
 Every update to the game builds an Android APK and a portable Windows .exe on GitHub's free servers and posts both under [Releases](https://github.com/SWoWanders/Nova-Rogues/releases/latest). The wrappers are in `android-app/` and `windows-app/` (README in each), and the build is `.github/workflows/android-apk.yml`. The game files need no changes for it. Each app keeps its own saves, so move one over with the menu's save export and import.
 
 ## What is in it (built and tested)
-- Title: New Game (seed shown), Continue (shows the day), Import save.
+- Title: New Game (seed shown), Continue (shows the day), Import save, Sing along, Music on/off (the theme song plays here).
 - Hollow Rock Starport city, top-down, laid out after Art Bible plate 12: Starport, Market, Tithe/Citadel, Warehouse and Residential districts, canal with two bridges, Merry Lark on its pad. Painted Rim Dust ground, cut-paper buildings (cream/ink, hard offset shadows).
 - Movement: tap/click a spot or a building (walks there by pathfinding, ~200 ms destination sparkle, no line), or WASD/arrows. E/Space or the big button acts at a door. Esc opens the menu / closes windows.
 - Nova sprite: rendered from `characters/nova/nova_v3_rigged.glb` through the Cel Studio. Walk = 4 key poses (Pass, Step A, Pass mirrored, Step B) blended with a smooth spline into 20 frames per stride at 24 fps, 8 directions. Idle breathing 48 frames at 24 fps. Walk speed is matched to the stride so feet don't skate (side views).
@@ -407,3 +407,12 @@ Measured in Chrome with a phone-sized screen and no real graphics chip: the game
 - Movement is a smooth function of the clock, with no steps and no hard flashing. A device set to "reduce motion" gets it standing still. Nothing is saved, so the save version is unchanged.
 - Still not moving: the full-page story paintings (such as Lamplight Hall's hearth), lit windows on buildings, and the merry-go-round on Halfway Station, which would need new frames rather than light.
 - Tests: `node src/test_glow.js <html> <shots> <desk|phone> [cities]` holds the clock and checks that the fire moves and the floor beside it does not. Not tried on a real phone.
+
+## Theme song and sing along (2026-12-29)
+- `music/nova-rogues-theme.mp3` is SWoWanders's main theme (34 seconds, sung). It loops on the title screen. New Game and Continue let the pass that is playing finish, then the town music comes in. If New Game is the very first tap, before the browser allows any sound, the theme plays through once. `src/theme.js` has the rules.
+- **Sing along**, on the title screen, fills the screen with the lyrics. They crawl upward, each word lights up as it is sung and a star hops from word to word. The title's own panel shows the line being sung whenever the theme plays.
+- `src/karaoke.js` is made for more songs: add an entry to `SING` with a clock, a way to play it, and its lines written as `4.00 Nova 5.08 Rogues! 5.75` (the second each word starts, then the end). `singOpen('name')` opens it.
+- The word times were read from the recording's spectrogram and checked with a speech aligner, not by ear.
+- A device set to "reduce motion" gets the words without the tilt, the crawl or the hop. The words wait for wireless headphones where the browser reports their delay.
+- Opened by double-click from a folder, browsers block the song file, so the older music plays instead. On the website and in the apps it works.
+- Test: `node src/test_theme.js <http address> <shots> <desk|phone>`. Not checked: real phones, sound by ear.
