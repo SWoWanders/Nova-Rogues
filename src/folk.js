@@ -6,7 +6,7 @@ const FOLK_OF={hollow:{npc_a:'desert_townsperson_a',npc_b:'desert_townsperson_b'
   cinder:{npc_a:'industrial_townsperson_a',npc_b:'industrial_townsperson_b'},vesper:{npc_a:'neon_townsperson_a',npc_b:'neon_townsperson_b'},halfway:{npc_a:'station_townsperson_a',npc_b:'station_townsperson_b'}};
 /* Shopkeepers take the air outside their own shops. [building, who, [lines]]; `*` stands for a role that looks different in every city. */
 const KEEP_SAY={teller:'I count everything twice. It is not distrust. It is a hobby.',broker:'Buy when they frown, sell when they grin. That is the whole trade.',hotel:'Clean sheets, thick walls, no questions. In that order.',
-  outfitter:'Nothing I sell will hurt anybody. That is the point of the shop.',tavern:'First rule of my bar: whoever starts it, sweeps it.',clerk:'I am on my break. It is four minutes long. I have a form that says so.'};
+  outfitter:'Will it hurt? Of course it will hurt. They wake up sore, but they wake up.',tavern:'First rule of my bar: whoever starts it, sweeps it.',clerk:'I am on my break. It is four minutes long. I have a form that says so.'};
 const KEEPERS={
   hollow:{parts:['dorrit',['Hmm hm hmmm. Oh! Sorry. I hum when I think. I think a lot.','Bring me something broken. Fixed things are boring.']],clinic:['dr_teodor_varga',['Eleven patients, one chair. So I am having my break standing up.','If you find Medicine out there, find some more on the way back.']],
     school:['ines_marlowe',['Forty children, and every one of them can draw your ship from memory.','Today was fractions. We cut up one bun forty ways. Nobody complained.']],food:['mother_ansel',['Have you eaten? That was not really a question.','I can feed ten people on nothing. Give me something and I can feed fifty.']],

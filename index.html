@@ -217,6 +217,7 @@ const GOODS=[
   {id:'fuel',name:'Fuel',col:'#E5A93B'},
   {id:'parts',name:'Parts',col:'#3FA7D6'},
   {id:'medicine',name:'Medicine',col:'#F7A1A1'}];
+const OUTFITTERS='Outfitters';   // the shop's name, on every sign and page: change it here only
 const MARKETS={
   hollow:{name:'Hollow Rock Starport',short:'Hollow Rock',base:{food:14,fuel:13,parts:7,medicine:34},
     rumours:['Dockhands say Parts fetch more than double at Brasshaven.','A pilot grumbles that Food and Fuel cost half as much at Brasshaven.','The clinic will pay well for Medicine: nobody here can make it.']},
@@ -624,8 +625,8 @@ const ZONE_OF={work:['Starport District','Warehouse District','Freight Side','La
   trade:['Market District','Market Island','Furnace Market','Star Market','Aurora Row','Lantern Court','Upper Arcade','The Halo','The Garden','Lakeside','Med Deck'],
   power:['Tithe / Citadel','Authority Heights','Authority Pod','Citadel Gate','Tithe Hill']};
 const GUISE={
-  docker:{t:'Dock hand',fit:{work:2,home:2,trade:1,power:0},get:'Sold by the Non-Lethal Outfitter.',cost:30},
-  trader:{t:'Travelling trader',fit:{trade:2,power:2,work:1,home:0},get:'Sold by the Non-Lethal Outfitter.',cost:55},
+  docker:{t:'Dock hand',fit:{work:2,home:2,trade:1,power:0},get:`Sold at ${OUTFITTERS}.`,cost:30},
+  trader:{t:'Travelling trader',fit:{trade:2,power:2,work:1,home:0},get:`Sold at ${OUTFITTERS}.`,cost:55},
   local:{t:'Local',fit:{home:2,trade:2,work:1,power:0},get:'Not for sale. A community kitchen might find you one, once people know you (Folk Hero 10).'},
   clerk:{t:'Tithe clerk',fit:{power:2,work:2,trade:1,home:0},get:'Not for sale in shops. Clerks travel, and stay in hotels, and forget things.',cost:35}};
 const FIT=['stands out','gets by','blends in'],FIT_SEE=[1.1,.6,.3];
@@ -769,7 +770,7 @@ const FOLK_OF={hollow:{npc_a:'desert_townsperson_a',npc_b:'desert_townsperson_b'
   cinder:{npc_a:'industrial_townsperson_a',npc_b:'industrial_townsperson_b'},vesper:{npc_a:'neon_townsperson_a',npc_b:'neon_townsperson_b'},halfway:{npc_a:'station_townsperson_a',npc_b:'station_townsperson_b'}};
 /* Shopkeepers take the air outside their own shops. [building, who, [lines]]; `*` stands for a role that looks different in every city. */
 const KEEP_SAY={teller:'I count everything twice. It is not distrust. It is a hobby.',broker:'Buy when they frown, sell when they grin. That is the whole trade.',hotel:'Clean sheets, thick walls, no questions. In that order.',
-  outfitter:'Nothing I sell will hurt anybody. That is the point of the shop.',tavern:'First rule of my bar: whoever starts it, sweeps it.',clerk:'I am on my break. It is four minutes long. I have a form that says so.'};
+  outfitter:'Will it hurt? Of course it will hurt. They wake up sore, but they wake up.',tavern:'First rule of my bar: whoever starts it, sweeps it.',clerk:'I am on my break. It is four minutes long. I have a form that says so.'};
 const KEEPERS={
   hollow:{parts:['dorrit',['Hmm hm hmmm. Oh! Sorry. I hum when I think. I think a lot.','Bring me something broken. Fixed things are boring.']],clinic:['dr_teodor_varga',['Eleven patients, one chair. So I am having my break standing up.','If you find Medicine out there, find some more on the way back.']],
     school:['ines_marlowe',['Forty children, and every one of them can draw your ship from memory.','Today was fractions. We cut up one bun forty ways. Nobody complained.']],food:['mother_ansel',['Have you eaten? That was not really a question.','I can feed ten people on nothing. Give me something and I can feed fifty.']],
@@ -3920,8 +3921,8 @@ function stepGo(){if(!S||modalOpen()||wig&&wig.live||scene!=='city'&&scene!=='ro
   P.path=p;P.goal=b?b.id:null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')}
 const tipHTML=plain=>{const s=nextStep();return s?`<p class="tip">${esc(!plain&&s.tip||(s.to==='exchange'?'':'Next: ')+s.t)}</p>`:''};
 const lit=k=>nextStep()?.hl?.includes(k)?'class="pri"':'';
-// new players are left alone until their first gift to the colony, or the fifth day
-const mugRest=()=>!mugReady||S.day<5&&S.colony.phase===1&&!(S.colony.given.food+S.colony.given.fuel);
+// muggers are at work from day 1. The ship and the Exchange are on safe streets, Big Jon sees muggers off, and the first mugging is slower and takes less
+const mugRest=()=>!mugReady;
 const firstMug=()=>!(S.stats.mugged+S.stats.escaped);
 const HOWTO=()=>TOUCH?'Tap the ground to walk, or tap a building to go in. The yellow button does whatever is in front of Nova.':'Click the ground or a building, or walk with <span class="kbd">WASD</span> or the arrows. <span class="kbd">E</span> does whatever is in front of Nova.';
 function openHelp(){openModal(`<h2 class="h">How to play</h2><p>${HOWTO()}</p><p>The note at the top always says what to do next. While it offers <b>Walk there</b>, ${TOUCH?'tap it':'click it or press <span class="kbd">G</span>'} and Nova goes by himself.</p>
@@ -3965,7 +3966,7 @@ hollow:{W:{w:3400,h:2680},ship:{x:328,y:128},seed:9031,
   doorPx:{exchange:120,parts:118,bank:170,tavern:122,hotel:95,tithe:135,warehouse:155,warehouseB:130,outfitter:130,food:130,clinic:130,school:130,home0:140,home1:140,home2:108,home3:95,home4:135,home5:155,home6:85,home7:125},
   bld:B0=>[B0('exchange','Commodity Exchange',1200,460,.49),B0('parts','Ship Parts Shop',1800,460,.44),
   B0('bank','Bank',1090,1060,.36),B0('tavern','Tavern',1540,1060,.45),B0('hotel','Hotel',2060,1060,.24),
-  B0('tithe','Tithe Office',2700,460,.42),B0('outfitter','Non-Lethal Outfitter',3150,460,.42),
+  B0('tithe','Tithe Office',2700,460,.42),B0('outfitter',OUTFITTERS,3150,460,.42),
   B0('warehouse','Warehouse A',1210,1640,.50),B0('warehouseB','Warehouse B',1830,1640,.53),
   B0('food','Food Cupboard',330,2500,.44),B0('clinic','Clinic',1240,2500,.62),B0('school','School',1760,2500,.47)],
   decor:()=>[
@@ -4008,7 +4009,7 @@ moss:{theme:{pal:['#1C8B8E','#6a2f8e','#c2308c','#8fbf3a','#1f6b52','#2b4f9e','#
   doorPx:{exchange:125,parts:105,bank:150,tavern:120,hotel:100,tithe:133,warehouse:155,outfitter:117,food:125,clinic:120,school:120,home0:90,home1:102,home2:100,home3:107,home4:70,home5:105,home6:105,home7:98},
   bld:B0=>[B0('parts','Boat and Ship Parts',1080,640,.53),B0('hotel','Hotel',1620,700,.755),
     B0('tavern','Tavern',340,1500,.50),B0('exchange','Commodity Exchange',900,1500,.58),B0('bank','Bank',1390,1500,.42),
-    B0('tithe','Tithe Office',2960,640,.40),B0('warehouse','Boathouse',2960,1260,.52),B0('outfitter','Non-Lethal Outfitter',2960,1836,.50),
+    B0('tithe','Tithe Office',2960,640,.40),B0('warehouse','Boathouse',2960,1260,.52),B0('outfitter',OUTFITTERS,2960,1836,.50),
     B0('food','River Kitchen',340,2480,.48),B0('clinic','Clinic',930,2480,.55),B0('school','School',1440,2480,.52)],
   decor:mossDecor,
   districts:[{n:'North Landing',x:0,y:0,w:2250,h:985},{n:'Market Island',x:0,y:985,w:2160,h:940},{n:'South Bank',x:0,y:1925,w:2210,h:895},
@@ -4065,7 +4066,7 @@ CITY.rime={W:{w:3600,h:2880},ship:{x:378,y:180},seed:3310,flow:0,
   doorPx:{exchange:125,parts:113,bank:143,tavern:122,hotel:103,tithe:113,warehouse:175,outfitter:113,food:128,clinic:135,school:120,home0:100,home1:90,home2:85,home3:85,home4:75,home5:85,home6:115,home7:90},
   bld:B0=>[B0('exchange','Commodity Exchange',1500,880,.56),B0('hotel','Hotel',2050,870,.70),B0('tavern','Tavern',2600,880,.36),B0('bank','Bank',3140,890,.46),
     B0('parts','Ship Parts Shop',690,1410,.53),B0('school','School',640,1956,.50),B0('warehouse','Cold Store',620,2560,.40),
-    B0('clinic','Clinic',1390,2620,.70),B0('food','Glasshouse',1980,2620,.60),B0('outfitter','Non-Lethal Outfitter',2550,2620,.50),B0('tithe','Tithe Office',3140,2620,.58)],
+    B0('clinic','Clinic',1390,2620,.70),B0('food','Glasshouse',1980,2620,.60),B0('outfitter',OUTFITTERS,2550,2620,.50),B0('tithe','Tithe Office',3140,2620,.58)],
   decor:()=>grow([['home0',1240,420],['home1',1660,360],['home5',2370,400],['home3',2830,360],['home2',3330,400],['home4',3300,1290],['home6',3240,1970],['home7',3480,1300],['home1',230,1330],['home0',220,1930],['home5',170,2500],['home3',3270,2280],
     ['stall',1330,900,1,0],['stall',1230,900,126,1],['stall',1790,890,120,1],['brazier',1810,1010,60,1],['brazier',1300,1090,60,1],['stall',2330,890,120,1],['crates',2870,900,84,1],['sledge',3370,1090,140,1],
     ['hole',1800,1480,120,1],['hole',2180,1640,110,1],['hole',2010,1770,110,1],['sledge',2330,1450,130,1],['hole',1620,1610,104,1],['drift',2440,1640,120,1],
@@ -4089,7 +4090,7 @@ CITY.cinder={W:{w:3500,h:3340},ship:{x:348,y:150},seed:7741,flow:12,waterTint:'r
   doorPx:{exchange:115,parts:120,bank:150,tavern:117,hotel:115,tithe:143,warehouse:150,outfitter:118,food:123,clinic:140,school:135,home0:70,home1:62,home2:85,home3:80,home4:82,home5:90,home6:95,home7:80},
   bld:B0=>[B0('exchange','Commodity Exchange',1280,900,.72),B0('bank','Bank',2170,900,.42),B0('tithe','Tithe Citadel',3030,840,.66),
     B0('parts','Ship Parts Shop',560,1800,.48),B0('tavern','Tavern',1280,1560,.49),B0('hotel','Hotel',2170,1560,.725),B0('warehouse','Foundry Yard',2880,1800,.50),
-    B0('food','Soup Hall',520,2580,.37),B0('clinic','Clinic',1280,2580,.57),B0('school','School',2170,2580,.595),B0('outfitter','Non-Lethal Outfitter',2860,2580,.40)],
+    B0('food','Soup Hall',520,2580,.37),B0('clinic','Clinic',1280,2580,.57),B0('school','School',2170,2580,.595),B0('outfitter',OUTFITTERS,2860,2580,.40)],
   decor:()=>grow([['home5',150,1800],['home6',3300,1800],['home0',170,2580],['home0',3240,2580],['home7',3300,1420],
     ['home0',150,3250],['home1',450,3250],['home5',760,3250],['home6',1080,3250],['home0',1390,3250],['home1',2010,3250],['home7',2350,3250],['home2',2710,3250],['home0',3010,3250],['home4',3300,3250],
     ['barrier',2660,960,130,1],['barrier',2800,960,130,1],['barrier',3270,960,130,1],['barrier',3405,960,130,1],['board',2700,560,120,1],['board',3390,560,120,1],['rover',3370,860,190,1],
@@ -4118,7 +4119,7 @@ CITY.vesper={W:{w:3600,h:3120},ship:{x:358,y:150},seed:6120,flow:14,
     [[1800,2540],[1806,2700],[1800,3000]],[[120,3010],[700,3004],[1800,3010],[2900,3004],[3500,3010]],[[470,2420],[480,2700],[476,3008]],[[3130,2420],[3120,2700],[3128,3006]]],
   doorPx:{exchange:115,parts:116,bank:158,tavern:130,hotel:110,tithe:122,warehouse:165,outfitter:135,food:135,clinic:130,school:133,home0:110,home1:105,home2:113,home3:112,home4:135,home5:123,home6:130,home7:110},
   bld:B0=>[B0('exchange','Commodity Exchange',1800,1400,.70),B0('tavern','Tavern',1440,1980,.44),B0('bank','Bank',2160,1980,.42),
-    B0('parts','Ship Parts Shop',1180,560,.565),B0('hotel','Hotel',1800,520,.66),B0('outfitter','Non-Lethal Outfitter',2420,560,.49),B0('tithe','Tithe Office',3060,700,.54),
+    B0('parts','Ship Parts Shop',1180,560,.565),B0('hotel','Hotel',1800,520,.66),B0('outfitter',OUTFITTERS,2420,560,.49),B0('tithe','Tithe Office',3060,700,.54),
     B0('food','Roof Garden Kitchen',470,1490,.60),B0('warehouse','Freight Vault',3230,1490,.55),B0('school','Observatory School',470,2350,.62),B0('clinic','Clinic',3130,2350,.53)],
   decor:()=>grow([['home0',780,2940],['home7',1040,2940],['home4',1360,2940],['home5',2080,2940],['home2',2390,2940],['home1',2690,2940],['home6',2960,2940],['home3',230,2940],['home0',3400,2940],['home1',120,1490],['home7',3540,1490],['home3',90,2360],['home5',3480,2360],['home1',3420,700],
     ['fountain',1800,1720,190,1],['holo',1560,1500,64,1],['holo',2040,1500,64,1],['bench',1660,1640,1,0],['bench',1620,1760,120,1],['bench',1980,1760,120,1],['topiary',1520,1660,80,1],['topiary',2080,1660,80,1],['topiary',1700,2090,80,1],['topiary',1960,2130,80,1],
@@ -4143,7 +4144,7 @@ CITY.halfway={W:{w:3620,h:3040},ship:{x:378,y:200},seed:2024,flow:0,open:1,
   paths:[[[970,700],[1010,860],[1030,1000]],[[1020,1000],[1720,1010],[2400,1000]],[[1720,1010],[1720,1250]],[[2410,990],[2436,860],[2442,700]],[[2600,700],[2730,840],[2990,866]],[[2990,866],[2972,960],[2970,1060]],[[440,1440],[440,1500],[590,1560],[600,1800],[600,2000]],[[180,2040],[600,2046],[1050,2040]],[[600,1800],[1090,1800]],[[420,2046],[420,2210]],
     [[1420,1800],[2020,1800]],[[1720,1490],[1720,2110]],[[2390,1800],[2620,1810],[2870,2020]],[[2420,2030],[2870,2030],[3360,2030]],[[2970,1390],[2890,1560],[2870,2020]],[[3010,2030],[3010,2150]],[[1720,2320],[1452,2400],[1452,2860]],[[940,2860],[1720,2862],[2600,2860]],[[420,2450],[420,2880]],[[110,2880],[420,2880],[770,2840]],[[3010,2400],[3010,2890]],[[2780,2850],[3010,2890],[3520,2890]]],
   doorPx:{exchange:125,parts:123,bank:162,tavern:126,hotel:113,tithe:125,warehouse:157,outfitter:125,food:127,clinic:125,school:125,home0:135,home1:137,home2:162,home3:138,home4:158,home5:157,home6:157,home7:157},
-  bld:B0=>[B0('exchange','Commodity Exchange',1310,900,.60),B0('tavern','Tavern',1756,900,.45),B0('outfitter','Non-Lethal Outfitter',2188,900,.44),B0('tithe','Tithe Office',2990,790,.45),
+  bld:B0=>[B0('exchange','Commodity Exchange',1310,900,.60),B0('tavern','Tavern',1756,900,.45),B0('outfitter',OUTFITTERS,2188,900,.44),B0('tithe','Tithe Office',2990,790,.45),
     B0('parts','Ship Parts Shop',345,1960,.50),B0('warehouse','Salvage Bay',850,1960,.40),B0('bank','Bank',2610,1950,.47),B0('clinic','Clinic',3130,1950,.665),
     B0('food','Hydro Galley',1190,2780,.50),B0('hotel','Hotel',1720,2780,.655),B0('school','School',2260,2780,.60)],
   decor:()=>grow([['home0',225,2800],['home2',610,2800],['home1',2900,2800],['home6',3190,2800],['home5',3440,2800],
@@ -4171,7 +4172,7 @@ Object.assign(MARKETS,{
 Object.assign(FLAVOUR,{
   rime:{hotel:'Six blankets, one window, and the aurora all night. The owner lets relief pilots stay free.',parts:'Half the engines here are frozen solid. The mechanic listens to them before touching anything.',bank:'A round door with frost on the hinges. It is one bank on every world, so the same credits are here.',clinic:'Warm lamps, warm socks, and a doctor who treats a lot of toes.',outfitter:'Coats, skis and ropes. Nothing with a trigger.',old:'A grounded pilot by the stove says: "Ask me about the belt sometime."',mug:'Muggers in Rimefall keep to the South Terraces and the West Drifts.'},
   cinder:{hotel:'A narrow bed over a warm pipe. The night porter does not write down the names of friends.',parts:'Three chimneys, one crane, and more spare engines than floor.',bank:'Stone, iron and a very long queue. It is one bank on every world, so the same credits are here.',clinic:'A row of coughing workers and one medic who never sits down.',outfitter:'Work gloves, goggles and grapples. The blades are all in the window, and all made of tin.',old:'A furnace hand who used to fly says: "Ask me about the belt sometime."',mug:'Muggers in Cindergate keep to Soot Row, the tenements and the outer yards.'},
-  vesper:{hotel:'The staff lift goes to a quiet room behind the sign. Somebody in the kitchen paid for it with a favour.',parts:'Polished engines on velvet stands. The real workshop is round the back.',bank:'Glass, chrome and a door that hums. It is one bank on every world, so the same credits are here.',clinic:'Very clean, very bright, and quietly free to anyone who comes in by the side door.',outfitter:'Everything here is guaranteed harmless and comes in nine colours.',old:'A retired courier says over a tall glass: "Ask me about the belt sometime."',mug:'Muggers in Vesper City keep to the Service Quarter and the Freight Side.'},
+  vesper:{hotel:'The staff lift goes to a quiet room behind the sign. Somebody in the kitchen paid for it with a favour.',parts:'Polished engines on velvet stands. The real workshop is round the back.',bank:'Glass, chrome and a door that hums. It is one bank on every world, so the same credits are here.',clinic:'Very clean, very bright, and quietly free to anyone who comes in by the side door.',outfitter:'Everything here stings for an hour at the most, and comes in nine colours.',old:'A retired courier says over a tall glass: "Ask me about the belt sometime."',mug:'Muggers in Vesper City keep to the Service Quarter and the Freight Side.'},
   halfway:{hotel:'A bunk in an old crew deck. Pilots who bring Food do not get a bill.',parts:'Everything in the shop came off something else. The mechanic can tell you what, and when, and why.',bank:'A vault door from a ship nobody will name. It is one bank on every world, so the same credits are here.',clinic:'Two beds, one good lamp and a medic who can work upside down.',outfitter:'Second-hand suits, first-rate seals. Nothing that could make a hole.',old:'A tanker pilot says: "Ask me about the belt sometime."',mug:'Muggers on Halfway keep to the Low Quarters and the Salvage Deck.'}});
 // what each city needs, and what its crates hold. loot: [good, how many crates, least, spread]
 const LOCAL={
@@ -4609,7 +4610,7 @@ function walk(dt){
     if(!P.path.length){P.path=null;if(ROOM){const g=P.goal;P.goal=null;if(g)roomArrive(g)}else if(P.goal){const b=BLD.find(b=>b.id===P.goal);P.goal=null;if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<40){P.sector=6;enter(b)}}}
   }
   P.moving=moved>0.01;
-  if(P.moving){P.walkT+=dt*WALK_RATE*(S.bruised?.75:1);S.walked+=moved;
+  if(P.moving){P.walkT+=moved/SPEED*WALK_RATE;S.walked+=moved;
     const f=Math.floor(P.walkT*SPR_META.fps)%SPR_META.walkFrames;
     if((f===5||f===15)&&f!==P.lastStepF)sfx('step');P.lastStepF=f;
   }else{P.idleT+=dt;P.walkT=0;P.lastStepF=-1}
@@ -4902,54 +4903,68 @@ function openBrass(){
 /* ---------------- street muggers + escaping a mugger ---------------- */
 // Muggers walk the risky streets (Warehouse and Residential). If Nova comes close they notice him,
 // give chase for a few seconds, and grab him (headlock) or threaten him with a stun prod.
-// Nova walks faster than a chasing mugger unless he is bruised; reaching a safe street ends a chase.
-const MUG_N=3,MUG_WALK=34,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6;
+// While Nova is on their streets they prowl his way. A chase opens with a short sprint that is faster than Nova, then
+// settles below his walking speed (unless he is bruised), so a head start gets away; reaching a safe street ends a chase.
+const MUG_N=3,MUG_WALK=34,MUG_PROWL=62,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6,MUG_DASH=1.3,MUG_DASH_S=1.6;
 let MUG=[],wig=null,mugCalm=0,FX=[];
 function riskySpot(far){
   for(let i=0;i<400;i++){const x=40+Math.random()*(W.w-80),y=40+Math.random()*(W.h-80);
     if(riskyAt(x,y)&&!blockedPx(x,y)&&Math.hypot(x-P.x,y-P.y)>(far||0))return{x,y}}
   return null}
+// The next short leg of a mugger's walk. Hunting, it ends near Nova (ahead of him if he is walking) or part of the way there; else anywhere close by.
+// Short legs with a search limit: a route across the whole city takes long enough to work out that a phone would stutter.
+const MUG_LEG=380;
+function mugLeg(m,hunt){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
+  for(let i=0;i<30;i++){let x,y;if(hunt&&d<MUG_LEG){const q=P.moving?P.sector*Math.PI/4+(Math.random()-.5)*2.4:Math.random()*7,r=100+Math.random()*160;x=P.x+Math.cos(q)*r;y=P.y+Math.sin(q)*r}
+    else{const q=hunt?Math.atan2(dy,dx)+(Math.random()-.5)*(.6+i*.12):Math.random()*7,r=MUG_LEG*(.4+Math.random()*.6);x=m.x+Math.cos(q)*r;y=m.y+Math.sin(q)*r}
+    if(!blockedPx(x,y)&&riskyAt(x,y))return findPath(m.x,m.y,x,y,2500)}
+  return null}
 function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s)return null;
-  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
+  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
 // spread the kinds: the next mugger is the kind seen least on the street right now
 function pickMugKind(){if(!MUG_KINDS.length)return null;const c=k=>MUG.filter(o=>o.ty===k&&o.st!=='gone').length;
   const ks=[...MUG_KINDS].sort(()=>Math.random()-.5);return ks.reduce((a,b)=>c(b)<c(a)?b:a)}
 function spawnMuggers(){resetTroopers();MUG=[];mugCalm=4;for(let i=0;i<MUG_N;i++){const m=newMugger(420);if(m)MUG.push(m)}}
-function mugMove(m,tx,ty,sp,dt){
-  const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);if(d<1){m.moving=false;return true}
-  const s=Math.min(d,sp*dt),nx=m.x+dx/d*s,ny=m.y+dy/d*s;let ok=false;
-  if(!blockedPx(nx,m.y)){m.x=nx;ok=true}if(!blockedPx(m.x,ny)){m.y=ny;ok=true}
-  if(Math.abs(dx)>.5)m.face=dx>0?1:-1;m.moving=ok;m.walkT+=dt*(sp/MUG_WALK);
-  if(ok)m.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
-  const mt=MUG_META[m.ty],tk=MUG_TYPE[m.ty];if(mt&&tk&&ok)m.ph+=dt*sp/(2*2*tk.leg*Math.sin(.40)*mt.ppu*NOVA_SCALE);   // stride-matched: feet don't skate
-  return!ok}
+// Along the path, and never into a wall. The walk plays only for ground really covered, so nobody walks in place. True at the end of the path.
+function mugWalk(m,sp,dt){let left=sp*dt,went=0;const full=left;
+  while(left>0&&m.path&&m.path.length){const g=m.path[0],dx=g.x-m.x,dy=g.y-m.y,d=Math.hypot(dx,dy);
+    if(d>.5){m.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;if(Math.abs(dx)>.5)m.face=dx>0?1:-1}
+    if(d<=left){m.x=g.x;m.y=g.y;left-=d;went+=d;m.path.shift()}else{m.x+=dx/d*left;m.y+=dy/d*left;went+=left;left=0}}
+  m.moving=went>full*.2;m.walkT+=went/MUG_WALK;
+  const mt=MUG_META[m.ty],tk=MUG_TYPE[m.ty];if(mt&&tk)m.ph+=went/(2*2*tk.leg*Math.sin(.40)*mt.ppu*NOVA_SCALE);   // stride-matched: feet don't skate
+  return!m.path||!m.path.length}
+// a way out: straight away from Nova if the street allows it, else round to one side
+function fleePath(m){const a=Math.atan2(m.y-P.y,m.x-P.x);for(const r of [380,220])for(const t of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const x=m.x+Math.cos(a+t)*r,y=m.y+Math.sin(a+t)*r;if(blockedPx(x,y))continue;
+    return findPath(m.x,m.y,x,y,1500)}return null}
 function stepMuggers(dt){
   if(mugCalm>0)mugCalm-=dt;if(mugRest())mugCalm=Math.max(mugCalm,1);
   for(const f of FX)f.t+=dt;FX=FX.filter(f=>f.t<f.life);
-  const held=wig&&wig.live;
+  const held=wig&&wig.live;let planned=false;   // one new route a frame at most, to stay light on phones
   for(let i=0;i<MUG.length;i++){const m=MUG[i];m.t+=dt;if(!m.moving)m.idleT=(m.idleT||0)+dt;
-    if(m.st==='gone'){if(m.t>24){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
+    if(m.was!==m.st){m.was=m.st;m.path=null;m.repath=0}   // a route belongs to what he was doing
+    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
     if(m.st==='grab'){
       if(m.kind==='headlock'){m.x=P.x-m.side*13;m.y=P.y-6;m.face=m.side}
       else{m.x=P.x+m.side*36;m.y=P.y+3;m.face=-m.side}
       m.moving=false;continue}
-    if(m.st==='flee'){const ax=m.x-P.x,ay=m.y-P.y,d=Math.hypot(ax,ay)||1;
-      mugMove(m,m.x+ax/d*60,m.y+ay/d*60,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
+    if(m.st==='flee'){m.repath-=dt;if((!m.path||!m.path.length)&&m.repath<=0){m.repath=.5;m.path=fleePath(m)}
+      mugWalk(m,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
     const dN=Math.hypot(P.x-m.x,P.y-m.y);
-    if(held&&m.st!=='walk'){m.st='walk';m.tgt=null}
-    if(m.st==='walk'){
-      if(!m.tgt||m.t>9){m.tgt=riskySpot(0);m.t=0}
-      if(m.tgt&&(mugMove(m,m.tgt.x,m.tgt.y,MUG_WALK,dt)||Math.hypot(m.tgt.x-m.x,m.tgt.y-m.y)<3))m.tgt=null;
-      if(!held&&!wig&&mugCalm<=0&&scene==='city'&&dN<MUG_SEE*mugEye()&&riskyAt(P.x,P.y)&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
+    if(held&&m.st!=='walk')m.st='walk';
+    if(m.st==='walk'){const hunt=!wig&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
+      if(!m.path||!m.path.length){m.moving=false;m.rest=(m.rest||0)-dt*(hunt?2.5:1);
+        if(m.rest<=0&&!planned){planned=true;m.path=mugLeg(m,hunt);m.hunt=hunt;m.legs=(m.legs||0)+1;m.rest=!m.path?.3:hunt||m.legs%3?0:.8+Math.random()*1.8}}
+      else if(hunt&&!m.hunt&&!planned){planned=true;m.path=mugLeg(m,true);m.hunt=true}   // word gets round: Nova is on their street
+      else{if(!hunt)m.hunt=false;mugWalk(m,m.hunt?MUG_PROWL:MUG_WALK,dt)}
+      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
         m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;sfx('alarm')}
-    }else if(m.st==='notice'){m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0;m.path=null;m.repath=0}}
+    }else if(m.st==='notice'){m.moving=false;m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0}}
     else if(m.st==='chase'){
-      if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.tgt=null;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
+      if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.moving=false;m.rest=1.2;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
       if(dN<MUG_GRAB){startMugging(Math.random()<.5?'headlock':'threat',m);continue}
       m.repath-=dt;
-      if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y);m.path=p&&p.length?p:[{x:P.x,y:P.y}]}
-      const sp=SPEED*((MUG_TYPE[m.ty]||{}).chase||.84),tg=m.path[0]||{x:P.x,y:P.y};
-      mugMove(m,tg.x,tg.y,sp,dt);if(Math.hypot(tg.x-m.x,tg.y-m.y)<3&&m.path.length>1)m.path.shift();
+      if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y,5000);if(p&&p.length)m.path=p}
+      const own=(MUG_TYPE[m.ty]||{}).chase||.84;mugWalk(m,SPEED*(m.t<MUG_DASH_S?MUG_DASH*own/.84:own),dt);
     }
   }
 }
@@ -5022,9 +5037,9 @@ function startMugging(kind,m){
   S.lastMug=S.walked;keys.clear();P.path=null;P.goal=null;
   m.st='grab';m.t=0;m.kind=kind;m.side=m.x>=P.x?1:-1;m.a=1;
   if(kind==='threat')P.sector=m.side>0?0:4;
-  for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.tgt=null}
+  for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.moving=false}
   sfx('alarm');
-  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m};
+  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m,first};
   const say=kind==='headlock'?`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`:`A mugger jabs a crackling stun prod at Nova: "Credits or cargo, or you take a nap."`;
   showEsc(`<div class="eh"><b class="h">Escape the mugger!</b><span class="small">${SET.easyWiggle?'Slow motion':'←/→ or A/D, alternate'}</span></div>
   <p class="es">${say}${first?` <b>${TOUCH?"Tap ◀ then ▶":"Press ← then →"}, over and over, to pull him to the teal end.</b>`:""}</p>
@@ -5050,7 +5065,7 @@ function endWig(r){
   else if(r==='smoke'){S.stats.escaped++;msg='A smoke pellet pops. By the time it clears, Nova is out of reach.';FX.push({x:P.x,y:P.y,t:0,life:1.6});sfx('reward')}
   else{S.stats.mugged++;S.bruised=true;sfx('lose');
     if(S.credits>0){const k=Math.max(5,Math.floor(S.credits*.3));const t=Math.min(k,S.credits);S.credits-=t;msg=`The mugger snatches ${t} credits and runs.`}
-    else{const have=GOODS.filter(g=>S.cargo[g.id]>0);if(have.length){const g=have[(Math.random()*have.length)|0];const t=Math.min(2,S.cargo[g.id]);S.cargo[g.id]-=t;msg=`Nova's pockets are empty, so the mugger's gang lifts ${t} ${g.name} from the hold.`}else msg='The mugger finds nothing worth taking and shoves Nova into a puddle.'}}
+    else{const have=GOODS.filter(g=>S.cargo[g.id]>0);if(have.length){const g=have[(Math.random()*have.length)|0];const t=Math.min(wig.first?1:2,S.cargo[g.id]);S.cargo[g.id]-=t;msg=`Nova's pockets are empty, so the mugger's gang lifts ${t} ${g.name} from the hold.`}else msg='The mugger finds nothing worth taking and shoves Nova into a puddle.'}}
   if(m){m.st='flee';m.t=0}
   mugCalm=18;save(true);
   const head=r==='win'||r==='smoke'?'Escaped!':r==='bribe'?'Paid off':'Mugged';
@@ -5169,7 +5184,7 @@ function openTithe(){if(safeTown())return libTithe();
   learn('tithe');
 }
 function openOutfitter(){
-  openModal(`<h2 class="h">Non-Lethal Outfitter</h2><p>${flav('outfitter')}</p>
+  openModal(`<h2 class="h">${OUTFITTERS}</h2><p>${flav('outfitter')}</p>
   <table class="ex"><tr><th>Item</th><th>Have</th><th></th></tr>
   <tr><td><b>Stun baton</b><br><span class="small">When a mugger grabs Nova, every pull to break free counts half again.</span></td><td>${S.gear.baton?'Yes':'No'}</td><td><button id="oB" ${S.gear.baton||S.credits<40?'disabled':''}>40 cr</button></td></tr>
   <tr><td><b>Smoke pellet</b><br><span class="small">Escape one mugging instantly. Carry up to 3.</span></td><td>${S.gear.smoke}</td><td><button id="oS" ${S.gear.smoke>=3||S.credits<12?'disabled':''}>12 cr</button></td></tr>${outfitterRows()}</table>

@@ -217,6 +217,7 @@ const GOODS=[
   {id:'fuel',name:'Fuel',col:'#E5A93B'},
   {id:'parts',name:'Parts',col:'#3FA7D6'},
   {id:'medicine',name:'Medicine',col:'#F7A1A1'}];
+const OUTFITTERS='Outfitters';   // the shop's name, on every sign and page: change it here only
 const MARKETS={
   hollow:{name:'Hollow Rock Starport',short:'Hollow Rock',base:{food:14,fuel:13,parts:7,medicine:34},
     rumours:['Dockhands say Parts fetch more than double at Brasshaven.','A pilot grumbles that Food and Fuel cost half as much at Brasshaven.','The clinic will pay well for Medicine: nobody here can make it.']},
@@ -397,7 +398,7 @@ hollow:{W:{w:3400,h:2680},ship:{x:328,y:128},seed:9031,
   doorPx:{exchange:120,parts:118,bank:170,tavern:122,hotel:95,tithe:135,warehouse:155,warehouseB:130,outfitter:130,food:130,clinic:130,school:130,home0:140,home1:140,home2:108,home3:95,home4:135,home5:155,home6:85,home7:125},
   bld:B0=>[B0('exchange','Commodity Exchange',1200,460,.49),B0('parts','Ship Parts Shop',1800,460,.44),
   B0('bank','Bank',1090,1060,.36),B0('tavern','Tavern',1540,1060,.45),B0('hotel','Hotel',2060,1060,.24),
-  B0('tithe','Tithe Office',2700,460,.42),B0('outfitter','Non-Lethal Outfitter',3150,460,.42),
+  B0('tithe','Tithe Office',2700,460,.42),B0('outfitter',OUTFITTERS,3150,460,.42),
   B0('warehouse','Warehouse A',1210,1640,.50),B0('warehouseB','Warehouse B',1830,1640,.53),
   B0('food','Food Cupboard',330,2500,.44),B0('clinic','Clinic',1240,2500,.62),B0('school','School',1760,2500,.47)],
   decor:()=>[
@@ -440,7 +441,7 @@ moss:{theme:{pal:['#1C8B8E','#6a2f8e','#c2308c','#8fbf3a','#1f6b52','#2b4f9e','#
   doorPx:{exchange:125,parts:105,bank:150,tavern:120,hotel:100,tithe:133,warehouse:155,outfitter:117,food:125,clinic:120,school:120,home0:90,home1:102,home2:100,home3:107,home4:70,home5:105,home6:105,home7:98},
   bld:B0=>[B0('parts','Boat and Ship Parts',1080,640,.53),B0('hotel','Hotel',1620,700,.755),
     B0('tavern','Tavern',340,1500,.50),B0('exchange','Commodity Exchange',900,1500,.58),B0('bank','Bank',1390,1500,.42),
-    B0('tithe','Tithe Office',2960,640,.40),B0('warehouse','Boathouse',2960,1260,.52),B0('outfitter','Non-Lethal Outfitter',2960,1836,.50),
+    B0('tithe','Tithe Office',2960,640,.40),B0('warehouse','Boathouse',2960,1260,.52),B0('outfitter',OUTFITTERS,2960,1836,.50),
     B0('food','River Kitchen',340,2480,.48),B0('clinic','Clinic',930,2480,.55),B0('school','School',1440,2480,.52)],
   decor:mossDecor,
   districts:[{n:'North Landing',x:0,y:0,w:2250,h:985},{n:'Market Island',x:0,y:985,w:2160,h:940},{n:'South Bank',x:0,y:1925,w:2210,h:895},
@@ -833,7 +834,7 @@ function walk(dt){
     if(!P.path.length){P.path=null;if(ROOM){const g=P.goal;P.goal=null;if(g)roomArrive(g)}else if(P.goal){const b=BLD.find(b=>b.id===P.goal);P.goal=null;if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<40){P.sector=6;enter(b)}}}
   }
   P.moving=moved>0.01;
-  if(P.moving){P.walkT+=dt*WALK_RATE*(S.bruised?.75:1);S.walked+=moved;
+  if(P.moving){P.walkT+=moved/SPEED*WALK_RATE;S.walked+=moved;
     const f=Math.floor(P.walkT*SPR_META.fps)%SPR_META.walkFrames;
     if((f===5||f===15)&&f!==P.lastStepF)sfx('step');P.lastStepF=f;
   }else{P.idleT+=dt;P.walkT=0;P.lastStepF=-1}
@@ -1126,54 +1127,68 @@ function openBrass(){
 /* ---------------- street muggers + escaping a mugger ---------------- */
 // Muggers walk the risky streets (Warehouse and Residential). If Nova comes close they notice him,
 // give chase for a few seconds, and grab him (headlock) or threaten him with a stun prod.
-// Nova walks faster than a chasing mugger unless he is bruised; reaching a safe street ends a chase.
-const MUG_N=3,MUG_WALK=34,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6;
+// While Nova is on their streets they prowl his way. A chase opens with a short sprint that is faster than Nova, then
+// settles below his walking speed (unless he is bruised), so a head start gets away; reaching a safe street ends a chase.
+const MUG_N=3,MUG_WALK=34,MUG_PROWL=62,MUG_SEE=165,MUG_GRAB=24,MUG_CHASE_S=6,MUG_DASH=1.3,MUG_DASH_S=1.6;
 let MUG=[],wig=null,mugCalm=0,FX=[];
 function riskySpot(far){
   for(let i=0;i<400;i++){const x=40+Math.random()*(W.w-80),y=40+Math.random()*(W.h-80);
     if(riskyAt(x,y)&&!blockedPx(x,y)&&Math.hypot(x-P.x,y-P.y)>(far||0))return{x,y}}
   return null}
+// The next short leg of a mugger's walk. Hunting, it ends near Nova (ahead of him if he is walking) or part of the way there; else anywhere close by.
+// Short legs with a search limit: a route across the whole city takes long enough to work out that a phone would stutter.
+const MUG_LEG=380;
+function mugLeg(m,hunt){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
+  for(let i=0;i<30;i++){let x,y;if(hunt&&d<MUG_LEG){const q=P.moving?P.sector*Math.PI/4+(Math.random()-.5)*2.4:Math.random()*7,r=100+Math.random()*160;x=P.x+Math.cos(q)*r;y=P.y+Math.sin(q)*r}
+    else{const q=hunt?Math.atan2(dy,dx)+(Math.random()-.5)*(.6+i*.12):Math.random()*7,r=MUG_LEG*(.4+Math.random()*.6);x=m.x+Math.cos(q)*r;y=m.y+Math.sin(q)*r}
+    if(!blockedPx(x,y)&&riskyAt(x,y))return findPath(m.x,m.y,x,y,2500)}
+  return null}
 function newMugger(far){if(guards()!==null)return null;const s=riskySpot(far);if(!s)return null;
-  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
+  return{x:s.x,y:s.y,st:'walk',t:0,tgt:null,face:1,walkT:0,moving:false,path:null,rest:0,repath:0,kind:null,side:1,a:1,ty:pickMugKind(),sector:2,ph:0,idleT:Math.random()*2}}
 // spread the kinds: the next mugger is the kind seen least on the street right now
 function pickMugKind(){if(!MUG_KINDS.length)return null;const c=k=>MUG.filter(o=>o.ty===k&&o.st!=='gone').length;
   const ks=[...MUG_KINDS].sort(()=>Math.random()-.5);return ks.reduce((a,b)=>c(b)<c(a)?b:a)}
 function spawnMuggers(){resetTroopers();MUG=[];mugCalm=4;for(let i=0;i<MUG_N;i++){const m=newMugger(420);if(m)MUG.push(m)}}
-function mugMove(m,tx,ty,sp,dt){
-  const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy);if(d<1){m.moving=false;return true}
-  const s=Math.min(d,sp*dt),nx=m.x+dx/d*s,ny=m.y+dy/d*s;let ok=false;
-  if(!blockedPx(nx,m.y)){m.x=nx;ok=true}if(!blockedPx(m.x,ny)){m.y=ny;ok=true}
-  if(Math.abs(dx)>.5)m.face=dx>0?1:-1;m.moving=ok;m.walkT+=dt*(sp/MUG_WALK);
-  if(ok)m.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
-  const mt=MUG_META[m.ty],tk=MUG_TYPE[m.ty];if(mt&&tk&&ok)m.ph+=dt*sp/(2*2*tk.leg*Math.sin(.40)*mt.ppu*NOVA_SCALE);   // stride-matched: feet don't skate
-  return!ok}
+// Along the path, and never into a wall. The walk plays only for ground really covered, so nobody walks in place. True at the end of the path.
+function mugWalk(m,sp,dt){let left=sp*dt,went=0;const full=left;
+  while(left>0&&m.path&&m.path.length){const g=m.path[0],dx=g.x-m.x,dy=g.y-m.y,d=Math.hypot(dx,dy);
+    if(d>.5){m.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;if(Math.abs(dx)>.5)m.face=dx>0?1:-1}
+    if(d<=left){m.x=g.x;m.y=g.y;left-=d;went+=d;m.path.shift()}else{m.x+=dx/d*left;m.y+=dy/d*left;went+=left;left=0}}
+  m.moving=went>full*.2;m.walkT+=went/MUG_WALK;
+  const mt=MUG_META[m.ty],tk=MUG_TYPE[m.ty];if(mt&&tk)m.ph+=went/(2*2*tk.leg*Math.sin(.40)*mt.ppu*NOVA_SCALE);   // stride-matched: feet don't skate
+  return!m.path||!m.path.length}
+// a way out: straight away from Nova if the street allows it, else round to one side
+function fleePath(m){const a=Math.atan2(m.y-P.y,m.x-P.x);for(const r of [380,220])for(const t of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const x=m.x+Math.cos(a+t)*r,y=m.y+Math.sin(a+t)*r;if(blockedPx(x,y))continue;
+    return findPath(m.x,m.y,x,y,1500)}return null}
 function stepMuggers(dt){
   if(mugCalm>0)mugCalm-=dt;if(mugRest())mugCalm=Math.max(mugCalm,1);
   for(const f of FX)f.t+=dt;FX=FX.filter(f=>f.t<f.life);
-  const held=wig&&wig.live;
+  const held=wig&&wig.live;let planned=false;   // one new route a frame at most, to stay light on phones
   for(let i=0;i<MUG.length;i++){const m=MUG[i];m.t+=dt;if(!m.moving)m.idleT=(m.idleT||0)+dt;
-    if(m.st==='gone'){if(m.t>24){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
+    if(m.was!==m.st){m.was=m.st;m.path=null;m.repath=0}   // a route belongs to what he was doing
+    if(m.st==='gone'){if(m.t>14){const n=newMugger(480);if(n)MUG[i]=n;else m.t=0}continue}
     if(m.st==='grab'){
       if(m.kind==='headlock'){m.x=P.x-m.side*13;m.y=P.y-6;m.face=m.side}
       else{m.x=P.x+m.side*36;m.y=P.y+3;m.face=-m.side}
       m.moving=false;continue}
-    if(m.st==='flee'){const ax=m.x-P.x,ay=m.y-P.y,d=Math.hypot(ax,ay)||1;
-      mugMove(m,m.x+ax/d*60,m.y+ay/d*60,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
+    if(m.st==='flee'){m.repath-=dt;if((!m.path||!m.path.length)&&m.repath<=0){m.repath=.5;m.path=fleePath(m)}
+      mugWalk(m,SPEED*1.25,dt);m.a=Math.max(0,1-(m.t-1.4)/1);if(m.t>2.4){m.st='gone';m.t=0}continue}
     const dN=Math.hypot(P.x-m.x,P.y-m.y);
-    if(held&&m.st!=='walk'){m.st='walk';m.tgt=null}
-    if(m.st==='walk'){
-      if(!m.tgt||m.t>9){m.tgt=riskySpot(0);m.t=0}
-      if(m.tgt&&(mugMove(m,m.tgt.x,m.tgt.y,MUG_WALK,dt)||Math.hypot(m.tgt.x-m.x,m.tgt.y-m.y)<3))m.tgt=null;
-      if(!held&&!wig&&mugCalm<=0&&scene==='city'&&dN<MUG_SEE*mugEye()&&riskyAt(P.x,P.y)&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
+    if(held&&m.st!=='walk')m.st='walk';
+    if(m.st==='walk'){const hunt=!wig&&mugCalm<=0&&scene==='city'&&riskyAt(P.x,P.y)&&mugEye()>=1;
+      if(!m.path||!m.path.length){m.moving=false;m.rest=(m.rest||0)-dt*(hunt?2.5:1);
+        if(m.rest<=0&&!planned){planned=true;m.path=mugLeg(m,hunt);m.hunt=hunt;m.legs=(m.legs||0)+1;m.rest=!m.path?.3:hunt||m.legs%3?0:.8+Math.random()*1.8}}
+      else if(hunt&&!m.hunt&&!planned){planned=true;m.path=mugLeg(m,true);m.hunt=true}   // word gets round: Nova is on their street
+      else{if(!hunt)m.hunt=false;mugWalk(m,m.hunt?MUG_PROWL:MUG_WALK,dt)}
+      if(hunt&&!held&&dN<MUG_SEE*mugEye()&&riskyAt(m.x,m.y)&&!MUG.some(o=>o!==m&&(o.st==='notice'||o.st==='chase'))){
         m.st='notice';m.t=0;m.moving=false;m.face=P.x>m.x?1:-1;sfx('alarm')}
-    }else if(m.st==='notice'){m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0;m.path=null;m.repath=0}}
+    }else if(m.st==='notice'){m.moving=false;m.face=P.x>m.x?1:-1;if(m.t>.55){m.st='chase';m.t=0}}
     else if(m.st==='chase'){
-      if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.tgt=null;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
+      if(!riskyAt(P.x,P.y)||m.t>MUG_CHASE_S||dN>MUG_SEE*1.9){m.st='walk';m.moving=false;m.rest=1.2;m.t=0;mugCalm=Math.max(mugCalm,3);continue}
       if(dN<MUG_GRAB){startMugging(Math.random()<.5?'headlock':'threat',m);continue}
       m.repath-=dt;
-      if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y);m.path=p&&p.length?p:[{x:P.x,y:P.y}]}
-      const sp=SPEED*((MUG_TYPE[m.ty]||{}).chase||.84),tg=m.path[0]||{x:P.x,y:P.y};
-      mugMove(m,tg.x,tg.y,sp,dt);if(Math.hypot(tg.x-m.x,tg.y-m.y)<3&&m.path.length>1)m.path.shift();
+      if(m.repath<=0){m.repath=.35;const p=findPath(m.x,m.y,P.x,P.y,5000);if(p&&p.length)m.path=p}
+      const own=(MUG_TYPE[m.ty]||{}).chase||.84;mugWalk(m,SPEED*(m.t<MUG_DASH_S?MUG_DASH*own/.84:own),dt);
     }
   }
 }
@@ -1246,9 +1261,9 @@ function startMugging(kind,m){
   S.lastMug=S.walked;keys.clear();P.path=null;P.goal=null;
   m.st='grab';m.t=0;m.kind=kind;m.side=m.x>=P.x?1:-1;m.a=1;
   if(kind==='threat')P.sector=m.side>0?0:4;
-  for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.tgt=null}
+  for(const o of MUG)if(o!==m&&(o.st==='notice'||o.st==='chase')){o.st='walk';o.moving=false}
   sfx('alarm');
-  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m};
+  const first=firstMug();wig={pos:.5,last:0,t:0,live:true,dur:first?12:8,drift:SET.easyWiggle||first?.09:.17,kind,m,first};
   const say=kind==='headlock'?`An arm locks round Nova's neck: "Easy now. Credits or cargo, flyboy."`:`A mugger jabs a crackling stun prod at Nova: "Credits or cargo, or you take a nap."`;
   showEsc(`<div class="eh"><b class="h">Escape the mugger!</b><span class="small">${SET.easyWiggle?'Slow motion':'←/→ or A/D, alternate'}</span></div>
   <p class="es">${say}${first?` <b>${TOUCH?"Tap ◀ then ▶":"Press ← then →"}, over and over, to pull him to the teal end.</b>`:""}</p>
@@ -1274,7 +1289,7 @@ function endWig(r){
   else if(r==='smoke'){S.stats.escaped++;msg='A smoke pellet pops. By the time it clears, Nova is out of reach.';FX.push({x:P.x,y:P.y,t:0,life:1.6});sfx('reward')}
   else{S.stats.mugged++;S.bruised=true;sfx('lose');
     if(S.credits>0){const k=Math.max(5,Math.floor(S.credits*.3));const t=Math.min(k,S.credits);S.credits-=t;msg=`The mugger snatches ${t} credits and runs.`}
-    else{const have=GOODS.filter(g=>S.cargo[g.id]>0);if(have.length){const g=have[(Math.random()*have.length)|0];const t=Math.min(2,S.cargo[g.id]);S.cargo[g.id]-=t;msg=`Nova's pockets are empty, so the mugger's gang lifts ${t} ${g.name} from the hold.`}else msg='The mugger finds nothing worth taking and shoves Nova into a puddle.'}}
+    else{const have=GOODS.filter(g=>S.cargo[g.id]>0);if(have.length){const g=have[(Math.random()*have.length)|0];const t=Math.min(wig.first?1:2,S.cargo[g.id]);S.cargo[g.id]-=t;msg=`Nova's pockets are empty, so the mugger's gang lifts ${t} ${g.name} from the hold.`}else msg='The mugger finds nothing worth taking and shoves Nova into a puddle.'}}
   if(m){m.st='flee';m.t=0}
   mugCalm=18;save(true);
   const head=r==='win'||r==='smoke'?'Escaped!':r==='bribe'?'Paid off':'Mugged';
@@ -1393,7 +1408,7 @@ function openTithe(){if(safeTown())return libTithe();
   learn('tithe');
 }
 function openOutfitter(){
-  openModal(`<h2 class="h">Non-Lethal Outfitter</h2><p>${flav('outfitter')}</p>
+  openModal(`<h2 class="h">${OUTFITTERS}</h2><p>${flav('outfitter')}</p>
   <table class="ex"><tr><th>Item</th><th>Have</th><th></th></tr>
   <tr><td><b>Stun baton</b><br><span class="small">When a mugger grabs Nova, every pull to break free counts half again.</span></td><td>${S.gear.baton?'Yes':'No'}</td><td><button id="oB" ${S.gear.baton||S.credits<40?'disabled':''}>40 cr</button></td></tr>
   <tr><td><b>Smoke pellet</b><br><span class="small">Escape one mugging instantly. Carry up to 3.</span></td><td>${S.gear.smoke}</td><td><button id="oS" ${S.gear.smoke>=3||S.credits<12?'disabled':''}>12 cr</button></td></tr>${outfitterRows()}</table>

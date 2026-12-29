@@ -24,7 +24,7 @@ Every update to the game builds an Android APK and a portable Windows .exe on Gi
 
 ## Expanded slice (2026-12-19, evening)
 Built and tested:
-- **All city buildings open.** Ship Parts Shop (tier 2 for Engine, Cargo, Shield, Scanner, Comms, plus a Stun Emitter; hull repair; fit the Pod Cooling Coil free), Bank (deposit and withdraw; banked credits are safe from muggers), Tavern (price tips from the other world, Rattle dice for 5 or 10 cr, a Codex lore tip), Tithe Office (pay off Heat at 3 cr per point), Non-Lethal Outfitter (stun baton for escaping muggers, smoke pellets for an instant escape), Warehouse B (12 more crates: Parts, Medicine, old charts), Clinic (heal bruises, donate Medicine for Folk Hero), School (Codex lessons, donate Parts to fix the roof).
+- **All city buildings open.** Ship Parts Shop (tier 2 for Engine, Cargo, Shield, Scanner, Comms, plus a Stun Emitter; hull repair; fit the Pod Cooling Coil free), Bank (deposit and withdraw; banked credits are safe from muggers), Tavern (price tips from the other world, Rattle dice for 5 or 10 cr, a Codex lore tip), Tithe Office (pay off Heat at 3 cr per point), Outfitters (stun baton for escaping muggers, smoke pellets for an instant escape), Warehouse B (12 more crates: Parts, Medicine, old charts), Clinic (heal bruises, donate Medicine for Folk Hero), School (Codex lessons, donate Parts to fix the roof).
 - **Codex** in the Menu (5 original lore entries).
 - **Flight between Hollow Rock and Brasshaven.** W thrust, A/D turn, S brake, Shift boost (1 fuel), Space stun, E dock; touch buttons; Autopilot (goes round the sun, dodges rocks). Rock belt, the sun, Tithe patrols (comply, bluff with Comms tier 2, or run), raiders that steal 2 crates. Edge arrow shows the destination (no line). Hull 0 crash-lands at the destination instead of a game over. Reloading mid-flight puts you back at the departure world with the fuel refunded.
 - **Muggings**: losing one now bruises Nova (slower walk) until the Clinic fixes him.
@@ -110,7 +110,7 @@ SWoWanders's idea: find missing parts in different cities, fit them correctly ab
 ## Disguises and Tithe troopers (2026-12-26)
 SWoWanders's idea: "Maybe disguises could be a thing when the heat is on." Code: `src/disguise.js`.
 - **Troopers** walk the streets of every walkable city: none under Heat 15, one from 15, two from 40, three from 70. The shape on the ground is how far they can spot Nova. Spotted, he can pay (Heat -10), run (Heat +5, going indoors ends it), or answer a question if disguised. Questions are about the city he is standing in.
-- **Four disguises**, each good in two kinds of street, fair in one and bad in one. Kinds are listed by district name in `ZONE_OF`; an unlisted district counts as back streets. Dock hand and Travelling trader: Non-Lethal Outfitter. Local: a gift from any community kitchen at Folk Hero 10. Tithe clerk: a trunk in any hotel.
+- **Four disguises**, each good in two kinds of street, fair in one and bad in one. Kinds are listed by district name in `ZONE_OF`; an unlisted district counts as back streets. Dock hand and Travelling trader: Outfitters. Local: a gift from any community kitchen at Folk Hero 10. Tithe clerk: a trunk in any hotel.
 - A right answer clears that world for the day. A wrong one spoils that disguise on that world for three days. No changing clothes while a trooper watches. Muggers avoid the clerk's uniform and notice the trader's coat. Dressed as a clerk, Nova can lose his own file in a Tithe Office (Heat -15, every 4 days) and an unlisted cloaked landing goes unnoticed.
 - **Sprites:** `art/prep/outfits.py <sprites> <out>` dresses every frame of Nova's finished walk and idle sheets, and makes the trooper from the same moves, so all of them keep the smooth 24 fps walk. Run it again if Nova's sheets change.
 - Save schema was 6 here (now 7, see Meeting Big Jon); older saves upgrade by themselves. Source from before this: `src/game.src.pre_disguises.html`.
@@ -360,7 +360,7 @@ SWoWanders's idea: click Gimbal, and he asks in beeps what he can do for you.
 - **Other jobs wait behind "+2 more"**, which turns yellow when something in the list has changed. Later in the game the note leads with the story of the town Nova is in.
 - Windows for trading, the docks and the system map repeat the step in a yellow box and light up the button it means. On narrow phones each good now has its four buttons in one row, so all four goods fit on the screen.
 - Tank, Hull, Heat and Folk Hero appear in the status bar when they start to matter.
-- The first flight has no patrol or raider, and offers the autopilot first. The first patrol explains the tithe. Muggers leave Nova alone until the first gift to the colony or day 5; the first mugging is slower and says what to press.
+- The first flight has no patrol or raider, and offers the autopilot first. The first patrol explains the tithe. Muggers are at work from day 1 (they used to wait for day 5 or the first gift, which looked like a fault); the first mugging is slower, says what to press, and takes at most 1 crate if Nova has no credits.
 - Loading: the muggers' sheets (7 MB) now come after the title is up, and the title counts all its pictures. On a simulated 20 Mbit line, loaded side by side with the older page, New Game was ready after 7 seconds instead of 10.
 - The title hides Continue when there is no save. The menu has How to play.
 - No save change (schema stays 18). Source from before this: `src/game.src.pre_opening.html`.
@@ -416,3 +416,10 @@ Measured in Chrome with a phone-sized screen and no real graphics chip: the game
 - A device set to "reduce motion" gets the words without the tilt, the crawl or the hop. The words wait for wireless headphones where the browser reports their delay.
 - Opened by double-click from a folder, browsers block the song file, so the older music plays instead. On the website and in the apps it works.
 - Test: `node src/test_theme.js <http address> <shots> <desk|phone>`. Not checked: real phones, sound by ear.
+
+## Muggers at work, nobody walks in place, Outfitters (2026-12-29)
+- **Muggers hunt.** While Nova is on a risky street they walk his way in short legs (`mugLeg`), and a chase opens with a 1.6 s sprint faster than Nova before settling to the old pace. A head start or a safe street still gets away. Constants are at the top of the "street muggers" block in `src/game.src.html`.
+- **Nobody walks in place.** Muggers used to push straight at walls while the walk played. They now follow found paths, like townspeople and troopers, and the walk advances only by ground covered (`mugWalk`). Nova's steps also slow down when he slides along a wall.
+- Routes are short and have a search limit, because one across the whole city took up to 137 ms in a single frame.
+- **The shop is called Outfitters.** The name is one constant, `OUTFITTERS`, in `src/game.src.html`.
+- Test: `node src/test_streets.js <http address of index.html> [seconds per city]` checks all six cities by the numbers: walking in place, chases and grabs.
