@@ -109,7 +109,7 @@ function roomPeople(R,pl){const k=R.k,add=(who,x,y,say,o={})=>{const M=FOLK_META
 function roomFolk(){if(!ROOM)return;for(const w in FOLK_IMG)if(!ROOM.npc.some(n=>n.who===w)&&Object.keys(FOLK_IMG).length>24)delete FOLK_IMG[w];
   for(const {who:w} of ROOM.npc)if(FOLK_META[w]&&!FOLK_IMG[w]){const o=FOLK_IMG[w]={};loadFolkSheets(w,['walk','idle'],o)}}
 // give the city back exactly as it was
-function dropRoom(){if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
+function dropRoom(){SLEEP=null;if(!ROOM)return;const r=ROOM.ret;ROOM=null;W=r.W;GW=r.GW;GH=r.GH;BLOCK=r.BLOCK;P.x=r.x;P.y=r.y;P.sector=2;P.path=null;P.goal=null;P.moving=false;keys.clear();hudKey='';resize();
   for(const n of NPC)if(n.who==='big_jon'&&jonAlong()||n.who==='zev'&&zevAlong())n.forS=null}   // whoever is walking along steps out beside him
 function leaveRoom(){if(!ROOM)return;const to=ROOM.ret.scene;dropRoom();sfx('close');scene=to;save(true);if(to==='brass')openBrass();else if(to==='apron')domeApron();else{calmTroopers(6);mugCalm=Math.max(mugCalm,3)}}
 const roomSay=(text,who)=>{if(ROOM)ROOM.say={text,t:0,who}};
@@ -130,14 +130,14 @@ function openSickbay(){if(!S.bruised){sfx('tap');return roomSay('Nova is in one 
   const ok=S.cargo.medicine>0;openModal(`<h2 class="h">Sickbay</h2>${gimbal('worried','"Hold still. This will hurt me more than it hurts you. I have read that you are supposed to say that."')}<p>Nova is bruised, and walks slower until he is patched up. You have ${S.cargo.medicine} Medicine in the hold.</p>
   <div class="row"><button class="pri" id="sbH" ${ok?'':'disabled'}>Use 1 Medicine</button><button data-close>Not now</button></div>${ok?'':'<p class="small">No Medicine aboard. The clinic in town can help too.</p>'}`);
   $('sbH').onclick=()=>{S.cargo.medicine--;S.bruised=false;sfx('reward');save(true);closeModal();toast('Patched up')}}
-function openBunks(){const orla=S.crew.includes(POD_RECRUIT.name);
-  openModal(`<h2 class="h">The bunks</h2><p>${orla?`The top bunk is ${POD_RECRUIT.name}'s. She has labelled it, and the ladder, and Nova's pillow.`:'Two bunks, one quilt each, both mended by somebody with more patience than thread.'}</p><p class="small">Sleeping ends the day, lets prices drift back and saves the game, the same as the hotel.</p>
+function openBunks(){const orla=bunkTaken(),bunk=bunkFor();bunkPick='low';
+  openModal(`<h2 class="h">The bunks</h2><p>${orla?`The top bunk is ${POD_RECRUIT.name}'s. She has labelled it, and the ladder, and Nova's pillow.`:'Two bunks, one quilt each, both mended by somebody with more patience than thread.'} Nova takes the ${bunk==='top'?'top':'bottom'} one.</p><p class="small">Sleeping ends the day, lets prices drift back and saves the game, the same as the hotel.</p>
   <div class="row"><button class="pri" id="buS">Sleep (Day ${S.day} → ${S.day+1})</button>${S.crew.length?'<button id="buC">The crew</button>':''}<button data-close>Stay up</button></div>`);
-  $('buS').onclick=()=>{newDay();save(true);closeModal();if(ROOM)ROOM.t=0;toast(`Day ${S.day}. Game saved.`);sfx('reward')};if($('buC'))$('buC').onclick=()=>reopen(openCrew)}
+  $('buS').onclick=()=>{closeModal();sleepStart(bunk)};if($('buC'))$('buC').onclick=()=>reopen(openCrew)}
 
 /* ---- moving about ---- */
 const spotGap=s=>Math.hypot(Math.max(s.x-P.x,0,P.x-s.x-s.w),Math.max(s.y-P.y,0,P.y-s.y-s.h));
-function roomNear(){if(!ROOM||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b||(ROOM.ship?gimNear():null)}
+function roomNear(){if(!ROOM||SLEEP||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b||(ROOM.ship?gimNear():null)}
 function roomWalkTo(x,y,goal){const p=findPath(P.x,P.y,x,y);if(!p||!p.length){if(goal)roomArrive(goal);return}P.path=p;P.goal=goal||null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')}
 function roomArrive(id){const s=ROOM.spots.find(s=>s.id===id);if(!s)return;P.sector=s.id==='out'?2:s.n?((Math.round(Math.atan2(s.n.y-P.y,s.n.x-P.x)/(Math.PI/4))%8)+8)%8:6;if(spotGap(s)<(s.id==='board'?130:95)){sfx('open');s.go()}}
 function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal();if(R.ship&&faultHit(wx,wy))return gimRepairs();if(R.ship&&messHit(wx,wy))return gimChores();const n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
@@ -145,12 +145,13 @@ function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal(
   if(!s&&!R.ship&&wy>W.h*.955)s=R.spots.find(s=>s.id==='out');
   if(n&&!s)return roomWalkTo(n.x+(P.x<n.x?-34:34),n.y+6);
   if(!s)return roomWalkTo(wx,wy);
+  if(R.ship){const u=wx/R.k,v=wy/R.k;if(!n&&u>858&&u<1090&&v>1112&&v<1273)s=R.spots.find(s=>s.id==='bunks');bunkPick=s.id==='bunks'&&v<1210?'top':'low'}   // which bunk was tapped; the red trunk starts below the lower pillow
   roomGo(s)}
 function roomGo(s){if(s.id!=='out'&&spotGap(s)<16)return roomArrive(s.id);
   roomWalkTo(s.sx??(s.n?s.n.x+(P.x<s.n.x?-30:30):clamp(P.x,s.x+12,s.x+s.w-12)),s.sy??(s.n?s.n.y+8:s.y+s.h+13),s.id)}
 function roomKeyDown(k,e){if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);P.path=null;P.goal=null;e.preventDefault()}
   else if((k==='e'||k===' ')&&!e.repeat){const s=roomNear();if(s){e.preventDefault();P.path=null;keys.clear();sfx('open');s.go()}}}
-function stepRoom(dt){const R=ROOM;R.t+=dt;if(modalOpen()){P.moving=false;return}
+function stepRoom(dt){const R=ROOM;R.t+=dt;if(SLEEP)return stepSleep(dt);if(modalOpen()){P.moving=false;return}
   const im=roomImg(R.key);if((!im||im.bad)&&!R.img){const b=R.b;leaveRoom();if(modalOpen())closeModal();enter(b,true);return}   // the painting would not load: use the plain window
   walk(dt);if(ROOM!==R||modalOpen())return;
   if(!R.ship&&P.y>654*R.k){leaveRoom();return}
@@ -188,16 +189,16 @@ function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard
       if(i===top-1){cx.fillStyle='#b58350';cx.beginPath();cx.moveTo(a,b);cx.lineTo(a+4,b-7);cx.lineTo(a+w-4,b-7);cx.lineTo(a+w,b);cx.closePath();cx.fill();cx.stroke()}}
     if(n>5){const t=y-top*(h-1)-16;cx.lineWidth=1.6;cx.fillStyle='#FAF3E0';cx.beginPath();cx.roundRect(x+3,t-8,w-6,15,4);cx.fill();cx.stroke();cx.fillStyle='#18181B';cx.font='bold 11px "Trebuchet MS",sans-serif';cx.textAlign='center';cx.fillText(n,x+w/2,t+3.5);cx.textAlign='left'}}})}}
 function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)/ZOOM;
-  cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw-6,W.w-hw+6);cam.y=W.h<=hh*2-top?W.h/2-top/2:clamp(P.y-20,hh-top,W.h-hh+(R.ship?10:0));
+  cam.x=W.w<=hw*2?W.w/2:clamp(P.x,hw-6,W.w-hw+6);cam.y=W.h<=hh*2-top?W.h/2-top/2:clamp(P.y-20,hh-top,W.h-hh+(R.ship?10:0));const abed=sleepIn();if(abed)sleepCam();
   cx.fillStyle=R.ship?'#120c1c':'#241a20';cx.fillRect(0,0,VW,VH);
   cx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(VW/2-cam.x*ZOOM),DPR*(VH/2-cam.y*ZOOM));cx.imageSmoothingEnabled=true;
   const im=R.img||roomImg(R.key);if(!im||!im.complete||!im.naturalWidth){cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#FAF3E0';cx.textAlign='center';cx.font='bold 20px Impact,"Arial Black",sans-serif';if(R.t>.35)cx.fillText('Wiping his boots…',VW/2,VH/2);cx.textAlign='left';return}
   if(!R.img){R.img=im;R.t=0}
   cx.drawImage(im,0,0,W.w,W.h);
-  drawGlow(GLOW.rooms[R.key],0,0,R.k,13,0,(x,y)=>Math.abs(x-cam.x)<hw+90&&Math.abs(y-cam.y)<hh+90);   // fire, lanterns, neon and steam move over the still painting
+  drawGlow(GLOW.rooms[R.key],0,0,R.k,13,0,(x,y)=>Math.abs(x-cam.x)<hw+90&&Math.abs(y-cam.y)<hh+90);if(abed)drawSleeper();   // fire, lanterns, neon and steam move over the still painting
   if(sparkle){const k=sparkle.t/.22,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=1-k;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,a=i*Math.PI/4+k;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
-  const act=[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawMess(act);drawFaults(act)}
-  act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());
+  const act=abed?[]:[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawMess(act);drawFaults(act)}
+  act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());if(SLEEP){if(abed)drawNight();return sleepDip()}
   // a small cream diamond over anything within reach that does something
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;
     cx.globalAlpha=s===nr?1:clamp((120-d)/60,0,.75);cx.fillStyle=s===nr?'#F2C14E':'#FAF3E0';cx.strokeStyle='#18181B';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y-z);cx.lineTo(x+z*.75,y);cx.lineTo(x,y+z);cx.lineTo(x-z*.75,y);cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=1}
