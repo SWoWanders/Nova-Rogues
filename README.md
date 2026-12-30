@@ -68,7 +68,7 @@ Closed buildings (Parts Shop, Bank, Tavern, Tithe Office, Outfitter, Warehouse B
 
 
 ## Second walkable city: Mosswater (2026-12-26)
-- Jungle river town on a new world in the Tallow System. SWoWanders approved the name "Mosswater" on 2026-12-25. It has 11 enterable buildings, a market island, 3 waterways, 7 bridges, plank decks and piers, and 5 standing townspeople who speak when Nova is close.
+- Jungle river town on a new world in the Tallow System. SWoWanders approved the name "Mosswater" on 2026-12-25. It has 11 enterable buildings, a market island, 3 waterways, 7 bridges, plank decks and piers, and 5 standing townspeople who speak when Nova is close. The two kinds of crossing use two pictures: `bridge.webp` with corner lanterns for bridges that run up and down, and `bridge_flat.webp` without them (made by `art/prep/bridge_flat.py`) for bridges that run side to side, because the picture is turned a quarter turn there.
 - Townspeople are painted cut-outs that stand and breathe. They have no walk cycle: that needs 3D models.
 - New here: its own market prices, the River Kitchen (needs 6 Fuel and 4 Parts, pays Folk Hero), the Boathouse (12 crates), river lessons, two Codex entries. Bank, Parts, Tavern, Hotel, Outfitter, Clinic and Tithe Office work as in Hollow Rock with their own text.
 - **Adding a city:** one entry in `CITY` (size, ship, rivers, bridges, paths or roads, decks, buildings, decor, districts, risky streets, people) plus `MARKETS`, `SYS`, `PLANET_R`, `FLAVOUR`, a price default in a save migration, and an art folder listed in `build_game.py`. `setLayout(k)` switches the layout at once; `showCity(k)` decodes and paints that city's art, so only one backdrop is in memory.
