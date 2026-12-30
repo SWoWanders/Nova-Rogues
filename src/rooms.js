@@ -23,7 +23,7 @@ ship:{w:1240,h:1860,k:.9,
     ['barrel',778,625,45,62],['hold',808,575,200,116],['green',972,655,130,120],
     ['bed',140,875,160,115],['stool',305,880,28,68],['medicine',338,835,110,100],['stove',785,850,300,92],['table',860,952,160,104],['plant',1062,955,38,90],
     ['cage',150,1125,175,225],['desk',355,1160,90,95],['bunks',858,1120,235,182],['night',775,1175,38,86],['coat',815,1190,35,90],['redtrunk',975,1275,120,85],
-    ['bench',358,1490,100,112],['engine',482,1550,288,150],['fuses',772,1455,106,150]]}};
+    ['bench',358,1490,100,112],['pad',666,1377,46,17],['engine',482,1550,288,150],['fuses',772,1455,106,150]]}};
 const ROOM_K=.77;
 // [zone name, x, y, w, h] in ship units, and what Gimbal says the first time Nova walks in on a visit
 const SHIP_ZONE=[['Cockpit',440,90,360,340,'Please do not press the third button. It is not wired to anything. It would only upset us both.'],['Music nook',130,540,380,240,'I dusted the tapes. In alphabetical order. By smell.'],['Cargo hold',730,540,380,240,'Everything here is tied down except me.'],
@@ -59,7 +59,7 @@ const SHIP_LOOK={
   stove:['See what is cooking','galley'],table:['Look at the galley table',['One round table. It is hard to have a head of the table when there is no head.','A bowl of nuts and bolts. Some of the nuts are nuts.']],
   cage:['Look at the brig',['The lock is newer than the ship. The dust is older than the lock.','There is a cushion in there. Gimbal put it in, "for morale".']],desk:['Look at the brig desk',['The prisoner log. One entry: "Nova, four minutes, locked himself in."','The key hangs on a hook, well within reach of the cell. Nobody has mentioned it.']],
   bunks:['Turn in for the night','sleep'],redtrunk:['Look in the red trunk',['Everything Nova owned before the Lark. It does not fill the trunk.','A photograph, face down. Nova leaves it face down.']],coat:['Look at the coat',['Nobody knows whose coat it is. It was here first.','There is a ticket stub in the pocket, for a show on a world that has no theatres.']],
-  engine:['Open the ship bays','bays'],bench:['Look at the workbench','todo'],fuses:['Look at the fuse board',['One of these does the lights. One of them does the other lights.','A label: "If this one goes, run." It is held on with chewing gum.']]};
+  pad:['Look at Gimbal\'s pad','pad'],engine:['Open the ship bays','bays'],bench:['Look at the workbench','todo'],fuses:['Look at the fuse board',['One of these does the lights. One of them does the other lights.','A label: "If this one goes, run." It is held on with chewing gum.']]};
 const SHIP_CREW={jon:{who:'big_jon',name:'Big Jon',at:[905,722],on:()=>S.jon.st==='crew',go:()=>jonChat(),say:['Lift with the knees. Mine are at about your ribs, but it still works.','I tied it all twice. The hold does not move. I had a word with it.']},
   benny:{who:'brother_benny',name:'Brother Benny',at:[812,985],on:()=>bennyAboard(),go:()=>bennyCrewChat(),say:['Out of my galley. No, come back. Taste this. Now out.','That stove and I have come to an understanding. It wins.']},
   will:{who:'will',name:'Will',at:[395,1312],on:()=>willAboard(),go:()=>willCrewChat(),say:['I can open that cell in nine seconds. Eight, if somebody is watching.','I like it in here. Every other brig I have seen was from the inside.']},
@@ -119,14 +119,14 @@ function roomDo(key,id,a){
     jukebox:()=>{SET.music=!SET.music;saveSet();syncMute();sfx('coin');roomSay(SET.music?'It coughs, clears its throat, and plays.':'Nova gives it a friendly thump. Quiet at last.')},
     tape:()=>{if(zevAboard())return openSongs();SET.music=!SET.music;saveSet();syncMute();sfx('tap');roomSay(SET.music?'The reels turn. There it is. That one.':'The tape runs out and flaps. Nova lets it.')},
     ticket:()=>{const n=LOOK_I.ticket=(LOOK_I.ticket||0)+1;sfx('tap');roomSay(`Ticket ${4005+S.day*7+n}. Now serving: ${8+S.day%3}.`)},
-    hold:openHold,galley:openGalley,heal:openSickbay,sleep:openBunks,todo:()=>{if(faultsOpen().length)return gimRepairs();const t=(shipTodo()||'').trim();sfx('tap');roomSay(t||'Nothing on the job list. Nova checks the back of the list. Nothing there either.')}}[a]}
+    pad:()=>padLook(),hold:openHold,galley:openGalley,heal:openSickbay,sleep:openBunks,todo:()=>{if(faultsOpen().length)return gimRepairs();const t=(shipTodo()||'').trim();sfx('tap');roomSay(t||'Nothing on the job list. Nova checks the back of the list. Nothing there either.')}}[a]}
 /* ---- pages that only exist aboard ---- */
 function openHold(){const pods=podsAboard();
   openModal(`<h2 class="h">Cargo hold</h2><p><b>${cargoUsed()} of ${cargoMax()}</b> spaces used.</p>${GOODS.map(g=>`<p><span class="gi" style="background:${g.col}"></span><b>${g.name}</b> ${S.cargo[g.id]}<div class="bar"><i style="width:${Math.min(100,S.cargo[g.id]/cargoMax()*100)}%"></i></div></p>`).join('')}${pods?`<p><b>Stasis Pods:</b> ${pods}, taking ${pods*POD_ROOM} spaces.</p>`:''}
   <p><b>Tank:</b> ${S.tank}/${TANK_MAX}</p><div class="row"><button id="hdT" ${S.cargo.fuel<=0||S.tank>=TANK_MAX?'disabled':''}>Top up the tank from cargo Fuel</button><button data-close>Close the hold</button></div>`,{close:()=>save(true)});
   $('hdT').onclick=()=>{while(S.cargo.fuel>0&&S.tank<TANK_MAX){S.cargo.fuel--;S.tank=Math.min(TANK_MAX,S.tank+FUEL_PER_UNIT)}sfx('reward');save(true);reopen(openHold)}}
 function openGalley(){if(bennyAboard())return bennyCrewChat();sfx('tap');roomSay(['One onion and a tin with no label. Nova has eaten worse. Nova has cooked worse.','The stove is spotless. That is not a good sign, in a stove.'][S.day%2])}
-function openSickbay(){if(!S.bruised){sfx('tap');return roomSay('Nova is in one piece. Gimbal checks anyway, and writes down "one piece".')}
+function openSickbay(){if(!S.bruised){sfx('tap');return roomSay(S.gim.rest?'Nova is in one piece. He checks twice, since Gimbal is asleep.':'Nova is in one piece. Gimbal checks anyway, and writes down "one piece".')}
   const ok=S.cargo.medicine>0;openModal(`<h2 class="h">Sickbay</h2>${gimbal('worried','"Hold still. This will hurt me more than it hurts you. I have read that you are supposed to say that."')}<p>Nova is bruised, and walks slower until he is patched up. You have ${S.cargo.medicine} Medicine in the hold.</p>
   <div class="row"><button class="pri" id="sbH" ${ok?'':'disabled'}>Use 1 Medicine</button><button data-close>Not now</button></div>${ok?'':'<p class="small">No Medicine aboard. The clinic in town can help too.</p>'}`);
   $('sbH').onclick=()=>{S.cargo.medicine--;S.bruised=false;sfx('reward');save(true);closeModal();toast('Patched up')}}
@@ -164,7 +164,10 @@ function stepRoom(dt){const R=ROOM;R.t+=dt;if(SLEEP)return stepSleep(dt);if(moda
     if(n.stroll&&!n.path&&(n.wait-=dt)<0){const g=n.stroll[Math.random()*n.stroll.length|0];n.path=Math.hypot(g[0]*R.k-n.x,g[1]*R.k-n.y)>30?findPath(n.x,n.y,g[0]*R.k,g[1]*R.k,4000):null;if(!n.path)n.wait=3}}
   if(R.g){crewStep();stepGimbal(dt)}}
 // he floats a little way behind, along the way Nova came, so he always uses the doors
-function stepGimbal(dt){const R=ROOM,g=R.g,T=R.trail,l=T[T.length-1];if(!l||Math.hypot(P.x-l.x,P.y-l.y)>4)T.push({x:P.x,y:P.y});if(T.length>60)T.shift();g.ph+=dt;if(gimStep(dt))return;
+function stepGimbal(dt){const R=ROOM,g=R.g,T=R.trail,l=T[T.length-1];if(!l||Math.hypot(P.x-l.x,P.y-l.y)>4)T.push({x:P.x,y:P.y});if(T.length>60)T.shift();g.ph+=dt;const away=gimStep(dt);
+  // settling on the pad: he nods on until his loop is back at its first drawing, holds that, and his eyes close
+  if(!napping()){if(g.still)g.ph=0;g.still=false}else if(!g.still&&(g.nap||Math.floor(g.ph*GIMBAL.meta.fps)%GIMBAL.meta.frames===0))g.still=true;g.nap=clamp((g.nap||0)+(g.still?dt*1.4:-dt*3),0,1);
+  if(away)return;
   let left=44,to=null;for(let i=T.length-1;i>0&&!to;i--){const d=Math.hypot(T[i].x-T[i-1].x,T[i].y-T[i-1].y);if(d>=left)to=T[i-1];left-=d}
   if(to){const dx=to.x-g.x,dy=to.y-g.y,d=Math.hypot(dx,dy);if(d>2){const s=Math.min(d,d*5*dt);g.x+=dx/d*s;g.y+=dy/d*s;if(d>9){g.sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;g.idle=0}}}
   g.idle+=dt;if(g.idle>.5&&!P.moving){const a=P.x-g.x;g.sector=a>14?1:a<-14?3:2}
@@ -175,9 +178,9 @@ const roomZoom=()=>ROOM.ship?clamp(Math.min(VW/640,VH/520),.8,1.6):clamp(Math.mi
 
 /* ---- drawing ---- */
 const GIM_IMG=new Image();
-function drawGimbal(){const g=ROOM.g,M=GIMBAL.meta;if(!GIM_IMG.src)GIM_IMG.src=GIMBAL.src;const up=Math.sin(g.ph*2.1)*3-6;
+function drawGimbal(){const g=ROOM.g,M=GIMBAL.meta;if(!GIM_IMG.src)GIM_IMG.src=GIMBAL.src;const nap=g.nap||0,up=(Math.sin(g.ph*2.1)*3-6)*(1-nap)+(Math.sin(g.ph*1.3)*.7-3)*nap;
   cx.fillStyle='rgba(24,24,27,.28)';cx.beginPath();cx.ellipse(g.x,g.y,10-up*.12,4,0,0,7);cx.fill();cx.fillStyle='rgba(143,240,232,.35)';cx.beginPath();cx.ellipse(g.x,g.y-1,7,2.6,0,0,7);cx.fill();
-  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);blitCell(GIM_IMG,f,r,8,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s)}drawGimWork(up)}
+  if(GIM_IMG.complete&&GIM_IMG.naturalWidth){const s=M.k*NOVA_SCALE,f=g.still?0:Math.floor(g.ph*M.fps)%M.frames,r=rowForSector(g.sector);blitCell(GIM_IMG,f,r,8,M.W,M.H,g.x-M.px*s,g.y+up-M.py*s,M.W*s,M.H*s);if(nap>0)drawNap(g.x-M.px*s,g.y+up-M.py*s,s,nap)}drawGimWork(up)}
 // the hold shows what is really in it: one crate each, up to five high, then a number
 function drawHold(act){const k=ROOM.k;let col=0;const pods=Math.min(3,podsAboard()),im=pods&&libImg('pod');
   if(im)for(let i=0;i<pods;i++){const h=78,w=h*im.width/im.height;act.push({base:706*k,go:()=>cx.drawImage(im,(838+i*46)*k-w/2,712*k-h,w,h)})}
@@ -197,7 +200,7 @@ function renderRoom(){const R=ROOM,hw=VW/2/ZOOM,hh=VH/2/ZOOM,top=(VW<640?168:76)
   cx.drawImage(im,0,0,W.w,W.h);
   drawGlow(GLOW.rooms[R.key],0,0,R.k,13,0,(x,y)=>Math.abs(x-cam.x)<hw+90&&Math.abs(y-cam.y)<hh+90);if(abed)drawSleeper();   // fire, lanterns, neon and steam move over the still painting
   if(sparkle){const k=sparkle.t/.22,s=6+10*k;cx.save();cx.translate(sparkle.x,sparkle.y);cx.globalAlpha=1-k;cx.fillStyle='#FAF3E0';cx.strokeStyle='#E5A93B';cx.lineWidth=2;cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.3:s,a=i*Math.PI/4+k;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.restore()}
-  const act=abed?[]:[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawMess(act);drawFaults(act)}
+  const act=abed?[]:[{base:P.y,go:drawNova}];for(const n of R.npc)act.push({base:n.y,go:()=>drawFolk(n)});if(R.g)act.push({base:R.g.y,go:drawGimbal});if(R.ship){drawHold(act);drawPad(act);drawMess(act);drawFaults(act)}
   act.sort((a,b)=>a.base-b.base).forEach(a=>a.go());if(SLEEP){if(abed)drawNight();return sleepDip()}
   // a small cream diamond over anything within reach that does something
   const nr=roomNear();for(const s of R.spots){if(s.n||s.id==='out'&&!R.ship&&s!==nr)continue;const d=spotGap(s);if(d>(s===nr?99:120))continue;const x=s.id==='out'?s.x+s.w/2:clamp(P.x,s.x+14,s.x+s.w-14),y=(s.id==='out'?s.y+s.h/2:Math.max(s.y+10,s.y+s.h-64))+Math.sin(P.idleT*3+s.x)*2.5,z=s===nr?8:5;
