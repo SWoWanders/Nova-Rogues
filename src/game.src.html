@@ -644,7 +644,7 @@ function paintBG(){
     x.strokeStyle='rgba(226,250,244,.55)';for(const o of [H-6,-H+20])for(let i=0;i<end;){const l=14+r()*60;x.lineWidth=1+r()*2.4;x.globalAlpha=.35+r()*.5;const m=i+l/2,mo=v.at(m)+o,skip=m>v.to||(h?inOther(v,m,mo,8):inOther(v,mo,m,8));
       if(!skip){x.beginPath();for(let q=0;q<=l;q+=7){const e=v.at(i+q)+o+Math.sin((i+q)/9)*1.8+(r()-.5)*1.6;h?x.lineTo(i+q,e):x.lineTo(e,i+q)}x.stroke()}i+=l+8+r()*46}x.globalAlpha=1}
   // 5. bridges: posts at both ends of the art stay, the planks between are cut to length
-  if(ART.bridge)for(const b of BRIDGES){const w=b.w,len=b.len,im=ART.bridge,sh=Math.min(im.height/2,len/2*im.width/w);
+  if(ART.bridge)for(const b of BRIDGES){const w=b.w,len=b.len,im=b.flat&&ART.bridge_flat||ART.bridge,sh=Math.min(im.height/2,len/2*im.width/w);
     x.save();x.translate(b.cx,b.cy);if(b.flat)x.rotate(-Math.PI/2);
     if(!C.open){x.fillStyle='rgba(16,8,30,.5)';x.fillRect(-w*.42+12,-len/2+38,w*.84,len-76)}
     if(len*im.width/w<=im.height){x.drawImage(im,0,0,im.width,sh,-w/2,-len/2,w,len/2+.5);x.drawImage(im,0,im.height-sh,im.width,sh,-w/2,0,w,len/2)}
