@@ -150,7 +150,7 @@ function stepForge(dt){const b=FORGE;if(!b)return;b.t+=dt;b.msgT-=dt;b.shake=Mat
   if(b.heat<=0&&b.soup){b.soup=0;b.heat=45;sfx('reward');fgSay('Soup! Nova has no idea how it got into his mouth. He feels better.',2.4)}
   if(b.heat<=0){b.heat=0;b.end=.01;b.lost=1;sfx('lose');fgSay('The iron goes grey, and then it goes quiet.',3)}else if(b.t>=b.over)b.end=.01}
 function fgBeat(q){const b=FORGE,i=(q.i+800)%8;if(i%4===0)b.press=1;if(b.mate==='gimbal'&&i%2===0)b.beep=1;if(!sfxOn())return;const t=AU.ctx.currentTime,d=AU.sfx;
-  if(i%4===0){tone('sine',96,t,.34,.5,d,38);noise(t,.09,.4,160)}if(i%4===2)noise(t,.07,.32,1500);if(i%2===1)noise(t,.03,.1,3200);if(b.mate==='gimbal'&&i%2===0)tone('square',i?620:780,t,.04,.05,d);
+  if(i%4===0){tone('sine',96,t,.34,.5,d,38);noise(t,.09,.4,160)}if(i%4===2)noise(t,.07,.32,1500);if(i%2===1)noise(t,.03,.1,3200);if(b.mate==='gimbal'&&i%2===0&&gimVol())tone('square',i?620:780,t,.04,.05,gimBus());
   if(q.i<0){if(i%2===0)tone('triangle',mf(50),t,.16,.2,d);return}const bar=q.i>>3,r=FG_ROOT[(bar>>1)%4];if(i===0||i===3||i===6)tone('triangle',mf(r+(i===6?7:0)),t,q.e*1.7,.3,d);
   if(i===0&&bar%2===0&&SET.music){const c=AU.ctx,L=q.e*16;for(const n of [r+12,r+19,r+24]){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=mf(n);f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(180,t);f.frequency.linearRampToValueAtTime(900,t+L*.55);f.frequency.linearRampToValueAtTime(200,t+L);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.5);g.gain.linearRampToValueAtTime(0,t+L);o.connect(f);f.connect(g);g.connect(d);o.start(t);o.stop(t+L+.05)}}}
 function forgeOver(){const b=FORGE,r=S.forge,{mate,k}=b,out=()=>{FORGE=null;fgTown()};keys.clear();
