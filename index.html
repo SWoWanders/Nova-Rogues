@@ -90,7 +90,8 @@ table.ex button{padding:4px 9px;font-size:13px}
 #title .panel{text-align:center;width:min(480px,100%)}
 #title h1{font-size:clamp(40px,11vw,64px);margin:4px 0 0;line-height:1;color:var(--tomato);text-shadow:3px 3px 0 var(--ink)}
 #title .row{justify-content:center}
-#singLine{min-height:1.3em;margin:8px 0 0;font-size:clamp(17px,5.2vw,25px);line-height:1.3;white-space:nowrap;letter-spacing:.01em}
+#singLine{min-height:2.4em;margin:8px 0 0;font-size:clamp(17px,5.2vw,25px);line-height:1.2;letter-spacing:.01em;display:flex;align-items:center;justify-content:center}
+#singLine div{min-width:0;text-wrap:balance}
 #singLine span{color:#18181B55;background:linear-gradient(90deg,var(--tomato) var(--p,0%),#18181B55 var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #sing{position:fixed;inset:0;z-index:35;background:#1a0d2a center/cover;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #sing .kv{flex:1;width:100%;min-height:0;position:relative;overflow:hidden;perspective:700px;-webkit-mask:linear-gradient(transparent,#000 22%,#000 82%,transparent);mask:linear-gradient(transparent,#000 22%,#000 82%,transparent)}
@@ -5729,11 +5730,11 @@ function kaWake(){if(!kaRaf)kaRaf=requestAnimationFrame(kaFrame)}
 function kaFrame(){
   kaRaf=0;
   if(KA){kaStage();kaRaf=requestAnimationFrame(kaFrame)}
-  // the title screen shows the line being sung, on its panel
+  // the title screen shows the line being sung, on its panel; long lines wrap, in room kept for two rows
   const t=scene==='title'&&!KA?SING.theme.clock():null,L=SING.theme.L,el=$('singLine');let i=t===null?-1:kaLine(L,t);
   if(i>=0&&t>L[L.length-1].b+.4)i=-1;
-  if(i!==kaStrip){kaStrip=i;el.innerHTML=i<0?'':kaWords(L[i])}
-  if(i>=0)kaFill(el,L[i],t);
+  if(i!==kaStrip){kaStrip=i;el.innerHTML=i<0?'':`<div>${kaWords(L[i])}</div>`}
+  if(i>=0)kaFill(el.firstChild,L[i],t);
   if(t!==null&&!kaRaf)kaRaf=requestAnimationFrame(kaFrame);
 }
 function kaStage(){

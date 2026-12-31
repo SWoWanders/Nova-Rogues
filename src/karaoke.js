@@ -35,11 +35,11 @@ function kaWake(){if(!kaRaf)kaRaf=requestAnimationFrame(kaFrame)}
 function kaFrame(){
   kaRaf=0;
   if(KA){kaStage();kaRaf=requestAnimationFrame(kaFrame)}
-  // the title screen shows the line being sung, on its panel
+  // the title screen shows the line being sung, on its panel; long lines wrap, in room kept for two rows
   const t=scene==='title'&&!KA?SING.theme.clock():null,L=SING.theme.L,el=$('singLine');let i=t===null?-1:kaLine(L,t);
   if(i>=0&&t>L[L.length-1].b+.4)i=-1;
-  if(i!==kaStrip){kaStrip=i;el.innerHTML=i<0?'':kaWords(L[i])}
-  if(i>=0)kaFill(el,L[i],t);
+  if(i!==kaStrip){kaStrip=i;el.innerHTML=i<0?'':`<div>${kaWords(L[i])}</div>`}
+  if(i>=0)kaFill(el.firstChild,L[i],t);
   if(t!==null&&!kaRaf)kaRaf=requestAnimationFrame(kaFrame);
 }
 function kaStage(){
