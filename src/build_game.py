@@ -22,6 +22,7 @@ s=s.replace('/*__DARK__*/',open(os.path.join(os.path.dirname(os.path.abspath(src
 s=s.replace('/*__AWAY__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'away.js')).read())
 s=s.replace('/*__DOME__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'dome.js')).read())
 s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'rooms.js')).read())
+s=s.replace('/*__SLEEP_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'sleep.js')).read())
 s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'gimbal.js')).read())
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
 s=s.replace('/*__GLOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow.js')).read())
@@ -89,6 +90,7 @@ put('__DM_ART__',json.dumps({k:url(f'art/story/{k}.webp') for k in ('vesperhold_
 put('__FORGE_SPR__',url('sprites/nova_forge.webp'))
 put('__SKI_SPR__',url('sprites/nova_ski.webp'))
 put('__ROOM_ART__',json.dumps({f[:-5]:url('art/rooms/'+f) for f in sorted(os.listdir(os.path.join(root,'art/rooms'))) if f.endswith('.webp')}))
+put('__SLEEP_ART__',json.dumps({f[:-5]:url('art/sleep/'+f) for f in sorted(os.listdir(os.path.join(root,'art/sleep'))) if f.endswith('.webp')}))
 from PIL import Image
 def size(f):
     with Image.open(f) as i:return list(i.size)

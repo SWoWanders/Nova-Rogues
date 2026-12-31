@@ -360,6 +360,7 @@ function readSave(){
 /*__DOME__*/
 /*__GLOW_JS__*/
 /*__ROOMS__*/
+/*__SLEEP_JS__*/
 /*__GIMBAL_JS__*/
 /*__GUIDE__*/
 /* ---------------- economy ---------------- */
@@ -744,6 +745,7 @@ const modalOpen=()=>$('modal').classList.contains('on');
 addEventListener('keydown',e=>{
   unlockAudio();
   const k=e.key.toLowerCase();
+  if(SLEEP){if(!e.repeat)sleepSkip();e.preventDefault();return}
   if(wig&&wig.live){if(k==='arrowleft'||k==='a'){wigPress(-1);e.preventDefault()}else if(k==='arrowright'||k==='d'){wigPress(1);e.preventDefault()}return}
   if(wig&&!wig.live&&k==='escape'&&!modalOpen()){hideEsc();e.preventDefault();return}
   if(k==='escape'){if(modalOpen())closeModal();else if(scene==='city'||scene==='brass'||scene==='flight'||scene==='room'||scene==='boat'||scene==='ski'||scene==='dig'||scene==='forge'||scene==='sky'||scene==='moth'||scene==='hull'||scene==='away'||scene==='drain'||scene==='apron')openMenu();e.preventDefault();return}
@@ -778,7 +780,7 @@ cv.addEventListener('pointerdown',e=>{
   if(scene==='dig'){digTap(e.clientX,e.clientY);e.preventDefault();return}
   if(scene==='ski'){if(SKI&&!modalOpen()){SKI.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
   if(scene==='boat'){if(BOAT&&!modalOpen()){BOAT.hold={x:e.clientX,y:e.clientY};e.preventDefault()}return}
-  if(scene==='room'){if(!modalOpen())roomTap((e.clientX-VW/2)/ZOOM+cam.x,(e.clientY-VH/2)/ZOOM+cam.y);return}
+  if(scene==='room'){if(SLEEP)sleepSkip();else if(!modalOpen())roomTap((e.clientX-VW/2)/ZOOM+cam.x,(e.clientY-VH/2)/ZOOM+cam.y);return}
   if(scene!=='city'||modalOpen()||(wig&&wig.live))return;
   if(wig)hideEsc();
   const wx=(e.clientX-VW/2)/ZOOM+cam.x,wy=(e.clientY-VH/2)/ZOOM+cam.y;
@@ -1730,6 +1732,7 @@ function sfx(k,v){
     case 'wig':tone('square',220+Math.random()*80,t,.04,.05,d);break;
     case 'lose':tone('sawtooth',300,t,.5,.08,d,90);break;
     case 'fork':tone('sine',330+(v||2)*110,t,.7,.06,d);tone('sine',(330+(v||2)*110)*1.503,t+.04,.6,.03,d);break;
+    case 'snore':noise(t,.95,.07,260);tone('sine',92,t+.05,.7,.03,d,70);break;
     case 'bell':tone('sine',v,t,.6,.14,d);tone('sine',v*2.76,t,.25,.04,d);break;
     case 'cloak':[880,659,523,392,262].forEach((f,i)=>tone('sine',f,t+i*.16,.9,.07,d,f*.6));break;
     case 'engine':noise(t,1.4,.5,140);tone('sawtooth',70,t,1.4,.05,d,160);break;
