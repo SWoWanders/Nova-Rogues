@@ -19,7 +19,7 @@ KENNEY={'hit':('explosionCrunch',(0,2)),'clang':('impactMetal',(0,2,3,4)),'wreck
   'dopen':('doorOpen',range(3)),'dclose':('doorClose',range(3)),'spark':('laserSmall',(1,2)),'retro':('laserRetro',(1,)),'slop':('slime',(0,))}
 DUCK={'chime':('02c','02a'),'switch':('03a','03b'),'clamp':('05a','05b','05c'),'ramp':('06','06b'),'snap':('07a','07b','07c','07d'),'ping':('08a',),'jet':('10a','10b','10c'),
   'tick':('12a','12b','12c'),'brake':('13a','13b','13c'),'whoosh':('15a','15b','15c'),'pass':('16a','16b'),'rumble':('18a',),'smoke':('18b',)}
-THEREMIN={'find':('Sparkle',(3,4,5,7,10)),'good':('Sparkle',(15,16,17,23)),'wink':('Sparkle',(34,35,36,37)),'veil':('Big Sparkle',(16,17,21)),'star':('Big Sparkle',(2,5)),
+THEREMIN={'find':('Sparkle',(3,4,5,7,10)),'good':('Sparkle',(15,16,17,23)),'veil':('Big Sparkle',(16,17,21)),'star':('Big Sparkle',(2,5)),
   'wisp':('Big Sparkle',(13,14,15,19,22,23,24,25)),'ghost':('Big Sparkle',(12,18))}
 COMPUTER={'bleep':((12.9,14.7),(15.35,17.45),(33.1,34.8),(42.8,44.15),(44.8,46.1),(66.25,67.25),(68.15,69.5),(70.05,71.7),(76.48,78.3)),'chart':((18.45,20.12),(20.13,21.8)),'tele':((9.88,12.25),(50.02,52.3),(53.42,55.5),(72.9,75.85)),'boot':((25.13,33.),)}
 SHORT={'a_robo_':'robo_','alien_starship_flyby_':'flyby_','alien_wilderness_':'wild_','energy_field_':'field_','warning_alarm_':'alarm_','low_bass_wobble':'wobble','background_water_pipes_01':'pipes'}

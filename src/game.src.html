@@ -794,7 +794,7 @@ cv.addEventListener('pointerdown',e=>{
   const path=findPath(P.x,P.y,tx,ty);
   if(!path||!path.length){if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<36)enter(b);return}
   P.path=path;P.goal=b?b.id:null;const end=path[path.length-1];
-  sparkle={x:end.x,y:end.y,t:0};sci('wink')||sfx('tap');
+  sparkle={x:end.x,y:end.y,t:0};
 });
 addEventListener('pointermove',e=>{const h=BOAT?.hold||SKI?.hold||MOTH?.hold;if(h){h.x=e.clientX;h.y=e.clientY}});
 for(const q of ['pointerup','pointercancel','blur'])addEventListener(q,e=>{if(BOAT)BOAT.hold=null;if(SKI)SKI.hold=null;if(MOTH&&!(e.target&&e.target.id==='dst'))MOTH.hold=null});

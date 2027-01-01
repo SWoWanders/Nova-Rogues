@@ -15,7 +15,7 @@ const SCI={   // what happens: [sounds to choose from, volume]. All the sounds a
   radio:[clips('robo',1,2,3,4,5,6,7),.75],panel:[clips('robo',10),.8],zap:[[...clips('spark',1,2),'robo_09'],1],mended:[clips('robo',8),.9],
   lamp:[clips('field',5),1],scan:[clips('field',3),.8],pod:[clips('field',6),1],advert:[clips('field',10),1.3],ship:[clips('flyby',7),1],drive:[clips('field',9),1.3],
   open:[clips('dopen',1,2,3),.5],close:[clips('dclose',1,2,3),.5],bump:[clips('clang',1,3,4),1.3],buff:[clips('thud',1),1.2],slop:[clips('slop',1),.9],arcade:[clips('retro',1),1],
-  find:[clips('find',1,2,3,4,5),.5],good:[clips('good',1,2,3,4),.3],wink:[clips('wink',1,2,3,4),.3],veil:[clips('veil',1,2,3),.7],star:[clips('star',1,2),.7],wisp:[clips('wisp',1,2,3,4,5,6,7,8),.3],   // theremin
+  find:[clips('find',1,2,3,4,5),.5],good:[clips('good',1,2,3,4),.3],veil:[clips('veil',1,2,3),.7],star:[clips('star',1,2),.7],wisp:[clips('wisp',1,2,3,4,5,6,7,8),.3],   // theremin
   bleep:[clips('bleep',1,2,3,4,5,6,7,8,9),.3],chart:[clips('chart',1,2),.35],tele:[clips('tele',1,2,3,4),.25],boot:[clips('boot',1),.6],   // the retro computer
   pipes:[['pipes'],.9],wild:[[...clips('wild',1,2,3,4),...clips('ghost',1,2)],.3],beast:[clips('wild',5,6),.9],sky:[clips('flyby',1,2,9),.3]};
 const SC={buf:{},load:null,last:{},said:[],loop:{},due:0,where:''};

@@ -138,7 +138,7 @@ function openBunks(){const orla=bunkTaken(),bunk=bunkFor();bunkPick='low';
 /* ---- moving about ---- */
 const spotGap=s=>Math.hypot(Math.max(s.x-P.x,0,P.x-s.x-s.w),Math.max(s.y-P.y,0,P.y-s.y-s.h));
 function roomNear(){if(!ROOM||SLEEP||modalOpen())return null;let b=null,d=ROOM.ship?30:27;for(const s of ROOM.spots){const g=spotGap(s)+(s.n?-3:s.id==='out'?6:0);if(g<d){d=g;b=s}}return b||(ROOM.ship?gimNear():null)}
-function roomWalkTo(x,y,goal){const p=findPath(P.x,P.y,x,y);if(!p||!p.length){if(goal)roomArrive(goal);return}P.path=p;P.goal=goal||null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sci('wink')||sfx('tap')}
+function roomWalkTo(x,y,goal){const p=findPath(P.x,P.y,x,y);if(!p||!p.length){if(goal)roomArrive(goal);return}P.path=p;P.goal=goal||null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0}}
 function roomArrive(id){const s=ROOM.spots.find(s=>s.id===id);if(!s)return;P.sector=s.id==='out'?2:s.n?((Math.round(Math.atan2(s.n.y-P.y,s.n.x-P.x)/(Math.PI/4))%8)+8)%8:6;if(spotGap(s)<(s.id==='board'?130:95)){sfx('open');s.go()}}
 function roomTap(wx,wy){const R=ROOM;if(R.ship&&gimHit(wx,wy))return openGimbal();if(R.ship&&faultHit(wx,wy))return gimRepairs();if(R.ship&&messHit(wx,wy))return gimChores();const n=R.npc.find(n=>Math.abs(wx-n.x)<22&&wy<n.y+8&&wy>n.y-n.h-6);
   let s=n&&R.spots.find(s=>s.n===n);if(!s&&!n)s=R.spots.filter(s=>!s.n&&wx>=s.x-3&&wx<=s.x+s.w+3&&wy>=s.y-26&&wy<=s.y+s.h+4).sort((a,b)=>a.w*a.h-b.w*b.h)[0];
