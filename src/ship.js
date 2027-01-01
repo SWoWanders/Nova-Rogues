@@ -109,7 +109,7 @@ function openBay(k,sel=null,out=false,focus=null){
   const check=i=>{save(true);if(bayWhole(k))return bayDone(k);again(null,false,`[data-i="${i}"]`)};
   $('mp').querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>{sfx('tap');again(sel===e.dataset.p?null:e.dataset.p,false,`[data-p="${e.dataset.p}"]`)});
   $('mp').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;
-    if(sel){b[i]=[sel,k==='cloak'?c.rot[sel]||0:worn(k)&&S.wear.part===sel?S.wear.rot:0];sfx('open');return check(i)}
+    if(sel){b[i]=[sel,k==='cloak'?c.rot[sel]||0:worn(k)&&S.wear.part===sel?S.wear.rot:0];sci('part')||sfx('open');return check(i)}
     if(!b[i])return;
     if(out){if(k==='cloak')c.rot[b[i][0]]=b[i][1];b[i]=null;sfx('close');save(true);return again(null,false,`[data-i="${i}"]`)}
     b[i][1]=(b[i][1]+1)%4;sfx('wig');check(i)});
@@ -121,7 +121,7 @@ function openBay(k,sel=null,out=false,focus=null){
   if(focus){const f=$('mp').querySelector(focus);f&&f.focus({preventScroll:true})}
 }
 function bayDone(k){
-  sfx('discover');
+  sci('join');sci('bay',{at:.3});sfx('discover');
   if(k==='cloak'){S.cloak.built=true;S.cloak.ready=S.day;learn('cloak');save(true);
     $('modal').classList.remove('on');onClose=null;
     return openModal(`<h2 class="h">The Lark disappears</h2>${gimbal('happy','"Hull: not there. Engine: not there. Me: still here, I checked."')}<p>Every wire lights at once, and the Merry Lark fades from nose to tail. The Cloaking Device works.</p><p>Choose a world on the system map, then <b>Slip in cloaked</b> to skip the flight, patrols and all. You can also switch it on in flight. It rests for ${CLOAK_REST} days after each use.</p><div class="row"><button class="pri" data-close>Not bad for scrap</button></div>`)}
@@ -239,7 +239,7 @@ function wearOut(k){   // a part of bay k gives out, and a spare turns up somewh
   const cs=Object.keys(SPARE_AT).filter(k=>k!==S.loc);w.city=cs[Math.floor(r()*cs.length)];w.at=Math.floor(r()*SPARE_AT[w.city].length);w.found=false;
   const b=S.bays[w.sys],i=b.findIndex(q=>q&&q[0]===w.part);b[i]=null;b.forEach(q=>{if(q)q[1]=(q[1]+1+Math.floor(r()*3))%4});
 }
-function wearNote(){const w=S.wear,why=WEAR_WHY;WEAR_WHY='';if(!w.sys)return;sfx('lose');
+function wearNote(){const w=S.wear,why=WEAR_WHY;WEAR_WHY='';if(!w.sys)return;sci('hull')||sfx('lose');
   openModal(`<h2 class="h">${BAYS[w.sys].name}: part worn out</h2>${gimbal('worried',`"That noise was the ${PART[w.part].t}. ${spareLine()}"`)}<div class="findp">${pic(w.part,92)}<p>${why}<b>Until it is replaced:</b> ${BAYS[w.sys].worn}</p></div>${bennyAboard()?`<p>Or ask Brother Benny: he can make one from ${BENNY_SPARE} Parts.</p>`:''}
   ${S.cloak.seen?'':'<p>Gimbal hands Nova an old <b>tuning fork</b>. "It hums near ship parts. I found it behind a panel that is not on the plans. We should talk about the panel."</p>'}<div class="row"><button class="pri" data-close>Add it to the list</button></div>`);
   S.cloak.seen=true;save(true)}
@@ -257,7 +257,7 @@ function askCloak(k){
 let SLIP=null;
 function slipIn(k){
   const paid=hopFuel(true);LANE='open';S.tank-=paid;S.flight={from:S.loc,to:k,paid,tune:tuned()};useCloak();save(true);if(CITY[k])loadCityArt(k);
-  dropRoom();scene='slip';SLIP={k,t:0};showHUD(false);sfx('cloak')}
+  dropRoom();scene='slip';SLIP={k,t:0};showHUD(false);if(sci('cloak')){sci('slip',{at:.6});sci('star',{at:1})}else sfx('cloak')}
 function stepSlip(dt){SLIP.t+=dt;if(SLIP.t<3.4)return;const k=SLIP.k;SLIP=null;showHUD(true);S.cloak.unlisted=true;SLIP_IN=true;arrive(k);toast(`Day ${S.day}: landed unseen at ${MARKETS[k].name}`)}
 function cloakedLark(x,t,a){x.save();x.globalAlpha=a;drawLark(x,0,0);x.restore();
   x.save();x.setLineDash([26,16]);x.lineDashOffset=-t*40;for(const [c,w] of [['rgba(24,16,40,.75)',13],['#9ff3ec',6]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.ellipse(0,0,70,122,0,0,7);x.stroke()}x.restore();
@@ -268,5 +268,5 @@ function renderSlip(){const t=SLIP.t;cx.fillStyle='#0a0712';cx.fillRect(0,0,VW,V
   cx.save();cx.translate(VW/2,VH*.86-t*VH*.12);const s=1.1-t*.2;cx.scale(s,s);cloakedLark(cx,t,Math.max(.38,1-t*.7));cx.restore();
   cx.textAlign='center';cx.font='bold 26px Impact,"Arial Black",sans-serif';cx.lineWidth=6;cx.strokeStyle='#18181B';cx.fillStyle='#FAF3E0';const m=t<1.2?'Cloak on':'Nobody looks up';cx.strokeText(m,VW/2,VH*.94);cx.fillText(m,VW/2,VH*.94);cx.textAlign='left'}
 function flightCloak(){if(!F||F.cloak||!S.cloak.built)return;if(!cloakReady()){toast(`The cloak is resting: ${S.cloak.ready-S.day} more day${S.cloak.ready-S.day>1?'s':''}`);return}
-  F.cloak=true;useCloak();save(true);sfx('cloak');for(const en of F.enemies){en.done=true;if(en.on){en.leave=true;en.chase=false}}toast('Cloak on: nobody can see the Lark');syncCloakBtn()}
+  F.cloak=true;useCloak();save(true);sci('cloak')&&sci('veil',{at:.25})||sfx('cloak');for(const en of F.enemies){en.done=true;if(en.on){en.leave=true;en.chase=false}}toast('Cloak on: nobody can see the Lark');syncCloakBtn()}
 function syncCloakBtn(){const b=$('fCloak');b.style.display=S&&S.cloak.built?'':'none';b.disabled=!F||!!F.cloak||!cloakReady();b.setAttribute('aria-pressed',String(!!(F&&F.cloak)))}

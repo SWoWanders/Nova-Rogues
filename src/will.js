@@ -101,6 +101,6 @@ function openMap(){if(!willAboard()||scene!=='city'||CUR!==S.loc)return;const M=
   tag(BLD[0].door.x,BLD[0].door.y-60,'▲','#dfe6ee',10);for(const m of [...M].reverse()){if(m.r){x.beginPath();x.arc(m.x,m.y,m.r,0,7);x.setLineDash([9*u,6*u]);x.lineWidth=5*u;x.strokeStyle='rgba(24,24,27,.75)';x.stroke();x.lineWidth=2.6*u;x.strokeStyle=m.c;x.stroke();x.setLineDash([])}tag(m.x,m.y,m.k,m.c)}
   tag(P.x,P.y,'N','#FAF3E0',9);
   const go=(X,Y)=>{const b=BLD.find(b=>Math.hypot(b.door.x-X,b.door.y-Y)<40||X>b.x&&X<b.x+b.w&&Y>(b.sh?b.base-b.sh*.9:b.y)&&Y<b.y+b.h),f=b?null:nearestFree(X,Y),tx=b?b.door.x:f?f[0]*CELL+5:X,ty=b?b.door.y:f?f[1]*CELL+5:Y,p=findPath(P.x,P.y,tx,ty);closeModal();
-    if(!p||!p.length)return Math.hypot(P.x-tx,P.y-ty)<40?0:toast('Nova cannot get there on foot');P.path=p;P.goal=null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sfx('tap')};
+    if(!p||!p.length)return Math.hypot(P.x-tx,P.y-ty)<40?0:toast('Nova cannot get there on foot');P.path=p;P.goal=null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sci('wink')||sfx('tap')};
   openMap.go=go;c.onclick=e=>{const r=c.getBoundingClientRect(),X=(e.clientX-r.left)/s,Y=(e.clientY-r.top)/s,m=M.find(m=>!m.r&&Math.hypot(m.x-X,m.y-Y)<16*u);m?go(m.x,m.y):go(X,Y)};
   $('mp').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m==='ship'?BLD[0].door:M[+b.dataset.m];go(m.x,m.y)})}

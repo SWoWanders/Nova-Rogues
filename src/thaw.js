@@ -121,7 +121,7 @@ function stepSki(dt){const b=SKI;if(!b)return;b.t+=dt;b.msgT-=dt;b.safe-=dt;b.li
     else if(o.k==='mob'){o.busy-=dt;if(o.busy<=0){const seen=o.see>.25,tx=seen?b.x:o.hx+Math.cos(b.t*.33+o.ph)*400,ty=seen?b.y:o.hy+Math.sin(b.t*.66+o.ph)*120,w=Math.atan2(ty-o.y,tx-o.x);let da=((w-o.dir+Math.PI*3)%(Math.PI*2))-Math.PI;o.dir+=clamp(da,-dt*1.7,dt*1.7);const v=seen?150:104;o.x+=Math.cos(o.dir)*v*dt;o.y+=Math.sin(o.dir)*v*dt}
       if(!o.beep&&d<560){o.beep=1;if(b.mate==='gimbal'){sfx('engine');skiSay('Beep. Engine. Somebody is looking for somebody.',2)}}
       const ba=Math.abs(((Math.atan2(dy,dx)-o.dir+Math.PI*3)%(Math.PI*2))-Math.PI),lit=o.busy<=0&&b.safe<=0&&d<350*(1-b.g*.45)&&ba<.42&&!b.at;if(lit)lamp=1;o.see=clamp(o.see+(lit?dt*1.1:-dt*.5),0,1);
-      if(b.safe<=0&&o.busy<=0&&(d<62||o.see>=1&&d<130)){o.busy=9;o.see=0;S.heat=clamp(S.heat+3,0,100);sfx('alarm');skiHurt(12,'"Reason for skiing?" Exercise, says Nova. It takes them a while to write that down. Heat +3.');b.vx=dx/(d||1)*150;b.vy=dy/(d||1)*150}}
+      if(b.safe<=0&&o.busy<=0&&(d<62||o.see>=1&&d<130)){o.busy=9;o.see=0;S.heat=clamp(S.heat+3,0,100);sciRadio(3)||sfx('alarm');skiHurt(12,'"Reason for skiing?" Exercise, says Nova. It takes them a while to write that down. Heat +3.');b.vx=dx/(d||1)*150;b.vy=dy/(d||1)*150}}
     else if(o.k==='depot'){if(!b.heart&&b.y<SKI_END+110&&Math.abs(dx)<130){keys.clear();b.hold=null;b.vx=b.vy=0;return depotPage(false)}}
   }
   b.see=clamp(b.see+(lamp?dt*2:-dt*1.5),0,1);
