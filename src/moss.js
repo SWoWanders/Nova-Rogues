@@ -90,7 +90,7 @@ function stepBoat(dt){const b=BOAT;if(!b)return;b.t+=dt;b.msgT-=dt;b.safe-=dt;b.
     else if(o.r&&o.k!=='lily'&&b.safe<=0&&Math.hypot((o.x-b.x)*1.15,ds*.8)<o.r+17){b.safe=1.5;b.vx=(b.x<o.x?-1:1)*150;b.v=16;if(b.guard){b.guard--;sfx('tap');boatSay(`Big Jon puts out one hand. The ${o.k==='rock'?'rock':'river'} thinks better of it.`)}else{boatLose(o.k==='turtle'?'Bump. The turtle would like a word.':'Bump. One jar goes over the side, still glowing.');if(b.end)return}}
   }
   b.seen=clamp(b.seen+(lit&&b.safe<=0?dt*(go<0?1.1:1.9):-dt*.9),0,1);
-  if(b.seen>=1){b.seen=0;b.safe=1.2;if(b.by)b.by.busy=7;S.heat=clamp(S.heat+2,0,100);sfx('alarm');boatLose('"You there! What is in the jars?" Soup, says Nova, and drops one. Heat +2.')}
+  if(b.seen>=1){b.seen=0;b.safe=1.2;if(b.by)b.by.busy=7;S.heat=clamp(S.heat+2,0,100);sciRadio(3)||sfx('alarm');boatLose('"You there! What is in the jars?" Soup, says Nova, and drops one. Heat +2.')}
   if(b.s>=RUN_L&&!b.end){b.end=.01;sfx('discover');boatSay('The town pools. Somebody on the bank is waving both arms.',3)}}
 function runView(){const b=BOAT,Z=clamp(Math.min(VW/620,VH/720),.6,1.35),x=b.x*.55+runC(b.s+120)*.45,off=VH*.68;return{Z,x,sy:s=>off-(s-b.s)*Z,sx:q=>VW/2+(q-x)*Z,s0:b.s-(VH-off)/Z,s1:b.s+off/Z}}
 const NIGHT={};const nightImg=k=>{if(NIGHT[k])return NIGHT[k];const i=ART[k];if(!i)return null;const c=document.createElement('canvas'),q=Math.min(1,320/i.width);c.width=i.width*q;c.height=i.height*q;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(22,14,62,.5)';x.fillRect(0,0,c.width,c.height);return NIGHT[k]=c};

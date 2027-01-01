@@ -25,6 +25,7 @@ s=s.replace('/*__ROOMS__*/',open(os.path.join(os.path.dirname(os.path.abspath(sr
 s=s.replace('/*__SLEEP_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'sleep.js')).read())
 s=s.replace('/*__GIMBAL_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'gimbal.js')).read())
 s=s.replace('/*__SNOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'snow.js')).read())
+s=s.replace('/*__SCIFI_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'scifi.js')).read())
 s=s.replace('/*__GUIDE__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'guide.js')).read())
 s=s.replace('/*__GLOW_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'glow.js')).read())
 s=s.replace('/*__KARAOKE_JS__*/',open(os.path.join(os.path.dirname(os.path.abspath(src)),'karaoke.js')).read())
@@ -48,6 +49,7 @@ def put(k,v):
 put('__THEME__','data:audio/mpeg;base64,'+base64.b64encode(open(os.path.join(root,'music/nova-rogues-theme.mp3'),'rb').read()).decode() if single else 'music/nova-rogues-theme.mp3')
 put('__GIM_VOICE__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/gimbal',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/gimbal'))) if f.endswith('.mp3')},separators=(',',':')))   # Gimbal's voice, always inside the page
 put('__SNOW_STEPS__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/snow',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/snow'))) if f.endswith('.mp3')},separators=(',',':')))   # footsteps on snow, always inside the page
+put('__SCIFI__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/scifi',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/scifi'))) if f.endswith('.mp3')},separators=(',',':')))   # sci-fi sound effects, always inside the page
 meta=load('sprites/nova_meta.json');meta.pop('palette',None)
 put('__META__',json.dumps(meta));put('__WALK__',url('sprites/nova_walk.webp'));put('__IDLE__',url('sprites/nova_idle.webp'))
 mm,ms={},{}

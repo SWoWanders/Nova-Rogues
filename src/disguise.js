@@ -65,7 +65,7 @@ function stepTroopers(dt){
       continue}
     const s=busy||TRP.some(o=>o!==m&&o.st==='chase')?0:trooperSees(m);
     if(s)m.see=Math.min(1,m.see+dt*s);else m.see=Math.max(0,m.see-dt*.45);
-    if(m.see>=1){m.st='chase';m.run=false;m.t=0;m.rep=0;m.lost=0;m.path=null;facePlayer(m);sfx('alarm');toast('"You there. Halt!"');continue}
+    if(m.see>=1){m.st='chase';m.run=false;m.t=0;m.rep=0;m.lost=0;m.path=null;facePlayer(m);sciRadio(2)||sfx('alarm');toast('"You there. Halt!"');continue}
     if(m.see>.4&&s){m.moving=false;facePlayer(m);continue}
     if(m.st==='stand'){m.moving=false;if(m.t>m.wait){const b=BLD[Math.random()*BLD.length|0];m.path=findPath(m.x,m.y,b.door.x,b.door.y+14);m.st='walk';m.t=0}}
     else{troopStep(m,TROOP_WALK,dt);if(!m.path||!m.path.length||m.t>40){m.st='stand';m.t=0;m.wait=1.5+Math.random()*2.5;m.path=null}}
@@ -114,7 +114,7 @@ function caught(m,line,burnt){const fine=streetFine(),pay=Math.min(fine,Math.max
   <div class="row"><button class="pri" id="trPay">Pay up</button><button class="red" id="trRun">Run (Heat +5)</button></div>`,{closable:false});
   $('trPay').onclick=()=>{feel('paid');S.credits-=pay;if(crate)S.cargo[top]--;S.heat=clamp(S.heat-10,0,100);calmTroopers(12);sfx('lose');closeModal();save(true);toast(`Paid ${pay} credits${crate?' and a crate':''}. Heat -10`)};
   $('trRun').onclick=()=>runFrom(m)}
-function runFrom(m){feel('ran');S.heat=clamp(S.heat+5,0,100);closeModal();m.st='chase';m.run=true;m.t=0;m.rep=0;m.lost=0;m.see=1;sfx('alarm');toast('Run! Get far away, or get indoors. Heat +5');save(true)}
+function runFrom(m){feel('ran');S.heat=clamp(S.heat+5,0,100);closeModal();m.st='chase';m.run=true;m.t=0;m.rep=0;m.lost=0;m.see=1;sciRadio(3)||sfx('alarm');toast('Run! Get far away, or get indoors. Heat +5');save(true)}
 
 /* ---------------- the wardrobe ---------------- */
 function guiseSmall(k){if(!S.guise.own.includes(k))return GUISE[k].get;const f=GUISE[k].fit,L=n=>Object.keys(f).filter(z=>f[z]===n).map(z=>ZONE[z]).join(' and ');
