@@ -55,7 +55,7 @@ function stepGo(){if(!S||modalOpen()||wig&&wig.live||scene!=='city'&&scene!=='ro
   const b=BLD.find(b=>b.id===s.to),n=s.to==='jon'&&jonNPC(),to=b?b.door:n?{x:n.x-34,y:n.y+8}:s.to==='jonDrop'?jonDrop():null;if(!to)return;
   if(b&&Math.hypot(P.x-b.door.x,P.y-b.door.y)<14)return enter(b);
   const p=findPath(P.x,P.y,to.x,to.y);if(!p||!p.length){if(b)enter(b);return}
-  P.path=p;P.goal=b?b.id:null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0};sci('wink')||sfx('tap')}
+  P.path=p;P.goal=b?b.id:null;const e=p[p.length-1];sparkle={x:e.x,y:e.y,t:0}}
 const tipHTML=plain=>{const s=nextStep();return s?`<p class="tip">${esc(!plain&&s.tip||(s.to==='exchange'?'':'Next: ')+s.t)}</p>`:''};
 const lit=k=>nextStep()?.hl?.includes(k)?'class="pri"':'';
 // muggers are at work from day 1. The ship and the Exchange are on safe streets, Big Jon sees muggers off, and the first mugging is slower and takes less
