@@ -49,6 +49,7 @@ def put(k,v):
 put('__THEME__','data:audio/mpeg;base64,'+base64.b64encode(open(os.path.join(root,'music/nova-rogues-theme.mp3'),'rb').read()).decode() if single else 'music/nova-rogues-theme.mp3')
 put('__GIM_VOICE__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/gimbal',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/gimbal'))) if f.endswith('.mp3')},separators=(',',':')))   # Gimbal's voice, always inside the page
 put('__SNOW_STEPS__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/snow',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/snow'))) if f.endswith('.mp3')},separators=(',',':')))   # footsteps on snow, always inside the page
+put('__GROUND_STEPS__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/steps',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/steps'))) if f.endswith('.mp3')},separators=(',',':')))   # footsteps on other ground, always inside the page
 put('__SCIFI__',json.dumps({f[:-4]:base64.b64encode(open(os.path.join(root,'sounds/scifi',f),'rb').read()).decode() for f in sorted(os.listdir(os.path.join(root,'sounds/scifi'))) if f.endswith('.mp3')},separators=(',',':')))   # sci-fi sound effects, always inside the page
 meta=load('sprites/nova_meta.json');meta.pop('palette',None)
 put('__META__',json.dumps(meta));put('__WALK__',url('sprites/nova_walk.webp'));put('__IDLE__',url('sprites/nova_idle.webp'))
