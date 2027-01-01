@@ -361,6 +361,14 @@ SWoWanders's idea: click Gimbal, and he asks in beeps what he can do for you.
 - The sounds were sorted by the shape of their pitch, not by ear, so a name may not suit every one. To move a sound, edit `VOICE` and rebuild. To cut again: `python3 src/gimbal_voice.py <robot-noises.wav> .`
 - Source: "Robot Noises" by Dekpi, https://freesound.org/people/Dekpi/sounds/403903/, Creative Commons 0 (public domain), checked 2026-12-29.
 
+## Footsteps on snow (2027-01-01)
+- In Rimefall, Nova's steps are recorded ones, and the ground decides which: `deep` off the paths, `packed` on the paths and doorsteps, `ice` close to the lake and its river, and `wet` slush on the paths and round the public baths once the town is free. The metal landing pad, the bridge, rooms and every other world keep the ordinary step.
+- 32 short steps in `sounds/snow`, built into the page like Gimbal's voice. They play on the two frames where a foot lands, never the same one twice running, with small changes of pitch and loudness. Code is `src/snow.js` (`snowAt` says what is underfoot, `SNOW_VOL` sets how loud).
+- To cut them again: `python3 src/snow_steps.py <folder with the unpacked recordings> .`
+- Sources, all Creative Commons 0 (public domain) by their own notes and their pages, checked 2027-01-01: "4 dry snow steps" (https://opengameart.org/content/4-dry-snow-steps) and "9 wet snow steps" (https://opengameart.org/content/9-wet-snow-steps) by Iwan "qubodup" Gabovitch, and "42 Snow and Gravel Footsteps" (https://lpc.opengameart.org/content/42-snow-and-gravel-footsteps), recorded by Corsica_S and cut by Iwan Gabovitch.
+- Test: `node src/test_snow.js <http address> <output folder> <desk|phone>`. It also writes a sound file to listen to: the ordinary step, then packed, deep, ice and wet.
+- Only Nova's steps sound, as before; muggers, crew and townspeople are silent. Not checked: sound by ear, a real phone.
+
 ## The opening for new players (2026-12-26)
 - **One job at a time.** The note under the status bar shows a single next step until Hollow Rock's first phase is complete: sell the Medicine, meet Big Jon, buy Parts, fly to Brasshaven, sell them, buy a little Medicine and then Food and Fuel, fly home, deliver. `nextStep()` in `src/guide.js` works it out from the state of the game, so it also has an answer for a player who is broke, in debt, out of fuel or on another world.
 - **Tap the note and Nova walks there** (G on a keyboard). It is the ordinary tap-to-walk with its brief sparkle; no line or leash is drawn. Inside a room it walks him to the counter or the ship's controls.
