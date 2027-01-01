@@ -14,7 +14,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   const land = () => E(() => { const N = __nr, S = N.S; S.loc = 'rime'; S.pos = null; S.heat = 0; S.lastMug = 1e9; N.calm(true); N.showCity('rime') });
   await land(); await p.waitForFunction(() => __nr.scene() === 'city', null, { timeout: 30000 });
   await E(async () => { __nr.snowLoad(); await __nr.SN.load });
-  ok(await E(() => Object.keys(__nr.SN.buf).length) === 32, 'all 32 steps unpack');
+  ok(await E(() => Object.keys(__nr.SN.buf).length) === 36, 'all 36 steps unpack');
   const at = await E(() => { const f = __nr.snowAt; return { path: f(1660, 975), drift: f(1560, 1200), shore: f(2050, 1985), pad: f(440, 450), bridge: f(2860, 1620) } });
   ok(JSON.stringify(at) === JSON.stringify({ path: 'packed', drift: 'deep', shore: 'ice', pad: null, bridge: null }), 'the ground decides the sound', at);
   // really walk, keys down, and hear which steps were played
