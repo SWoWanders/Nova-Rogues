@@ -240,7 +240,7 @@ const flav=k=>(FLAVOUR[S.loc]||FLAVOUR.hollow)[k];
 const SHIFT_PAY=12,CARGO_MAX=20,TANK_MAX=12,HOP_FUEL=3,FUEL_PER_UNIT=3,INSPECT_COST=5,BRIBE=25,EMERGENCY_DEBT=10;
 const PHASES={1:{need:{food:8,fuel:8},label:'Phase 1: Food and Fuel'},2:{need:{parts:6,medicine:6},label:'Phase 2: Parts and Medicine'},3:{need:null,label:'Phase 3: Stasis Pods and Liberation'}};
 const POD_RECRUIT={name:'Orla Venn',role:'hydroponics technician',blurb:'Frozen for eleven years after the Tithe Authority seized her farm dome. She can grow food anywhere there is light.'};
-const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil. Ship repair comes in a later build; the coil is kept in the hold\'s parts locker.'};
+const POD_PART={name:'Pod Cooling Coil',slot:'Engine',blurb:'A clean cryo coil, kept in the hold\'s parts locker. The Ship Parts Shop can fit it to the engine for free.'};
 const SAVE_KEY='novaRogues.slice.save',SET_KEY='novaRogues.slice.settings',SCHEMA=23;
 const cargoMax=()=>(S&&S.ship&&S.ship.cargo>=2?25:20)+(S?.jon?.st==='crew'?JON_CARGO:0);
 const hopFuel=slip=>(S&&!slip?laneFuel():0)+Math.max(1,(S&&S.ship&&S.ship.engine>=2?2:3)+(worn('engine')?1:0)-(S&&S.zev.fuel?1:0));
@@ -1293,7 +1293,7 @@ const CODEX={
   names:{t:'Who is here?',b:'The flight recorder of Halfway Station ends with a calm voice reading out six ships and everybody who stopped to help. Read it aloud, and the engines answer. The whole city went out for one afternoon, and came home, and is parked across two bays.'},
   river:{t:'The glowing river',b:'The moss under the river gives off its own light, brightest after rain. Dried, it makes a good fever medicine. The Authority taxes the jars, so the jars are often labelled "soup".'},
   ...CITY_CODEX,
-  jon:{t:'Big Jon',b:'Loads freight on Hollow Rock, one-handed when nobody is counting. Calm, patient, and the reason several muggers have taken up other work. He says he is thinking about the Merry Lark.'},
+  jon:{t:'Big Jon',b:'Loads freight on Hollow Rock, one-handed when nobody is counting. Calm, patient, and the reason several muggers have taken up other work. He has strong views on how a hold should be packed.'},
   benny:{t:'Brother Benny',b:'Kept the Soot Row soup boiler lit for nineteen years with a wooden spoon and strong opinions. Nobody\'s monk, everybody\'s brother. Fixes engines the way he fixes stews: by tasting, then hitting.'},
   maren:{t:'Lady Maren',b:'Navigator and engineer. Put the Rimefall beacon right after the Authority turned its chart. Keeps a list of what is wrong with the Merry Lark. It has sections.'},
   zev:{t:'Zev',b:'Musician. Plays a glowing instrument called a Veyra, this week. Has three songs that do something, all of them badly titled, and has been asked to keep it down on every world in the system.'},

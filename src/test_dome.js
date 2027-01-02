@@ -68,7 +68,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   ok(await ev(() => !__nr.DR.solid[22 + 6 * 30] && !__nr.DR.solid[6 + 10 * 30]), 'opened ways stay open');
   await ev(() => { for (const q of __nr.DR.bots) q.off = true }); await walk(27, 9); ok((await ev(() => __nr.drNear()?.t)) === 'Climb the ladder', 'at the ladder');
   await ev(() => __nr.drAct()); await p.waitForTimeout(1300); await fits('18_hall'); await press('We are looking'); await fits('19_hester'); await press('What has he'); await press('How do we'); await fits('20_hymn'); await press('And Will'); await press('Get Will out');
-  ok(await ev(() => __nr.S.dome.st === 'hall' && !__nr.S.dome.will && __nr.S.will.st === 'crew'), 'part 1 done, Will is back'); await fits('21_will'); ok(await has('later builds'), 'it says plainly what is not built');
+  ok(await ev(() => __nr.S.dome.st === 'hall' && !__nr.S.dome.will && __nr.S.will.st === 'crew'), 'part 1 done, Will is back'); await fits('21_will'); ok(await has('Ask her about the Glass Orchard'), 'it says what comes next');
   await press('Back to work'); await p.waitForTimeout(300); await fits('22_after'); ok(await has('Lamplight Hall'), 'the apron offers the Hall');
   ok(await ev(() => !__nr.jobs().list.join(' ').includes('chalk')), 'no more drain step');
   ok(!errs.length, 'no page errors', errs.slice(0, 5));

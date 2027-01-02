@@ -32,7 +32,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await walk(21, 3); ok(await near() === 'Shut wheel III', 'wheel III from the loft', await near()); await act(); ok(await ev(() => __nr.DR.solid[20 + 6 * 24]), 'the loft door floods behind');
   await walk(22, 2); await act(); await fits('05_verse'); ok(await has('dusk will end'), 'the second verse');
   ok(await ev(() => __nr.S.dome.pump.st === 'done' && __nr.S.dome.pump.tune), 'verse and tune kept', await ev(() => __nr.S.dome.pump));
-  await press('Up the ladder'); await p.waitForTimeout(1300); await fits('06_hester'); await press('Talk to Hester'); await fits('07_hester2'); ok(await has('later builds'), 'says what is not built');
+  await press('Up the ladder'); await p.waitForTimeout(1300); await fits('06_hester'); await press('Talk to Hester'); await fits('07_hester2'); ok(await has('still missing'), 'says which verses are still missing');
   await p.reload(); await p.waitForFunction(() => !document.getElementById('contBtn')?.disabled, null, { timeout: 30000 }).catch(() => { }); await p.click('#contBtn'); await p.waitForTimeout(900);
   ok(await ev(() => { const o = __nr.S.dome.pump; return __nr.S.schema >= 21 && o.st === 'done' && o.parts && o.valves.join() === 'true,true,false' }), 'the save kept the Cathedral', await ev(() => __nr.S.dome.pump));
   ok(!(await ev(() => __nr.jobs().list.join(' '))).includes('Pump'), 'no Pump step left');

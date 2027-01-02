@@ -45,7 +45,7 @@ const ok = (c, m, x = '') => { console.log(c ? 'ok  ' : 'FAIL', m, x === '' ? ''
   await walk(25, 7); await act(); ok(await ev(() => __nr.S.dome.orch.lamps.every(Boolean)), 'all three lamps'); await p.waitForTimeout(400); await shot('10_thawed');
   await walk(22, 3); ok(await near() === 'Read the Mother Tree\'s glass', 'can read the glass', await near()); await act(); await fits('11_verse'); ok(await has('roof of glass'), 'the first verse');
   ok(await ev(() => __nr.S.dome.orch.st === 'done' && __nr.S.dome.orch.tune === __nr.DR.party.includes('zev')), 'verse kept, tune if Zev came', await ev(() => __nr.S.dome.orch));
-  await press('Back down'); await fits('12_hester'); await press('Talk to Hester'); await fits('13_hester2'); ok(await has('later builds'), 'says what is not built'); await press('Back');
+  await press('Back down'); await fits('12_hester'); await press('Talk to Hester'); await fits('13_hester2'); ok(await has('still missing'), 'says which verses are still missing'); await press('Back');
   // the fruit, on a second visit
   await press('Up to the Glass Orchard'); await p.click('#dmGo'); await p.waitForTimeout(800); await walk(4, 11); await walk(3, 6); await act(); await fits('14_fruit'); ok(await ev(() => __nr.S.cargo.food) === 3 && await ev(() => __nr.S.dome.orch.fruit), 'the Orchard gives Food');
   await press('Thank you');

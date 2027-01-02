@@ -8,7 +8,7 @@ const MAREN_AT={x:1176,y:1034},MAREN_FUEL=4,MAREN_WEAR=3;
 const MAREN_SAY={
   get left(){return CREW.maren.left},
   new:['The stars are where I left them. The chart is not.','Do not lean on the beacon. It is leaning enough.'],
-  done:['Every ship on this field will land on this field. You would think that was the easy part.','I have been listening to your engine. We should talk.'],
+  done:['The beacon is right again. Ships will land where they meant to, for once.','I have been listening to your engine. We should talk.'],
   crew:['I retightened everything you tightened.','Your compass was upside down. You were compensating very well.','There is a list. It has sections.']};
 const marenNPC=()=>NPC.find(n=>n.who==='lady_maren'),marenAboard=()=>!!S&&S.maren.st==='crew';
 const makeMaren=()=>({img:null,who:'lady_maren',far:60,x:MAREN_AT.x,y:MAREN_AT.y,hx:MAREN_AT.x,hy:MAREN_AT.y,h:FOLK_META.lady_maren.top*NOVA_SCALE,say:MAREN_SAY.new,st:'stand',t:0,wait:4,path:null,sector:2,moving:false,ph:0,idleT:0,speed:42});
@@ -76,7 +76,7 @@ function marenTell(){marenPage('confident','The beacon stops leaning. A thin gre
     [['Everyone. Send it to every ship',()=>marenShare('all')],['Just the pilots we know',()=>marenShare('few')]],`Tell everyone, and the Authority will notice too. Tell a few, and they will fill Nova's tank by ${MAREN_FUEL} to say thank you.`)}
 function marenShare(k){if(S.maren.told)return;S.maren.told=k;if(k==='all'){S.folk=clamp(S.folk+7,-100,100);S.heat=clamp(S.heat+5,0,100);sfx('reward')}else{S.folk=clamp(S.folk+3,-100,100);S.tank=Math.min(TANK_MAX,S.tank+MAREN_FUEL);sfx('coin')}save(true);
   marenOffer(k==='all'?'confident':'thinking',k==='all'?'She flips one switch. Somewhere above the snow, forty radios click at once. "They will send somebody to turn it back. I would rather not be standing next to it." She looks at the Merry Lark. "And somebody should do something about that engine."'
-    :'"Quiet and useful. My favourite kind of anything." She folds the old chart four times and puts it in her pocket. "They will be back to turn it again, so I should be elsewhere. Yours is elsewhere, I think. And somebody should do something about that engine."',k==='all'?'Folk Hero +7, Heat +5.':`Folk Hero +3, and up to ${MAREN_FUEL} fuel in the tank.`)}
+    :'"Quiet and useful. My favourite kind of anything." She folds the old chart four times and puts it in her pocket. "They will be back to turn it again, so I should be somewhere else by then. Your ship goes somewhere else quite often, I think. And somebody should do something about that engine."',k==='all'?'Folk Hero +7, Heat +5.':`Folk Hero +3, and up to ${MAREN_FUEL} fuel in the tank.`)}
 function marenOffer(face,text,note=''){marenPage(face,text,[['She is all yours',marenJoin],['Not just yet',()=>{closeModal();learn('maren')}]],note)}
 function marenJoin(){S.maren.st='crew';if(!S.crew.includes('Lady Maren'))S.crew.push('Lady Maren');if(!S.codex.includes('maren'))S.codex.push('maren');S.wear.next+=MAREN_WEAR;sfx('discover');save(true);const n=marenNPC(),pp=marenPost();n.hx=pp.x;n.hy=pp.y;n.say=MAREN_SAY.crew;n.i=0;n.t=0;n.speed=105;n.path=findPath(n.x,n.y,pp.x,pp.y);n.st=n.path&&n.path.length?'walk':'stand';hudKey='';
   const all=['Big Jon','Brother Benny','Will','Zev','Lady Maren'].every(k=>S.crew.includes(k));

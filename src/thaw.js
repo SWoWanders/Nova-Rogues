@@ -19,7 +19,7 @@ function freeLine(){const L=[['Hollow Rock',S.lib.st],['Mosswater',S.river.st],[
 /* ---- the bill ---- */
 function thBill(){libPage('Payment owed',null,'It is cold inside the Glasshouse. There is a blanket over the tomatoes, and another one over the gardener. "They came for the heart," says the gardener.',
   [['Whose heart?',()=>libPage('An old, kind machine',null,'"The ship\'s. You have seen her, out in the lake. She brought the first of us here, and then she froze, and so did the lake. But her heart never stopped. It has heated every house in Rimefall for ninety years. It never sent anybody a bill."',
-    [['And then somebody did',()=>thBig('Payment owed','rime_cold','"Ninety years of heating, all at once, on one piece of paper. We could not pay it. So this morning two troopers carried the heart away on a sledge, and gave us a receipt." The gardener shows Nova the receipt. It is the only thing in the room that is not cold.',
+    [['And then somebody did',()=>thBig('Payment owed','rime_cold','"Ninety years of heating, all at once, on one piece of paper. We could not pay it. So this morning two troopers carried the heart away on a sledge, and gave us a receipt." The gardener shows Nova the receipt. It says: ONE HEART. KEPT UNTIL PAID.',
       [['Who looks after the pipes?',()=>{S.thaw.st='cold';learnRiver('heart');sfx('discover');hudKey='';save(true);closeModal();toast('Find the Boiler Keeper on the south shore of the lake',3600)}]],'"The Boiler Keeper. She is down on the south shore, talking to a ship that is not answering."')]],'',false)]],'',false)}
 let thTold=0;
 function thKitchen(){const r=S.thaw,st=r.st;if(st==='none')return thBill();
