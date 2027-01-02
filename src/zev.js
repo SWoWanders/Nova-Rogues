@@ -8,15 +8,15 @@ const ZEV_FACE=__ZEV_FACE__;
 const ZEV_AT={x:1676,y:1120},ZEV_CLERK={x:1772,y:1126},ZEV_COINS=20,SONG_REACH=640,SONG_HOLD=10;
 const ZEV_SAY={
   get left(){return CREW.zev.left},
-  new:['This is not a performance. I am standing here, musically.','I know four songs and a loophole.'],
+  new:['The clerk says I am loitering. I say I am playing.','They cannot fine me if somebody plays along. I have read the form.'],
   done:['Registered ensemble. Look at the stamp. It is slightly upside down.','So. This ship of yours. Does it hum?'],
   crew:['Your engine hums in B flat. I have worked with worse.','I wrote a song about waiting here. It is quite long.','Somebody asked me to keep it down. I asked which part.']};
-const ZEV_HELLO={hollow:'Good echo off that canal. Bad echo off that Citadel.',moss:'The frogs here are flat. All of them, and together. I respect it.',rime:'My strings hate this. My fingers have stopped commenting.',cinder:'Hear that hammer? Four-four. Somebody down there can count.',
+const ZEV_HELLO={hollow:'Good echo off that canal. Bad echo off that Tithe Office.',moss:'The frogs here are flat. All of them, and together. I respect it.',rime:'My strings hate this cold. So do my fingers, when I can feel them.',cinder:'Hear that hammer? Four-four. Somebody down there can count.',
   vesper:'Every sign in this town buzzes in a different key.',halfway:'Hello, station. Still turning. Still slightly sharp.'};
 const zevNPC=()=>NPC.find(n=>n.who==='zev'),zevAboard=()=>S.zev.st==='crew',zevAlong=()=>zevAboard()&&S.zev.with;
 const makeZev=()=>({img:null,who:'zev',far:70,x:ZEV_AT.x,y:ZEV_AT.y,hx:ZEV_AT.x,hy:ZEV_AT.y,h:FOLK_META.zev.top*NOVA_SCALE,say:ZEV_SAY.new,st:'stand',t:0,wait:4,path:null,sector:2,moving:false,ph:0,idleT:0,speed:42,playT:0});
 const makeZevClerk=()=>({img:null,who:'tithe_clerk_halfway',zc:true,far:40,x:ZEV_CLERK.x,y:ZEV_CLERK.y,hx:ZEV_CLERK.x,hy:ZEV_CLERK.y,h:FOLK_META.tithe_clerk_halfway.top*NOVA_SCALE,st:'stand',t:0,wait:1e9,path:null,sector:3,moving:false,ph:0,idleT:0,speed:30,
-  get say(){return S.zev.st==='new'?['One person playing is loitering. Two is an ensemble. I have the form right here.']:['I have stamped it. I regret the stamp.']}});
+  get say(){return S.zev.st==='new'?['One person playing music is loitering. Two is an ensemble. I have the form right here.']:['I stamped the form, so they may play. I regret it already.']}});
 function zevHere(){const n=zevNPC(),c=NPC.find(n=>n.zc),want=CUR==='halfway'||zevAboard();if(want&&!n)NPC.push(makeZev());else if(!want&&n)NPC=NPC.filter(o=>o!==n);
   if(CUR==='halfway'&&!c&&!zevAboard())NPC.push(makeZevClerk());else if(CUR!=='halfway'&&c)NPC=NPC.filter(o=>o!==c)}
 const zevPost=()=>{const a=padPost(1),b=padPost(-1),c=padPost(1,[a,b]);return padPost(-1,[a,b,c])};
@@ -43,11 +43,11 @@ function zevPage(face,text,opts,note=''){$('modal').classList.remove('on');onClo
   $('mp').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const f=opts[+b.dataset.j][1];f?f():closeModal()})}
 function zevTalk(){const st=S.zev.st;if(st==='left')return goneTalk('zev');if(st==='crew')return zevCrewChat();if(st==='done')return S.zev.encore?zevOffer('smile','"Still here. I told the bench I was leaving. It took it very well."'):zevEncore();
   if(S.zev.met)return zevAsk('sly','"My ensemble! Half of it, anyway. Ready?"');
-  zevPage('sly','"Ask anybody. I was not performing." A clerk holds up a form. One person playing in the Star Market is loitering, it says. Two or more people are a registered ensemble. The man in purple looks at the form, then at Nova. "You have hands."',
-    [['What would I play?',()=>zevAsk('smile','He turns over an empty fuel can and pats it like a good dog. "This. It has one note and it is always in tune. I am Zev. That is more than you can say for the clerk."')],
-     ['What is that thing you are holding?',()=>zevAsk('sly','"It is called a Veyra. This week." He strums it and the teal strip lights up. "I rename it when people start saying it right. I am Zev. That one stays." He turns over an empty fuel can. "And this is yours."')]])}
+  zevPage('sly','"I am not loitering. I am playing!" A Tithe clerk holds up a form. One person playing music in the Star Market is loitering, it says, and has to leave. Two or more people are a registered ensemble, and may stay. The man in purple reads it, then turns to Nova. "You there! Play one song with me, and we are an ensemble."',
+    [['What would I play?',()=>zevAsk('smile','He turns over an empty fuel can and pats it like a good dog. "This. It has one note, and it is always in tune. You hit it on the beat, and I do the rest. I am Zev."')],
+     ['What is that thing you are holding?',()=>zevAsk('sly','"It is called a Veyra. This week." He strums it and the teal strip lights up. "I rename it when I get bored. My own name is Zev, and that one stays." He turns over an empty fuel can. "You can play this. Just hit it on the beat."')]])}
 function zevAsk(face,text){S.zev.met=true;const w=willAboard()&&!S.zev.tries?' He looks past Nova. "Is Will with you? Do not lend Will anything."':'';
-  zevPage(face,text+w,[['Play the duet',beatGame],...(S.zev.tries>=2?[['Just nod along',()=>zevWin(true)]]:[]),['Not right now',null]],S.zev.tries>=2?'"Or you nod, and I play both parts. The form does not say how loud the second person has to be."':'"I play. You hit the can when I look at you. That is the whole of music."')}
+  zevPage(face,text+w,[['Play the duet',beatGame],...(S.zev.tries>=2?[['Just nod along',()=>zevWin(true)]]:[]),['Not right now',null]],S.zev.tries>=2?'"Or you just nod along, and I play both parts. The form says two people. It does not say the second one has to make a noise."':'"I play the tune. You hit the can on the beat. That is all there is to it."')}
 /* The duet: notes slide to the ring, tap on the beat. 14 taps, 9 make it an ensemble. Everything can be read by eye with the sound off. */
 const DUET=[0,1,2,3,4,6,7,8,9,10,11,12,14,15],DUET_NOTE=[62,65,67,69,67,65,62,60,62,65,67,72,69,67],DUET_BASS=[50,48,46,45],DUET_NEED=9,DUET_BEAT=60/84;
 function beatGame(){themeStop();let live=true,raf=0,t0=null,hits=0,flash=0,word='',done=false;const mark=DUET.map(()=>0),win=()=>SET.easyWiggle?.27:.18,LEAD=4,end=()=>{live=false;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);hushSong()};$('modal').classList.remove('on');onClose=null;
@@ -69,7 +69,7 @@ function beatGame(){themeStop();let live=true,raf=0,t0=null,hits=0,flash=0,word=
     if(!done&&t>16*DUET_BEAT){done=true;setTimeout(()=>{if(!live)return;end();hits>=DUET_NEED?zevWin(false):zevMiss(hits)},350)}
     raf=requestAnimationFrame(draw)};
   t0=performance.now();playNotes([0,1,2,3].flatMap(b=>[[b*4+4,3.6,[DUET_BASS[b],DUET_BASS[b]+7]],[b*4+6,1.8,[DUET_BASS[b]+12,DUET_BASS[b]+15+(b===2?1:0)]]]).concat([0,1,2,3].map(b=>[b,.4,[50]])),DUET_BEAT,.13);draw()}
-function zevMiss(n){S.zev.tries++;save(true);zevAsk('sly',n>=6?`"Very nearly an ensemble." The clerk waves a hand from side to side. "${n} good ones. Next time, hit it when you want to, and then slightly later."`:'"That was brave. Most people start with the notes that are there." The clerk has written the word <i>noise</i> and underlined it.')}
+function zevMiss(n){S.zev.tries++;save(true);zevAsk('sly',n>=6?`"Very nearly an ensemble." The clerk waves a hand from side to side. "${n} good ones. Listen for the beat, and we will have it next time."`:'"That was brave. Next time, try hitting the can when there is a beat." The clerk has written the word <i>noise</i> and underlined it.')}
 function zevWin(nod){if(S.zev.st==='left')return wonBack('zev');if(S.zev.st!=='new')return;S.zev.st='done';S.zev.nod=!!nod;const n=zevNPC();if(n){n.say=ZEV_SAY.done;n.i=0;n.playT=0}sfx('discover');save(true);zevEncore()}
 function zevEncore(){zevPage('smile',(S.zev.nod?'Nova nods with great feeling. The clerk watches the nod very closely, sighs, and stamps the form.':'The last note lands on the can and on the strings together. The clerk\'s foot has been tapping. The clerk looks at the foot, sighs, and stamps the form.')+' Somebody at the back shouts for another one.',
     [['One more, and loud',()=>zevShare(true)],['Leave while they like us',()=>zevShare(false)]],`Loud, and the whole market will remember it, and so will the Authority. Quiet, and there are ${ZEV_COINS} credits in the tin for Nova.`)}
@@ -82,7 +82,7 @@ function zevJoin(){S.zev.st='crew';S.zev.with=true;if(!S.crew.includes('Zev'))S.
 function zevSet(on){const n=zevNPC();S.zev.with=on;hudKey='';if(n){n.path=null;n.st='stand';n.t=0;n.trail=[];if(on){n.mute=true;if(Math.hypot(P.x-n.x,P.y-n.y)>300)n.forS=null}
     else{const at=zevPost();n.hx=at.x;n.hy=at.y;n.say=ZEV_SAY.crew;n.i=0;n.speed=105;n.path=findPath(n.x,n.y,at.x,at.y);if(n.path&&n.path.length)n.st='walk'}}
   closeModal();save(true);toast(on?'Zev walks with Nova':'Zev is waiting by the ship')}
-function zevCrewChat(){const L=['"I found the best echo on the ship. It is in the shower. There is a queue now."','"Gimbal asked what a song is for. I said, this. He played it back to me with one eye."','"I have tuned the galley pipes. If you hear a fifth, that is hot water."',...(bennyAboard()?['"Benny is missing a ladle again. I would like it known that this time it was percussion."']:[]),...(S.jon.st==='crew'?['"Big Jon hums. Nobody told me Big Jon hums. It is like finding out about a cathedral."']:[])];
+function zevCrewChat(){const L=['"I found the best echo on the ship. It is in the shower. There is a queue now."','"Gimbal asked me what a song is for. So I played him one. He beeped the whole thing back to me."','"I have tuned the galley pipes. When they hum two notes at once, the water is hot."',...(bennyAboard()?['"Benny is missing a ladle again. This time it was not Will. I needed a drumstick."']:[]),...(S.jon.st==='crew'?['"Big Jon hums. Nobody told me Big Jon hums. It is so low that the cups rattle."']:[])];
   zevPage(S.day%2?'smile':'sly',grump('zev')||L[S.day%L.length],[['Play something',()=>reopen(openSongs)],...(scene==='city'?[S.zev.with?['Wait by the ship',()=>zevSet(false)]:['Walk with me',()=>zevSet(true)]]:[]),['As you were',null]],ZEV_TERMS)}
 
 /* ---- the songs ----

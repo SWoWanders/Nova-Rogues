@@ -60,7 +60,7 @@ CITY.cinder={W:{w:3500,h:3340},ship:{x:348,y:150},seed:7741,flow:12,waterTint:'r
   risky:(x,y)=>y>2000||(y>1100&&(x<850||x>2590)),
   npc:[['npc_b',1300,1770,64,['I dug under half this city. The other half is held up by paperwork.','Parts are cheap here. We make more scrap than bread.']],
     ['npc_a',2060,1810,82,['The furnaces run day and night. The Citadel likes the light.','Bring Medicine. Everyone on Soot Row has the same cough.']],
-    ['npc_b',700,2660,64,['Soup is free. Seconds are a conversation.']],['npc_a',2480,3290,1,[]],['npc_docker',2700,1850,84,['Foundry crates are still warm. That is how you know they are fresh.']]].filter(n=>n[4].length)};
+    ['npc_b',700,2660,64,['Soup is free. If you want seconds, you have to stay and talk to the cook.']],['npc_a',2480,3290,1,[]],['npc_docker',2700,1850,84,['Foundry crates are still warm. That is how you know they are fresh.']]].filter(n=>n[4].length)};
 
 /* ---- neon: a round plaza with a ring canal ---- */
 CITY.vesper={W:{w:3600,h:3120},ship:{x:358,y:150},seed:6120,flow:14,

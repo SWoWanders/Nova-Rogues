@@ -19,8 +19,8 @@ const SIGN={
     plate:'BAKER. UP AT FOUR EVERY MORNING.',wake:['Hold a warm loaf by the glass','Play the pod some loud music','Read out the price of flour'],
     miss:['The frost shakes a little. He seems to be counting the beats, and finding them wrong.','One eyebrow moves. It is not a good price.'],
     up:'His nose wakes first. Then the rest of him follows it out of the pod. "Too dark on the bottom," says the Baker, and he eats the whole thing. He looks at Mother Ansel for a long time. "Little Ansel. You have got old." "You were always old," she says. "I caught up."',
-    fact:'"They will offer to buy you. They tried it with us. A free pardon each, if we gave up one name. I told them: we do not sell bread by the person."',
-    claim:'"Hand me these five, and your debts are gone, Nova. Your file, too. Nobody would ever know."',good:'We do not sell bread by the person',bad:['How many debts, exactly?','You would have to ask my robot'],
+    fact:'"They will offer to buy you. They tried it with us. A free pardon each, if we gave up one name. I told them: we sell bread here. We do not sell people."',
+    claim:'"Hand me these five, and your debts are gone, Nova. Your file, too. Nobody would ever know."',good:'We sell bread here. We do not sell people',bad:['How many debts, exactly?','You would have to ask my robot'],
     gather:'"Four in the morning and nobody else is up? Good. I will bring rolls."',follow:'I am right behind you. I smell a trooper. Wool, and disappointment.',safe:'Whose oven is this? It is all wrong. I love it.',free:['Rolls at four. Do not be late. Do not be early, either.','Thirty years asleep, and I still woke up before the rest of them.']},
   rime:{who:'well_digger',town:'Walking to my well and back. Nobody is allowed to open it. Yet.',name:'The Well Digger',at:[770,2636],home:[520,1600],lead:'Rimefall. Sold to a cold store, "for shelving".',spot:'Look at the frozen shelf',
     title:'Frozen to the floor',scene:'It stands outside the Cold Store with boxes of fish on top. The ice has grown up round its feet and shaken hands with the ground. "Take it if you can move it," says the storekeeper. "We gave up in the spring."',
@@ -29,7 +29,7 @@ const SIGN={
     crew:{k:'jon',t:'Ask Big Jon to lift it',say:'Jon bends his knees. He argues with his face. The pod comes up, with a good piece of Rimefall still attached. "That will melt," he says.'},
     plate:'WELL DIGGER. FOUND WATER AT 212 FEET, WHERE THERE WAS NONE.',wake:['Shout into the hoses','Drip water by the glass, slowly','Tickle the moustache'],
     miss:['The moustache folds its arms. Nova did not know a moustache could do that.','It does nothing for him. It was quite nice for the moustache.'],
-    up:'Drip. Drip. One eye opens. "Two hundred and twelve feet," says the Well Digger, in a voice like a bucket coming up. "I told them so. Nobody believes a wet man until he is wet." He shakes hands with Mother Ansel, then with the pod, then with Nova.',
+    up:'Drip. Drip. One eye opens. "Two hundred and twelve feet," says the Well Digger, in a voice like a bucket coming up. "I told them there was water down there. Nobody believed me until their feet were wet." He shakes hands with Mother Ansel, then with the pod, then with Nova.',
     fact:'"They sealed my well the week they took us. Sealed it, stamped it, wrote it down. So nobody has drawn one drop on their books since. Remember that when they want paying for it."',
     claim:'"There is the matter of the well. Thirty years of water, untaxed. The bill is larger than the town."',good:'You sealed that well yourselves. It is on your own books',bad:['We only drink soup','Can we pay it in water?'],
     gather:'"Lead on. I will walk behind, so nobody trips over me."',follow:'I walk quietly. It is the boots that talk.',safe:'Good floor, this. You could dig here. I will not. But you could.',free:['Took the seal off. Sweetest thing you ever heard, water with nobody\'s name on it.','I dug one hole in my life worth talking about. I talk about it.']},
@@ -122,7 +122,7 @@ function libHere(){if(!S)return;const want=CUR==='hollow'?awake():[];
   for(const k of want)if(!NPC.some(n=>n.lib===k))NPC.push(makeSigner(k));const kess=CUR==='hollow'&&kessHere();if(kess&&!NPC.some(n=>n.lib==='kess'))NPC.push(makeKess());
   if(NPC.some(n=>n.lib&&(n.lib==='kess'?!kess:!want.includes(n.lib))))NPC=NPC.filter(n=>!n.lib||(n.lib==='kess'?kess:want.includes(n.lib)));
   if(CUR!=='hollow'&&S.lib.fol.length)S.lib.fol=[];
-  if(CUR==='hollow'&&isFree())for(const n of NPC)if(n.keeps==='tithe'&&!n.quit){n.quit=true;n.say=['I resigned. I have a form that says so. I stamped it myself.','They left the building. I am thinking of turning it into a building.'];n.i=0}}
+  if(CUR==='hollow'&&isFree())for(const n of NPC)if(n.keeps==='tithe'&&!n.quit){n.quit=true;n.say=['I resigned. I have a form that says so. I stamped it myself.','They went, and left the building behind. I am thinking of turning it into a tea room.'];n.i=0}}
 const inSpot=i=>{const d=LIB_EXIT();return{x:d.x+[-150,-104,104,158,-62][i%5],y:d.y+[56,96,66,100,60][i%5]}};
 function libSettle(n){n.forS=S;const l=S.lib;let at;
   if(n.lib==='kess'){const d=LIB_EXIT();at={x:d.x+30,y:d.y+176};n.sector=6}

@@ -8,12 +8,12 @@ const JON_AT={x:575,y:640},JON_PACE=112,JON_WAIT=230,JON_GUARD=165,JON_CARGO=8,J
 const jonAlong=()=>S.jon.st==='crew'&&S.jon.with;
 const JON_SAY={
   get left(){return CREW.jon.left},
-  new:['Excuse me. Red collar. Do you have a minute, and a poor opinion of paperwork?'],
-  walk:['Six sacks of flour. That is about nine hundred buns, if nobody sneezes.','People step around me. I used to think it was manners.','You walk fast for a man in debt.','My mother said: lift with your legs, argue with your face.','Mind the bridge. It complains, but it holds.'],
+  new:['Excuse me. You, in the red collar. Do you have a minute? I could use some company.'],
+  walk:['Six sacks of flour. That is about nine hundred buns, if nobody sneezes.','People step around me. I used to think it was manners.','You walk fast. Two of your steps is one of mine.','My mother said: lift with your legs, argue with your face.','Mind the bridge. It complains, but it holds.'],
   wait:['No hurry. The flour is not going anywhere without me.'],
   crew:['Ramp is swept. Crates are square. I may have tidied your charts.','Nobody has touched the ship. One man looked at it. We talked.','Eight more crates fit if you turn the first one sideways. Nobody ever turns the first one.'],
-  done:['Mother Ansel has me on shelves. I can reach the top one. I am very popular.','Still thinking about that ship of yours. I think slowly. It saves doing it twice.','Trouble finds you? Stand here a while. It usually changes its mind.']};
-const JON_HELLO={hollow:'Home. It smells of bread. That was us.',moss:'The houses have legs. Sensible.',rime:'I am told this is the warm season. By whom, I would like to know.',cinder:'I worked a foundry once. I left it cleaner than this.',vesper:'Everything is lit up and nobody is reading.',halfway:'The floor is turning. I will stand still and let it.'};
+  done:['Mother Ansel has me stacking her shelves. I can reach the top one. I am very popular.','Still thinking about that ship of yours. I think slowly. It saves doing it twice.','Trouble finds you? Stand here a while. It usually changes its mind.']};
+const JON_HELLO={hollow:'Home. It smells of bread. That is the flour we carried.',moss:'The houses have legs. Sensible.',rime:'I am told this is the warm season. By whom, I would like to know.',cinder:'I worked a foundry once. I left it cleaner than this.',vesper:'So many bright signs. I have not seen one person stop to read them.',halfway:'The floor is turning. I will stand still and let it.'};
 const jonNPC=()=>NPC.find(n=>n.who==='big_jon');
 // he is in Hollow Rock until he joins, and wherever the ship is after that
 function jonHere(){const n=jonNPC(),want=CUR==='hollow'||S.jon.st==='crew';if(want&&!n)NPC.push(makeJon());else if(!want&&n)NPC=NPC.filter(o=>o!==n)}
@@ -75,7 +75,7 @@ const jonBox=(face,text)=>`<div class="gim"><img src="${JON_FACE[face]}" width="
 function jonPage(face,text,opts,note=''){$('modal').classList.remove('on');onClose=null;
   openModal(`<h2 class="h">${S.jon.met?'Big Jon':'A very tall man'}</h2>${jonBox(face,text)}${note?`<p>${note}</p>`:''}<div class="row">${opts.map((o,i)=>`<button data-j="${i}" ${i?'':'class="pri"'}>${o[0]}</button>`).join('')}</div>`,{close:()=>save(true)});
   $('mp').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const f=opts[+b.dataset.j][1];f?f():closeModal()})}
-function jonMeet(){if(S.jon.met)return jonAsk('steady',S.jon.joke?'"You came back. Is it still a joke about selling it?"':'"You came back. So did the hauler, twice. He is counting on his fingers now."');
+function jonMeet(){if(S.jon.met)return jonAsk('steady',S.jon.joke?'"You came back. I hope that was a joke, about selling the flour."':'"You came back. So did the driver of that hauler, twice. He keeps counting his crates and coming up one short."');
   jonPage('steady',`${S.guise.on?'"That is a good disguise. The boots are wrong. ':'"'}This crate fell off a Tithe hauler. Six sacks of flour, right there in the road. Nobody stopped." He thinks about it. "I stopped."`,
     [['Whose flour is it?',()=>{S.jon.met=true;jonAsk('stern','"The lid says Tithe Authority. The sacks say Hollow Rock. They took it from here this morning, so I would call it a round trip. I am Jon. People put a Big in front. I never asked them to."')}],
      ['Nova, of the Merry Lark. Need a hand?',()=>{S.jon.met=true;jonAsk('laugh','"I know who you are. I heard you land. Everybody heard you land." He holds out a hand the size of a dinner plate. "Jon. People put a Big in front. I never asked them to."')}]])}
@@ -103,5 +103,5 @@ function jonSet(on){const n=jonNPC(),was=S.jon.with;S.jon.with=on;if(n){n.trail=
     else{const at=jonPost(),f=nearestFree(at.x,at.y);n.hx=f[0]*CELL+5;n.hy=f[1]*CELL+5;n.say=JON_SAY.crew;n.i=0;n.path=findPath(n.x,n.y,n.hx,n.hy);if(n.path&&n.path.length)n.st='walk'}}
   closeModal();toast(on?'Big Jon walks with Nova':'Big Jon is minding the ship')}
 function jonCrewChat(){const i=(S.day+S.jon.with)%3;
-  jonPage(i===1?'laugh':'steady',grump('jon')||['"Everything is stowed. If something rattles, it is meant to." He pats the hull the way you would pat a horse.','"I taught Gimbal to stack. He taught me to hum. The stacking went better."','"Bunk is a bit short. I sleep in it diagonally. It is like being a very good argument."'][i],
+  jonPage(i===1?'laugh':'steady',grump('jon')||['"Everything is stowed. If something rattles, it is meant to." He pats the hull the way you would pat a horse.','"I taught Gimbal to stack. He taught me to hum. The stacking went better."','"Bunk is a bit short. I sleep in it diagonally. My feet stick out into the passage. People hang coats on them."'][i],
     [...(S.jon.with?[['Mind the ship today',()=>jonSet(false)]]:[['Walk with me',()=>jonSet(true)]]),['As you were',null]],JON_TERMS)}

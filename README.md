@@ -467,3 +467,10 @@ Measured in Chrome with a phone-sized screen and no real graphics chip: the game
 - **Never a shadow alone.** A character's walking and standing pictures download separately. When one failed on a phone it was never asked for again, and the game drew the shadow and the speech bubble without the person. Now `loadSheet` in `src/fit.js` asks again until it comes, for townspeople, shopkeepers, crew, troopers, disguises and muggers; meanwhile the other picture stands in, and with neither there is no shadow and no speech.
 - **Nobody fades or pops up in view.** A mugger who runs off keeps running until he is out of the picture (`onScreen`). If he can't get away in 9 seconds he slows to a walk and leaves Nova alone for 25. New muggers and troopers start out of view, on wide screens too.
 - Test: `node src/test_vanish.js <http address of index.html> [seconds per city] [folder for pictures]`.
+
+## Dialogue that makes sense in context (2027-01-02)
+
+Every line of dialogue and story text in the game was read through in the place where it is said, and the ones that only worked as a riddle were rewritten. It started with Zev's "You have hands" on Halfway Station: he was asking Nova to play along, because two players count as an ensemble, and now he says so.
+
+- **The rule for new lines.** A player who has just arrived should understand what is being asked, by whom, and why. A joke comes on top of the meaning, never instead of it.
+- **Lines that were wrong where they were said.** Nobody mentions the Citadel on Hollow Rock any more (it is in Cindergate). In Vesperhold, Big Jon and Zev are only mentioned in those scenes when they came along. Hester lists the hymn verses that are really still missing (`dmStill` in `src/dome.js`), in whatever order they are found, and no longer says that finished parts "come in later builds".

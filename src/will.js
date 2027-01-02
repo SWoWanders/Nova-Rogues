@@ -8,8 +8,8 @@ const WILL_FACE=__WILL_FACE__;
 const WILL_AT={x:712,y:1556},WILL_CASH=40;
 const WILL_SAY={
   get left(){return CREW.will.left},
-  new:['Act natural. No. More natural than that.','I am not breaking in. I am un-breaking out.'],
-  done:['Best locker I ever met. Terrible conversationalist.','So. Ship. Yes?'],
+  new:['Act natural. No. More natural than that.','I am not breaking in. This locker belongs to the kitchen. They want it open.'],
+  done:['Five pins, and we got them all. Best lock in the city.','So. About that ship of yours. My bag is packed.'],
   crew:['I walked the whole place already. Twice. It is on the map.','Two ways in, five ways out. I like this town.','If anyone asks, I have been here all day.']};
 const willNPC=()=>NPC.find(n=>n.who==='will'),willAboard=()=>S.will.st==='crew'&&!domeHasWill();
 const makeWill=()=>({img:null,who:'will',far:90,x:WILL_AT.x,y:WILL_AT.y,hx:WILL_AT.x,hy:WILL_AT.y,h:FOLK_META.will.top*NOVA_SCALE,say:WILL_SAY.new,st:'stand',t:0,wait:4,path:null,sector:2,moving:false,ph:0,idleT:0,speed:44});
